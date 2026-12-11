@@ -14,7 +14,8 @@ class LLMProvider:
     ):
 
         self.model = model
-        self.url = f"{base_url}/api/chat"
+        self.base_url = base_url.rstrip("/")
+        self.url = f"{self.base_url}/api/chat"
         self.context_size = context_size
 
         self.client = httpx.Client(
@@ -174,6 +175,154 @@ class LLMProvider:
 
         self.messages = self.messages[:1]
 
+
+    def stream_stateless(
+        self,
+        *,
+        system_prompt: str,
+        user_message: str,
+        model: str | None = None,
+        temperature: float = 0.3,
+        max_tokens: int = 60,
+        context_size: int | None = None,
+        timeout: float | None = None,
+    ):
+        """Stream response tokens without mutating shared history or metrics."""
+        target_model = model or self.model
+        target_ctx = context_size or self.context_size
+
+        payload = {
+            "model": target_model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_message},
+            ],
+            "stream": True,
+            "think": False,
+            "keep_alive": "15m",
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                "num_ctx": target_ctx,
+            },
+        }
+
+        start = time.perf_counter()
+        first_token = None
+        full_response = ""
+        completed = False
+
+        request_kwargs = {"json": payload}
+        if timeout is not None:
+            request_kwargs["timeout"] = timeout
+
+        with self.client.stream("POST", self.url, **request_kwargs) as response:
+            response.raise_for_status()
+
+            for line in response.iter_lines():
+                if not line:
+                    continue
+
+                chunk = json.loads(line)
+
+                if chunk.get("error"):
+                    raise RuntimeError(chunk["error"])
+
+                text = chunk.get("message", {}).get("content", "")
+                if text:
+                    if first_token is None:
+                        first_token = time.perf_counter() - start
+                    full_response += text
+                    yield {
+                        "type": "token",
+                        "content": text,
+                    }
+
+                if chunk.get("done"):
+                    completed = True
+                    total_latency = time.perf_counter() - start
+                    yield {
+                        "type": "done",
+                        "content": full_response.strip(),
+                        "model": target_model,
+                        "metrics": {
+                            "ttft_seconds": round(
+                                first_token if first_token is not None else total_latency,
+                                4,
+                            ),
+                            "total_latency_seconds": round(total_latency, 4),
+                            "tokens": chunk.get("eval_count", 0),
+                        },
+                    }
+                    break
+
+        if not completed:
+            raise RuntimeError("LLM stream ended unexpectedly.")
+
+    def generate_stateless(
+        self,
+        *,
+        system_prompt: str,
+        user_message: str,
+        model: str | None = None,
+        temperature: float = 0.3,
+        max_tokens: int = 60,
+        context_size: int | None = None,
+        timeout: float | None = None,
+    ) -> tuple[str, dict]:
+        """Generate a complete response without mutating shared instance state."""
+        response_text = ""
+        metrics = {}
+        for event in self.stream_stateless(
+            system_prompt=system_prompt,
+            user_message=user_message,
+            model=model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            context_size=context_size,
+            timeout=timeout,
+        ):
+            if event["type"] == "done":
+                response_text = event["content"]
+                metrics = event["metrics"]
+        return response_text, metrics
+
+    def check_health(
+        self,
+        *,
+        model: str | None = None,
+        timeout: float = 2.0,
+    ) -> dict:
+        """Check Ollama connectivity, installed models, and loaded runtime state."""
+        target_model = model or self.model
+        tags_resp = self.client.get(
+            f"{self.base_url}/api/tags",
+            timeout=timeout,
+        )
+        tags_resp.raise_for_status()
+        installed_names = {
+            item.get("name")
+            for item in tags_resp.json().get("models", [])
+            if item.get("name")
+        }
+
+        ps_resp = self.client.get(
+            f"{self.base_url}/api/ps",
+            timeout=timeout,
+        )
+        ps_resp.raise_for_status()
+        loaded_names = {
+            item.get("name")
+            for item in ps_resp.json().get("models", [])
+            if item.get("name")
+        }
+
+        return {
+            "reachable": True,
+            "configured_model": target_model,
+            "installed": target_model in installed_names,
+            "loaded": target_model in loaded_names,
+        }
 
     def close(self):
 

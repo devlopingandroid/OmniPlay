@@ -13,9 +13,23 @@ __pycache__/
 # Audio test recordings
 *.wav
 
+# SQLite databases & journal files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*-wal
+*-shm
+
 # Environment variables & secrets
 .env
 .env.*
+!.env.example
 
 # OS & editor files
 .DS_Store
