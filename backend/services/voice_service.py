@@ -1,0 +1,152 @@
+"""End-to-end Voice-to-Voice inference service (STT -> LLM -> TTS)."""
+
+from __future__ import annotations
+
+import logging
+import time
+from typing import Any
+
+import httpx
+
+from backend.core.config import Settings
+from backend.schemas.agent import (
+    SUPPORTED_KOKORO_VOICES,
+    SUPPORTED_STT_MODELS,
+    SUPPORTED_TTS_MODELS,
+)
+from backend.services.llm_service import AgentSnapshot, UnsupportedAgentConfigError
+from backend.services.model_manager import ModelManager, ModelUnavailableError
+from backend.services.stt_service import normalize_stt_language
+from engine.stt import decode_wav_bytes
+from engine.tts import encode_wav_bytes
+
+logger = logging.getLogger("voice_ai_platform.voice_service")
+
+
+class EmptyTranscriptionError(ValueError):
+    """Raised when uploaded audio yields no usable transcribed text."""
+
+
+def validate_agent_voice_pipeline_config(
+    agent: AgentSnapshot,
+    settings: Settings,
+) -> None:
+    """Verify STT, TTS, and voice settings without auto-downloading arbitrary models."""
+    allowed_stt = SUPPORTED_STT_MODELS | {settings.STT_MODEL}
+    if agent.stt_model not in allowed_stt:
+        raise UnsupportedAgentConfigError(
+            f"Unsupported stt_model '{agent.stt_model}' on agent."
+        )
+
+    allowed_tts = SUPPORTED_TTS_MODELS | {settings.TTS_MODEL}
+    if agent.tts_model not in allowed_tts:
+        raise UnsupportedAgentConfigError(
+            f"Unsupported tts_model '{agent.tts_model}' on agent."
+        )
+
+    allowed_voices = SUPPORTED_KOKORO_VOICES | {settings.TTS_VOICE}
+    if agent.voice not in allowed_voices:
+        raise UnsupportedAgentConfigError(
+            f"Unsupported voice '{agent.voice}' on agent."
+        )
+
+
+def _run_voice_pipeline_sync(
+    model_manager: ModelManager,
+    agent: AgentSnapshot,
+    waveform,
+    input_duration: float,
+    stt_language: str,
+) -> tuple[bytes, dict[str, Any]]:
+    pipeline_start = time.perf_counter()
+
+    # 1. Speech-to-Text
+    stt = model_manager.get_stt()
+    with model_manager.stt_infer_lock:
+        stt_result = stt.transcribe(
+            waveform,
+            language=stt_language,
+            sample_rate=model_manager.settings.AUDIO_SAMPLE_RATE,
+        )
+
+    user_text = stt_result.get("text", "").strip()
+    if not user_text:
+        raise EmptyTranscriptionError(
+            "No usable speech could be transcribed from the uploaded audio."
+        )
+
+    # 2. Agent-configured LLM inference
+    llm = model_manager.get_llm()
+    try:
+        answer_text, llm_metrics = llm.generate_stateless(
+            system_prompt=agent.system_prompt,
+            user_message=user_text,
+            model=agent.llm_model,
+            temperature=agent.temperature,
+            max_tokens=agent.max_tokens,
+            context_size=model_manager.settings.LLM_CONTEXT_SIZE,
+            timeout=model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS,
+        )
+    except httpx.TimeoutException as exc:
+        raise TimeoutError("LLM inference timed out during voice pipeline.") from exc
+    except (httpx.HTTPError, RuntimeError, ValueError) as exc:
+        logger.warning("LLM stage failed in voice pipeline for agent=%s", agent.id)
+        raise ModelUnavailableError("Local LLM service is unavailable.") from exc
+
+    if not answer_text:
+        raise ModelUnavailableError("Local LLM returned an empty response.")
+
+    # 3. Text-to-Speech synthesis
+    tts = model_manager.get_tts()
+    with model_manager.tts_infer_lock:
+        speech_audio, tts_metrics = tts.synthesize_pcm(
+            answer_text,
+            voice=agent.voice,
+            speed=1.0,
+        )
+
+    wav_bytes = encode_wav_bytes(speech_audio, sample_rate=tts.sample_rate)
+    total_latency = time.perf_counter() - pipeline_start
+
+    metrics = {
+        "input_duration_seconds": round(input_duration, 4),
+        "output_duration_seconds": tts_metrics["audio_duration_seconds"],
+        "sample_rate": tts.sample_rate,
+        "stt_latency_seconds": stt_result["processing_time_seconds"],
+        "llm_ttft_seconds": llm_metrics.get("ttft_seconds", 0.0),
+        "llm_latency_seconds": llm_metrics.get("total_latency_seconds", 0.0),
+        "tts_latency_seconds": tts_metrics["processing_time_seconds"],
+        "total_latency_seconds": round(total_latency, 4),
+    }
+    return wav_bytes, metrics
+
+
+async def execute_voice_pipeline(
+    model_manager: ModelManager,
+    agent: AgentSnapshot,
+    raw_wav_bytes: bytes,
+) -> tuple[bytes, dict[str, Any]]:
+    """Decode WAV input and execute STT -> LLM -> TTS under bounded concurrency."""
+    validate_agent_voice_pipeline_config(agent, model_manager.settings)
+    stt_language = normalize_stt_language(agent.language)
+    waveform, input_duration = decode_wav_bytes(
+        raw_wav_bytes,
+        target_sample_rate=model_manager.settings.AUDIO_SAMPLE_RATE,
+        max_duration_seconds=model_manager.settings.MAX_AUDIO_DURATION_SECONDS,
+    )
+
+    total_timeout = (
+        model_manager.settings.STT_TIMEOUT_SECONDS
+        + model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS
+        + model_manager.settings.TTS_TIMEOUT_SECONDS
+    )
+
+    return await model_manager.run_with_capacity(
+        _run_voice_pipeline_sync,
+        model_manager,
+        agent,
+        waveform,
+        input_duration,
+        stt_language,
+        timeout=total_timeout,
+    )
