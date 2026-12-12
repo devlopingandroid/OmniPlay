@@ -7,6 +7,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
+from backend.core.dependencies import Principal, require_scopes
 from backend.schemas.chat import ChatRequest, ChatResponse
 from backend.services.agent_service import AgentNotFoundError, AgentServiceError
 from backend.services.llm_service import (
@@ -58,6 +59,7 @@ router = APIRouter(tags=["AI Chat"])
 )
 async def chat_endpoint(
     payload: ChatRequest,
+    principal: Principal = Depends(require_scopes("inference:execute")),
     db: Session = Depends(get_db),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> ChatResponse:
@@ -67,6 +69,7 @@ async def chat_endpoint(
             db,
             payload.agent_id,
             model_manager.settings,
+            owner_id=principal.user_id,
         )
         result = await generate_agent_reply(
             model_manager,
@@ -143,6 +146,7 @@ async def chat_endpoint(
 async def chat_stream_endpoint(
     payload: ChatRequest,
     request: Request,
+    principal: Principal = Depends(require_scopes("inference:execute")),
     db: Session = Depends(get_db),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> StreamingResponse:
@@ -152,6 +156,7 @@ async def chat_stream_endpoint(
             db,
             payload.agent_id,
             model_manager.settings,
+            owner_id=principal.user_id,
         )
         stream_iterator = start_agent_chat_stream(
             model_manager,

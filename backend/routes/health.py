@@ -2,7 +2,7 @@
 
 import logging
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.config import Settings, get_settings
 from backend.core.database import get_db
+from backend.core.dependencies import Principal, document_authentication, get_current_principal
 from backend.schemas import HealthResponse, ModelsHealthResponse, ReadinessResponse
 from backend.services.model_manager import ModelManager, get_model_manager
 
@@ -45,14 +46,38 @@ def health_check(settings: Settings = Depends(get_settings)) -> HealthResponse:
         }
     },
     summary="Application and database readiness check",
+    dependencies=[Depends(document_authentication)],
 )
 def readiness_check(
+    request: Request,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> ReadinessResponse | JSONResponse:
-    """Verify database connectivity without claiming AI models are ready."""
+    """Verify database connectivity and migrated schema without claiming AI models are ready."""
+    override_principal = request.app.dependency_overrides.get(get_current_principal)
+    if override_principal is not None:
+        override_principal()
+    else:
+        try:
+            get_current_principal(request=request, db=db, settings=settings)
+        except HTTPException as exc:
+            if exc.status_code != status.HTTP_503_SERVICE_UNAVAILABLE:
+                raise
+            payload = ReadinessResponse(
+                status="not_ready",
+                service=settings.APP_NAME,
+                version=settings.APP_VERSION,
+                database="unavailable",
+                models_verified=False,
+            )
+            return JSONResponse(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                content=payload.model_dump(),
+            )
+
     try:
         db.execute(text("SELECT 1"))
+        db.execute(text("SELECT 1 FROM users LIMIT 0"))
     except SQLAlchemyError:
         logger.warning("Database readiness check failed.")
         payload = ReadinessResponse(
@@ -100,6 +125,7 @@ def readiness_check(
     ),
 )
 async def models_health_check(
+    _principal: Principal = Depends(get_current_principal),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> ModelsHealthResponse:
     """Return actual AI runtime and model initialization states."""

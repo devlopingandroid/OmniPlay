@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniPlay — Voice AI Playground</title>
+  <link rel="stylesheet" href="/playground/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>OmniPlay Real-Time Voice Playground</h1>
+        <p>Local WebSocket half-duplex voice client (Silero VAD + Whisper + Qwen3 + Kokoro)</p>
+      </div>
+      <div class="status-group">
+        <span id="authBadge" class="badge" data-state="disconnected">Auth: signed out</span>
+        <span id="connBadge" class="badge" data-state="disconnected">WS: disconnected</span>
+        <span id="assistantBadge" class="badge" data-state="disconnected">State: disconnected</span>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner hidden" role="alert">
+      <span id="errorText"></span>
+      <button id="dismissErrorBtn" type="button">Dismiss</button>
+    </div>
+
+    <div class="grid-layout">
+      <aside>
+        <section class="card">
+          <h2>0. Account Authentication</h2>
+          <div id="authLoggedOutPanel">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" type="email" autocomplete="username" placeholder="admin@example.com" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" />
+            </div>
+            <div class="btn-row">
+              <button id="loginBtn" class="primary" type="button">Sign In</button>
+            </div>
+          </div>
+          <div id="authLoggedInPanel" class="hidden">
+            <div class="meta-line">
+              Signed in as: <strong id="userDisplayName">—</strong>
+            </div>
+            <div class="btn-row">
+              <button id="logoutBtn" class="danger" type="button">Sign Out</button>
+            </div>
+          </div>
+          <p class="footnote">
+            Access tokens live in memory only. Refresh cookies use HttpOnly SameSite protection; no permanent API keys are stored in browser JS.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>1. Agent &amp; Session</h2>
+          <div class="field">
+            <label for="agentSelect">Configured Agent</label>
+            <select id="agentSelect"></select>
+          </div>
+          <div class="field">
+            <label for="profileSelect">Model Profile</label>
+            <select id="profileSelect">
+              <option value="fast">Fast (Default) — Base.en + Qwen3 1.7B + Kokoro ONNX</option>
+              <option value="balanced">Balanced — Base.en + Qwen3 1.7B + Kokoro PyTorch</option>
+              <option value="high_accuracy">High Accuracy — Small (beam=3) + Qwen3 1.7B + Kokoro ONNX</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="agentLangSelect">Agent Language</label>
+            <select id="agentLangSelect">
+              <option value="en">English (en)</option>
+              <option value="hi">Hindi STT (hi — Small/High Accuracy only)</option>
+              <option value="es">Spanish (es — High Accuracy)</option>
+              <option value="fr">French (fr — High Accuracy)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vocabularyInput">Vocabulary Hints (optional proper nouns / terms)</label>
+            <input id="vocabularyInput" type="text" maxlength="240" placeholder="e.g. OmniPlay, Kokoro, FastAPI" />
+          </div>
+          <div id="profileNoteDisplay" class="footnote"></div>
+          <div class="btn-row">
+            <button id="applyAgentConfigBtn" type="button" disabled>Apply Config</button>
+            <button id="refreshAgentsBtn" type="button">Refresh Agents</button>
+          </div>
+          <div class="btn-row">
+            <button id="startSessionBtn" class="primary" type="button">Start Session</button>
+            <button id="endSessionBtn" class="danger" type="button" disabled>End Session</button>
+          </div>
+          <div class="meta-line">
+            Session ID: <strong id="sessionIdDisplay">None</strong>
+          </div>
+          <div class="meta-line" id="agentMetaDisplay"></div>
+        </section>
+
+        <section class="card">
+          <h2>2. Connection &amp; Microphone</h2>
+          <div class="btn-row">
+            <button id="connectWsBtn" class="primary" type="button" disabled>Connect WS</button>
+            <button id="disconnectWsBtn" type="button" disabled>Disconnect WS</button>
+          </div>
+          <div class="btn-row">
+            <button id="startMicBtn" class="primary" type="button" disabled>Start Mic</button>
+            <button id="stopMicBtn" type="button" disabled>Stop Mic</button>
+          </div>
+          <div class="meta-line">
+            Browser capture rate: <strong id="micRateDisplay">—</strong> |
+            Resampled wire format: <strong>16000 Hz PCM16</strong>
+          </div>
+          <div class="visualizer-wrap">
+            <canvas id="audioVisualizer" width="320" height="68"></canvas>
+          </div>
+          <p class="footnote">
+            Microphone access requires HTTPS or trusted localhost (<code>127.0.0.1</code> / <code>localhost</code>).
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>3. Model Initialization Status</h2>
+          <div id="modelStatusList" class="model-status-list">
+            <div class="meta-line">Sign in to inspect local AI model readiness.</div>
+          </div>
+          <div class="btn-row" style="margin-top: 10px; margin-bottom: 0;">
+            <button id="warmupModelsBtn" class="primary" type="button" disabled>Warm Up Models</button>
+            <button id="refreshModelsBtn" type="button" disabled>Refresh Status</button>
+          </div>
+        </section>
+      </aside>
+
+      <main>
+        <section class="card">
+          <h2>Live Conversation</h2>
+          <div class="live-box">
+            <div class="live-label">User Transcript</div>
+            <div id="liveTranscript" class="live-text">—</div>
+          </div>
+          <div class="live-box">
+            <div class="live-label">Assistant Response (Streaming)</div>
+            <div id="liveAssistantText" class="live-text">—</div>
+          </div>
+          <h2 style="margin-top: 16px;">Persisted Session History</h2>
+          <div id="historyList" class="history-list">
+            <div class="history-empty">Start a session to begin conversing.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Measured Performance Metrics</h2>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-title">Cold Model Loading (Server)</div>
+              <div id="mColdLoad" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">WS Connect Time (Client)</div>
+              <div id="mWsConnect" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Audio Buffer (Server)</div>
+              <div id="mAudioBuf" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">VAD Endpoint Delay (Server)</div>
+              <div id="mVadDelay" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Warm STT Inference (Server)</div>
+              <div id="mStt" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">STT Prep / Infer (Server)</div>
+              <div id="mSttBreakdown" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">LLM TTFT (Server)</div>
+              <div id="mLlmTtft" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">LLM Total (Server)</div>
+              <div id="mLlmTotal" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">SentenceBuf / TTS Queue</div>
+              <div id="mTtsQueue" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">TTS 1st Chunk / Total (Standalone)</div>
+              <div id="mTtsStandalone" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Cumulative 1st TTS Audio (Server)</div>
+              <div id="mTtfa" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Cumulative 1st Audio Sent (Server)</div>
+              <div id="mTtfSent" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Browser Playback Start (Client)</div>
+              <div id="mPlaybackStart" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Speech End → 1st Playback (Client)</div>
+              <div id="mSpeechToPlayback" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Turn Total (Server / Client)</div>
+              <div id="mTurnTotal" class="metric-value">—</div>
+            </div>
+          </div>
+          <p class="footnote">
+            Server and client metrics use independent monotonic clocks and are never subtracted across machines.
+          </p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/playground/static/app.js"></script>
+</body>
+</html>

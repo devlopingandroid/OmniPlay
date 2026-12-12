@@ -32,6 +32,17 @@ class MessageResponse(BaseModel):
 
     id: UUID
     session_id: UUID
+    sequence_number: int = 0
     role: MessageRole
     content: str
     created_at: datetime
+
+
+class MessageListResponse(BaseModel):
+    """Paginated chronological message history for a conversation session."""
+
+    session_id: UUID
+    items: list[MessageResponse]
+    total: int
+    limit: int
+    offset: int

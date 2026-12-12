@@ -20,7 +20,12 @@ class LLMProvider:
 
         self.client = httpx.Client(
             timeout=120,
-            trust_env=False
+            trust_env=False,
+            limits=httpx.Limits(
+                max_keepalive_connections=10,
+                max_connections=20,
+                keepalive_expiry=300.0,
+            ),
         )
 
         self.messages = [
@@ -28,6 +33,8 @@ class LLMProvider:
                 "role": "system",
                 "content": (
                     "You are Ava, a natural voice assistant. "
+                    "Your name is Ava, the assistant identity—never the user's name. "
+                    "If you do not know the user's name, say so rather than guessing. "
                     "Answer directly and concisely. "
                     "Prefer answers under 20 words. "
                     "Do not repeat information. "
@@ -40,7 +47,7 @@ class LLMProvider:
         self.metrics = {}
 
 
-    def warmup(self):
+    def warmup(self) -> float:
 
         print("Warming up LLM...")
 
@@ -61,17 +68,19 @@ class LLMProvider:
                 "keep_alive": "15m",
                 "options": {
                     "num_ctx": self.context_size,
-                    "num_predict": 5
+                    "num_predict": 1
                 }
             }
         )
 
         response.raise_for_status()
 
+        elapsed = time.perf_counter() - start
         print(
             f"LLM ready in "
-            f"{time.perf_counter() - start:.3f}s"
+            f"{elapsed:.3f}s"
         )
+        return elapsed
 
 
     def stream(self, user_text):
@@ -179,8 +188,9 @@ class LLMProvider:
     def stream_stateless(
         self,
         *,
-        system_prompt: str,
-        user_message: str,
+        system_prompt: str | None = None,
+        user_message: str | None = None,
+        messages: list[dict[str, str]] | None = None,
         model: str | None = None,
         temperature: float = 0.3,
         max_tokens: int = 60,
@@ -191,12 +201,23 @@ class LLMProvider:
         target_model = model or self.model
         target_ctx = context_size or self.context_size
 
-        payload = {
-            "model": target_model,
-            "messages": [
+        if messages is not None:
+            if not messages:
+                raise ValueError("messages must not be empty.")
+            request_messages = list(messages)
+        else:
+            if system_prompt is None or user_message is None:
+                raise ValueError(
+                    "Either messages or both system_prompt and user_message must be provided."
+                )
+            request_messages = [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
-            ],
+            ]
+
+        payload = {
+            "model": target_model,
+            "messages": request_messages,
             "stream": True,
             "think": False,
             "keep_alive": "15m",
@@ -262,8 +283,9 @@ class LLMProvider:
     def generate_stateless(
         self,
         *,
-        system_prompt: str,
-        user_message: str,
+        system_prompt: str | None = None,
+        user_message: str | None = None,
+        messages: list[dict[str, str]] | None = None,
         model: str | None = None,
         temperature: float = 0.3,
         max_tokens: int = 60,
@@ -276,6 +298,7 @@ class LLMProvider:
         for event in self.stream_stateless(
             system_prompt=system_prompt,
             user_message=user_message,
+            messages=messages,
             model=model,
             temperature=temperature,
             max_tokens=max_tokens,

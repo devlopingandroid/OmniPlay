@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
+from backend.core.dependencies import Principal, require_scopes
 from backend.services.agent_service import AgentNotFoundError, AgentServiceError
 from backend.services.llm_service import (
     InactiveAgentError,
@@ -88,12 +89,18 @@ async def voice_inference_endpoint(
         ...,
         description="WAV audio file (RIFF/WAVE, up to 10 MB and 30 seconds).",
     ),
+    principal: Principal = Depends(require_scopes("inference:execute")),
     db: Session = Depends(get_db),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> Response:
     """Execute Uploaded WAV -> STT -> Agent LLM -> TTS -> WAV Response."""
     try:
-        agent = load_active_agent_snapshot(db, agent_id, model_manager.settings)
+        agent = load_active_agent_snapshot(
+            db,
+            agent_id,
+            model_manager.settings,
+            owner_id=principal.user_id,
+        )
         raw_bytes = await read_validated_upload(
             audio,
             max_bytes=model_manager.settings.MAX_UPLOAD_AUDIO_BYTES,
