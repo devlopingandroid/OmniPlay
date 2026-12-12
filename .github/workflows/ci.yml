@@ -1,0 +1,58 @@
+name: Backend CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  lint-migrate-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend and test dependencies (CPU PyTorch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install fastapi "uvicorn[standard]" sqlalchemy alembic pydantic pydantic-settings python-multipart httpx numpy soundfile faster-whisper kokoro silero-vad PyJWT "pwdlib[argon2]" email-validator pytest ruff locust
+
+      - name: Verify dependency compatibility
+        run: |
+          python -m pip check
+
+      - name: Run Ruff lint checks
+        run: |
+          ruff check backend tests load_tests engine
+
+      - name: Verify Alembic migration upgrade and downgrade on SQLite
+        env:
+          JWT_SECRET_KEY: "ci-only-ephemeral-signing-key-32-characters-min"
+        run: |
+          python -c "
+          import os, tempfile
+          from alembic import command
+          from alembic.config import Config
+          with tempfile.TemporaryDirectory() as tmp:
+              cfg = Config('alembic.ini')
+              cfg.set_main_option('sqlalchemy.url', f'sqlite:///{os.path.join(tmp, \"ci.db\")}')
+              command.upgrade(cfg, 'head')
+              command.downgrade(cfg, 'base')
+              command.upgrade(cfg, 'head')
+          "
+
+      - name: Run mocked automated test suite
+        env:
+          JWT_SECRET_KEY: "ci-only-ephemeral-signing-key-32-characters-min"
+          COOKIE_SECURE: "false"
+        run: |
+          pytest tests -v
