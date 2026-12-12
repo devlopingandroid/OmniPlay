@@ -6,7 +6,16 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from backend.models.base import Base, utc_now
@@ -21,7 +30,8 @@ class Message(Base):
     """Single text turn belonging to a conversation session.
 
     Raw microphone recordings and synthesized audio blobs are intentionally
-    excluded from relational storage.
+    excluded from relational storage. `sequence_number` provides deterministic
+    per-session ordering even when multiple rows share identical timestamps.
     """
 
     __tablename__ = "messages"
@@ -31,6 +41,12 @@ class Message(Base):
             name="valid_role",
         ),
         Index("ix_messages_session_id_created_at", "session_id", "created_at"),
+        Index(
+            "ix_messages_session_id_sequence_created",
+            "session_id",
+            "sequence_number",
+            "created_at",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -43,6 +59,12 @@ class Message(Base):
         ForeignKey("sessions.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+    sequence_number: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
     )
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)

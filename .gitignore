@@ -10,8 +10,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Audio test recordings
+# Audio test recordings & local ONNX model binaries
 *.wav
+models/kokoro-onnx/*.onnx
+models/kokoro-onnx/*.bin
 
 # SQLite databases & journal files
 *.db

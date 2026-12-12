@@ -4,6 +4,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
+from backend.core.dependencies import Principal, require_scopes
 from backend.schemas.tts import TTSRequest
 from backend.services.model_manager import (
     InferenceCapacityError,
@@ -77,6 +78,7 @@ router = APIRouter(tags=["Text-to-Speech"])
 )
 async def synthesize_speech_endpoint(
     payload: TTSRequest,
+    _principal: Principal = Depends(require_scopes("inference:execute")),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> Response:
     """Synthesize speech audio for text using Kokoro TTS."""
@@ -120,6 +122,7 @@ async def synthesize_speech_endpoint(
         "X-TTS-First-Audio-Latency-Seconds": f"{metrics['first_audio_latency_seconds']:.4f}",
         "X-TTS-Processing-Time-Seconds": f"{metrics['processing_time_seconds']:.4f}",
         "X-TTS-Model": model_manager.settings.TTS_MODEL,
+        "X-TTS-Runtime": model_manager.settings.TTS_RUNTIME,
         "X-TTS-Voice": payload.voice,
     }
     return Response(content=wav_bytes, media_type="audio/wav", headers=headers)

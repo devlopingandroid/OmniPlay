@@ -6,7 +6,17 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Uuid
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from backend.models.base import Base, utc_now
@@ -16,6 +26,7 @@ if TYPE_CHECKING:
     from backend.models.message import Message
 
 SESSION_STATUSES = ("active", "completed", "failed", "cancelled")
+TERMINAL_SESSION_STATUSES = ("completed", "failed", "cancelled")
 
 
 class ConversationSession(Base):
@@ -27,6 +38,11 @@ class ConversationSession(Base):
           inactive agents should be soft-disabled via `Agent.is_active = False`.
         - `messages` uses `ON DELETE CASCADE` so deleting a session cleans up
           its child messages without leaving orphan rows.
+
+    Configuration snapshot policy:
+        When created through `session_service.create_session()`, relevant agent
+        configuration fields are copied into `snapshot_*` columns so subsequent
+        unrelated edits to the parent agent do not alter an ongoing session.
     """
 
     __tablename__ = "sessions"
@@ -66,6 +82,20 @@ class ConversationSession(Base):
         nullable=True,
     )
 
+    # Immutable per-session agent configuration snapshot
+    snapshot_system_prompt: Mapped[str | None] = mapped_column(Text, nullable=True)
+    snapshot_model_profile: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    snapshot_llm_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    snapshot_stt_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    snapshot_stt_beam_size: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    snapshot_tts_model: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    snapshot_tts_runtime: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    snapshot_voice: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    snapshot_language: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    snapshot_vocabulary_hints: Mapped[str | None] = mapped_column(Text, nullable=True)
+    snapshot_temperature: Mapped[float | None] = mapped_column(Float, nullable=True)
+    snapshot_max_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
     agent: Mapped[Agent] = relationship(
         "Agent",
         back_populates="sessions",
@@ -73,7 +103,7 @@ class ConversationSession(Base):
     messages: Mapped[list[Message]] = relationship(
         "Message",
         back_populates="session",
-        order_by="Message.created_at.asc()",
+        order_by="(Message.sequence_number.asc(), Message.created_at.asc(), Message.id.asc())",
         cascade="all, delete-orphan",
         passive_deletes=True,
     )

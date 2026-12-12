@@ -11,12 +11,49 @@ from backend.schemas.agent import (
     AgentResponse,
     AgentUpdate,
 )
+from backend.schemas.api_key import (
+    APIKeyCreateRequest,
+    APIKeyCreateResponse,
+    APIKeyListResponse,
+    APIKeyResponse,
+)
+from backend.schemas.auth import (
+    LogoutResponse,
+    RefreshTokenRequest,
+    TokenResponse,
+    UserLoginRequest,
+    UserRegisterRequest,
+    UserResponse,
+    VoiceTicketResponse,
+)
 from backend.schemas.chat import ChatMetrics, ChatRequest, ChatResponse
-from backend.schemas.message import MessageCreate, MessageResponse, MessageRole
-from backend.schemas.session import SessionCreate, SessionResponse, SessionStatus
+from backend.schemas.message import (
+    MessageCreate,
+    MessageListResponse,
+    MessageResponse,
+    MessageRole,
+)
+from backend.schemas.session import (
+    ContextSummary,
+    SessionChatRequest,
+    SessionChatResponse,
+    SessionCreate,
+    SessionEndRequest,
+    SessionEndStatus,
+    SessionListResponse,
+    SessionResponse,
+    SessionStatus,
+)
 from backend.schemas.stt import STTResponse
 from backend.schemas.tts import TTSRequest
 from backend.schemas.voice import VoiceResponseHeaders
+from backend.schemas.websocket import (
+    AudioFormatSpec,
+    ClientControlMessage,
+    ClientControlType,
+    WebSocketErrorPayload,
+    WebSocketReadyPayload,
+)
 
 
 class RootResponse(BaseModel):
@@ -71,6 +108,9 @@ class RuntimeModelStatus(BaseModel):
     status: str
     installed: bool | None = None
     loaded: bool | None = None
+    warmed_up: bool | None = None
+    load_time_seconds: float | None = None
+    warmup_time_seconds: float | None = None
     error: str | None = None
 
 
@@ -78,6 +118,7 @@ class ModelsHealthResponse(BaseModel):
     """Live model readiness report without triggering lazy model loads."""
 
     overall_status: str
+    cold_init_total_seconds: float | None = None
     ollama: OllamaHealthInfo
     models: dict[str, RuntimeModelStatus]
 
@@ -96,11 +137,32 @@ class ModelCatalogueEntry(BaseModel):
     config: dict[str, Any] = Field(default_factory=dict)
 
 
+class ModelProfileEntry(BaseModel):
+    """Named model-profile preset exposed by the model catalogue."""
+
+    id: str
+    display_name: str
+    description: str
+    is_default: bool = False
+    stt_model: str
+    stt_beam_size: int
+    llm_model: str
+    tts_model: str
+    tts_runtime: str
+    multilingual_stt_supported: bool
+    stt_supported_languages: list[str]
+    tts_supported_languages: list[str]
+    tts_hindi_supported: bool = False
+    notes: str
+
+
 class ModelsCatalogueResponse(BaseModel):
-    """Structured catalogue of configured local AI models."""
+    """Structured catalogue of configured local AI models and profiles."""
 
     availability_verified: bool = False
     note: str
+    default_profile: str = "fast"
+    profiles: list[ModelProfileEntry] = Field(default_factory=list)
     models: list[ModelCatalogueEntry]
 
 
@@ -110,24 +172,48 @@ __all__ = [
     "AgentListResponse",
     "AgentResponse",
     "AgentUpdate",
+    "APIKeyCreateRequest",
+    "APIKeyCreateResponse",
+    "APIKeyListResponse",
+    "APIKeyResponse",
+    "AudioFormatSpec",
     "ChatMetrics",
     "ChatRequest",
     "ChatResponse",
+    "ClientControlMessage",
+    "ClientControlType",
+    "ContextSummary",
     "HealthResponse",
+    "LogoutResponse",
     "MessageCreate",
+    "MessageListResponse",
     "MessageResponse",
     "MessageRole",
     "ModelCatalogueEntry",
+    "ModelProfileEntry",
     "ModelsCatalogueResponse",
     "ModelsHealthResponse",
     "OllamaHealthInfo",
     "ReadinessResponse",
+    "RefreshTokenRequest",
     "RootResponse",
     "RuntimeModelStatus",
     "STTResponse",
+    "SessionChatRequest",
+    "SessionChatResponse",
     "SessionCreate",
+    "SessionEndRequest",
+    "SessionEndStatus",
+    "SessionListResponse",
     "SessionResponse",
     "SessionStatus",
     "TTSRequest",
+    "TokenResponse",
+    "UserLoginRequest",
+    "UserRegisterRequest",
+    "UserResponse",
     "VoiceResponseHeaders",
+    "VoiceTicketResponse",
+    "WebSocketErrorPayload",
+    "WebSocketReadyPayload",
 ]

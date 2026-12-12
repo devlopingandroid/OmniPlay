@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.config import Settings, get_settings
 from backend.core.database import get_db
+from backend.core.dependencies import Principal, require_scopes
 from backend.schemas.agent import (
     AgentCreate,
     AgentListResponse,
@@ -40,12 +41,23 @@ router = APIRouter(prefix="/agents", tags=["Agents"])
 )
 def create_agent(
     payload: AgentCreate,
+    principal: Principal = Depends(require_scopes("agents:write")),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> AgentResponse:
     """Create and persist a new Voice AI agent."""
     try:
-        agent = agent_service.create_agent(db, payload, settings=settings)
+        agent = agent_service.create_agent(
+            db,
+            payload,
+            settings=settings,
+            owner_id=principal.user_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
     except AgentServiceError as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -106,18 +118,25 @@ def list_agents(
             "is not specified."
         ),
     ),
+    principal: Principal = Depends(require_scopes("agents:read")),
     db: Session = Depends(get_db),
 ) -> AgentListResponse:
     """List paginated agents with optional name search and active filtering."""
     try:
         items, total = agent_service.list_agents(
             db,
+            owner_id=principal.user_id,
             limit=limit,
             offset=offset,
             search=search,
             is_active=is_active,
             include_inactive=include_inactive,
         )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
     except AgentServiceError as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -150,15 +169,25 @@ def list_agents(
 )
 def get_agent(
     agent_id: UUID,
+    principal: Principal = Depends(require_scopes("agents:read")),
     db: Session = Depends(get_db),
 ) -> AgentResponse:
     """Retrieve a single Voice AI agent by UUID."""
     try:
-        agent = agent_service.get_agent_by_id(db, agent_id)
+        agent = agent_service.get_agent_by_id(
+            db,
+            agent_id,
+            owner_id=principal.user_id,
+        )
     except AgentNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Agent not found.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
         ) from exc
     except AgentServiceError as exc:
         raise HTTPException(
@@ -192,15 +221,26 @@ def get_agent(
 def update_agent(
     agent_id: UUID,
     payload: AgentUpdate,
+    principal: Principal = Depends(require_scopes("agents:write")),
     db: Session = Depends(get_db),
 ) -> AgentResponse:
     """Partially update an existing Voice AI agent."""
     try:
-        agent = agent_service.update_agent(db, agent_id, payload)
+        agent = agent_service.update_agent(
+            db,
+            agent_id,
+            payload,
+            owner_id=principal.user_id,
+        )
     except AgentNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Agent not found.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
         ) from exc
     except AgentServiceError as exc:
         raise HTTPException(
@@ -234,15 +274,21 @@ def update_agent(
 )
 def delete_agent(
     agent_id: UUID,
+    principal: Principal = Depends(require_scopes("agents:write")),
     db: Session = Depends(get_db),
 ) -> Response:
     """Deactivate an agent without deleting historical conversation data."""
     try:
-        agent_service.deactivate_agent(db, agent_id)
+        agent_service.deactivate_agent(db, agent_id, owner_id=principal.user_id)
     except AgentNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Agent not found.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
         ) from exc
     except AgentServiceError as exc:
         raise HTTPException(

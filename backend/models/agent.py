@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, Integer, String, Text, Uuid
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.core.config import get_settings
@@ -14,6 +14,7 @@ from backend.models.base import Base, utc_now
 
 if TYPE_CHECKING:
     from backend.models.session import ConversationSession
+    from backend.models.user import User
 
 
 def _default_llm_model() -> str:
@@ -24,12 +25,24 @@ def _default_stt_model() -> str:
     return get_settings().STT_MODEL
 
 
+def _default_stt_beam_size() -> int:
+    return get_settings().STT_BEAM_SIZE
+
+
 def _default_tts_model() -> str:
     return get_settings().TTS_MODEL
 
 
+def _default_tts_runtime() -> str:
+    return get_settings().TTS_RUNTIME
+
+
 def _default_tts_voice() -> str:
     return get_settings().TTS_VOICE
+
+
+def _default_model_profile() -> str:
+    return get_settings().MODEL_PROFILE
 
 
 class Agent(Base):
@@ -54,6 +67,10 @@ class Agent(Base):
             name="max_tokens_range",
         ),
         CheckConstraint(
+            "stt_beam_size >= 1 AND stt_beam_size <= 5",
+            name="stt_beam_size_range",
+        ),
+        CheckConstraint(
             "length(trim(name)) > 0",
             name="name_not_empty",
         ),
@@ -68,6 +85,12 @@ class Agent(Base):
         primary_key=True,
         default=uuid.uuid4,
     )
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=True,
+        index=True,
+    )
     name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     system_prompt: Mapped[str] = mapped_column(Text, nullable=False)
@@ -81,15 +104,35 @@ class Agent(Base):
         nullable=False,
         default=_default_stt_model,
     )
+    stt_beam_size: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=_default_stt_beam_size,
+    )
     tts_model: Mapped[str] = mapped_column(
         String(150),
         nullable=False,
         default=_default_tts_model,
     )
+    tts_runtime: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=_default_tts_runtime,
+    )
+    model_profile: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default=_default_model_profile,
+    )
     voice: Mapped[str] = mapped_column(
         String(100),
         nullable=False,
         default=_default_tts_voice,
+    )
+    vocabulary_hints: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        default=None,
     )
     language: Mapped[str] = mapped_column(
         String(20),
@@ -124,6 +167,10 @@ class Agent(Base):
         onupdate=utc_now,
     )
 
+    owner: Mapped[User | None] = relationship(
+        "User",
+        back_populates="agents",
+    )
     sessions: Mapped[list[ConversationSession]] = relationship(
         "ConversationSession",
         back_populates="agent",

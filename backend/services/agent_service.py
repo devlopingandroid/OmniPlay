@@ -8,6 +8,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.core.config import Settings, get_settings
+from backend.core.profiles import (
+    MODEL_PROFILES,
+    base_language_code,
+    infer_model_profile,
+    resolve_profile_spec,
+    validate_stt_language_compatibility,
+)
 from backend.models.agent import Agent
 from backend.models.base import utc_now
 from backend.schemas.agent import AgentCreate, AgentUpdate
@@ -32,36 +39,81 @@ def create_agent(
     db: Session,
     payload: AgentCreate,
     settings: Settings | None = None,
+    *,
+    owner_id: UUID | None = None,
 ) -> Agent:
-    """Persist a new Voice AI agent using centralized defaults for omitted fields."""
+    """Persist a new Voice AI agent using profile presets and centralized defaults."""
     active_settings = settings or get_settings()
     provided = payload.model_fields_set
 
+    requested_profile = (
+        payload.model_profile
+        if "model_profile" in provided and payload.model_profile is not None
+        else active_settings.MODEL_PROFILE
+    )
+    profile_spec = (
+        resolve_profile_spec(requested_profile)
+        if requested_profile in MODEL_PROFILES
+        else None
+    )
+
+    llm_model = (
+        payload.llm_model
+        if "llm_model" in provided
+        else (profile_spec.llm_model if profile_spec else active_settings.LLM_MODEL)
+    )
+    if "stt_model" in provided:
+        stt_model = payload.stt_model
+    elif "model_profile" in provided and profile_spec is not None:
+        stt_model = profile_spec.stt_model
+    elif base_language_code(payload.language) != "en":
+        stt_model = "small"
+    else:
+        stt_model = active_settings.STT_MODEL
+
+    stt_beam_size = (
+        payload.stt_beam_size
+        if "stt_beam_size" in provided
+        else (profile_spec.stt_beam_size if profile_spec else active_settings.STT_BEAM_SIZE)
+    )
+    tts_model = (
+        payload.tts_model
+        if "tts_model" in provided
+        else (profile_spec.tts_model if profile_spec else active_settings.TTS_MODEL)
+    )
+    tts_runtime = (
+        payload.tts_runtime
+        if "tts_runtime" in provided
+        else (profile_spec.tts_runtime if profile_spec else active_settings.TTS_RUNTIME)
+    )
+
+    validate_stt_language_compatibility(stt_model, payload.language)
+    resolved_profile = infer_model_profile(
+        stt_model=stt_model,
+        stt_beam_size=stt_beam_size,
+        llm_model=llm_model,
+        tts_model=tts_model,
+        tts_runtime=tts_runtime,
+    )
+
     agent = Agent(
+        owner_id=owner_id,
         name=payload.name,
         description=payload.description,
         system_prompt=payload.system_prompt,
-        llm_model=(
-            payload.llm_model
-            if "llm_model" in provided
-            else active_settings.LLM_MODEL
-        ),
-        stt_model=(
-            payload.stt_model
-            if "stt_model" in provided
-            else active_settings.STT_MODEL
-        ),
-        tts_model=(
-            payload.tts_model
-            if "tts_model" in provided
-            else active_settings.TTS_MODEL
-        ),
+        model_profile=resolved_profile,
+        llm_model=llm_model,
+        stt_model=stt_model,
+        stt_beam_size=stt_beam_size,
+        tts_model=tts_model,
+        tts_runtime=tts_runtime,
         voice=(
             payload.voice
             if "voice" in provided
             else active_settings.TTS_VOICE
         ),
         language=payload.language,
+        vocabulary_hints=payload.vocabulary_hints,
         temperature=payload.temperature,
         max_tokens=payload.max_tokens,
         is_active=payload.is_active,
@@ -83,6 +135,7 @@ def create_agent(
 def list_agents(
     db: Session,
     *,
+    owner_id: UUID | None = None,
     limit: int = 20,
     offset: int = 0,
     search: str | None = None,
@@ -91,6 +144,9 @@ def list_agents(
 ) -> tuple[list[Agent], int]:
     """Query paginated agents and total count using SQL filtering."""
     filters = []
+
+    if owner_id is not None:
+        filters.append(Agent.owner_id == owner_id)
 
     if is_active is not None:
         filters.append(Agent.is_active.is_(is_active))
@@ -122,10 +178,20 @@ def list_agents(
     return items, total
 
 
-def get_agent_by_id(db: Session, agent_id: UUID) -> Agent:
+def get_agent_by_id(
+    db: Session,
+    agent_id: UUID,
+    *,
+    owner_id: UUID | None = None,
+) -> Agent:
     """Retrieve a single agent by UUID (active or inactive) or raise not found."""
     try:
-        agent = db.get(Agent, agent_id)
+        if owner_id is not None:
+            agent = db.scalar(
+                select(Agent).where(Agent.id == agent_id, Agent.owner_id == owner_id)
+            )
+        else:
+            agent = db.get(Agent, agent_id)
     except SQLAlchemyError as exc:
         logger.error("Failed to retrieve agent id=%s.", agent_id)
         raise AgentServiceError("Unable to retrieve agent.") from exc
@@ -140,13 +206,40 @@ def update_agent(
     db: Session,
     agent_id: UUID,
     payload: AgentUpdate,
+    *,
+    owner_id: UUID | None = None,
 ) -> Agent:
-    """Partially update explicitly supplied fields on an existing agent."""
-    agent = get_agent_by_id(db, agent_id)
+    """Partially update explicitly supplied fields and validate profile/language compatibility."""
+    agent = get_agent_by_id(db, agent_id, owner_id=owner_id)
     updates = payload.model_dump(exclude_unset=True)
 
     if not updates:
         return agent
+
+    requested_profile = updates.pop("model_profile", None)
+    if requested_profile in MODEL_PROFILES:
+        spec = resolve_profile_spec(requested_profile)
+        updates.setdefault("llm_model", spec.llm_model)
+        updates.setdefault("stt_model", spec.stt_model)
+        updates.setdefault("stt_beam_size", spec.stt_beam_size)
+        updates.setdefault("tts_model", spec.tts_model)
+        updates.setdefault("tts_runtime", spec.tts_runtime)
+
+    final_llm = updates.get("llm_model", agent.llm_model)
+    final_stt = updates.get("stt_model", agent.stt_model)
+    final_beam = updates.get("stt_beam_size", agent.stt_beam_size)
+    final_tts = updates.get("tts_model", agent.tts_model)
+    final_runtime = updates.get("tts_runtime", agent.tts_runtime)
+    final_language = updates.get("language", agent.language)
+
+    validate_stt_language_compatibility(final_stt, final_language)
+    updates["model_profile"] = infer_model_profile(
+        stt_model=final_stt,
+        stt_beam_size=final_beam,
+        llm_model=final_llm,
+        tts_model=final_tts,
+        tts_runtime=final_runtime,
+    )
 
     for field_name, value in updates.items():
         setattr(agent, field_name, value)
@@ -164,9 +257,14 @@ def update_agent(
     return agent
 
 
-def deactivate_agent(db: Session, agent_id: UUID) -> None:
+def deactivate_agent(
+    db: Session,
+    agent_id: UUID,
+    *,
+    owner_id: UUID | None = None,
+) -> None:
     """Soft-delete an agent by setting is_active=False idempotently."""
-    agent = get_agent_by_id(db, agent_id)
+    agent = get_agent_by_id(db, agent_id, owner_id=owner_id)
 
     if not agent.is_active:
         logger.info("Agent id=%s is already inactive.", agent_id)

@@ -9,6 +9,10 @@ from typing import Any
 import httpx
 
 from backend.core.config import Settings
+from backend.core.profiles import (
+    SUPPORTED_TTS_RUNTIMES,
+    validate_stt_language_compatibility,
+)
 from backend.schemas.agent import (
     SUPPORTED_KOKORO_VOICES,
     SUPPORTED_STT_MODELS,
@@ -16,8 +20,8 @@ from backend.schemas.agent import (
 )
 from backend.services.llm_service import AgentSnapshot, UnsupportedAgentConfigError
 from backend.services.model_manager import ModelManager, ModelUnavailableError
-from backend.services.stt_service import normalize_stt_language
-from engine.stt import decode_wav_bytes
+from backend.services.stt_service import call_stt_transcribe, normalize_stt_language
+from engine.stt import decode_wav_bytes, normalize_vocabulary_hints
 from engine.tts import encode_wav_bytes
 
 logger = logging.getLogger("voice_ai_platform.voice_service")
@@ -31,7 +35,7 @@ def validate_agent_voice_pipeline_config(
     agent: AgentSnapshot,
     settings: Settings,
 ) -> None:
-    """Verify STT, TTS, and voice settings without auto-downloading arbitrary models."""
+    """Verify STT, TTS, runtime, voice, and language compatibility cleanly."""
     allowed_stt = SUPPORTED_STT_MODELS | {settings.STT_MODEL}
     if agent.stt_model not in allowed_stt:
         raise UnsupportedAgentConfigError(
@@ -44,11 +48,25 @@ def validate_agent_voice_pipeline_config(
             f"Unsupported tts_model '{agent.tts_model}' on agent."
         )
 
+    if agent.tts_runtime not in SUPPORTED_TTS_RUNTIMES:
+        raise UnsupportedAgentConfigError(
+            f"Unsupported tts_runtime '{agent.tts_runtime}' on agent."
+        )
+
     allowed_voices = SUPPORTED_KOKORO_VOICES | {settings.TTS_VOICE}
     if agent.voice not in allowed_voices:
         raise UnsupportedAgentConfigError(
             f"Unsupported voice '{agent.voice}' on agent."
         )
+
+    try:
+        validate_stt_language_compatibility(agent.stt_model, agent.language)
+        normalize_vocabulary_hints(
+            agent.vocabulary_hints,
+            max_chars=settings.STT_MAX_VOCABULARY_CHARS,
+        )
+    except ValueError as exc:
+        raise UnsupportedAgentConfigError(str(exc)) from exc
 
 
 def _run_voice_pipeline_sync(
@@ -61,12 +79,15 @@ def _run_voice_pipeline_sync(
     pipeline_start = time.perf_counter()
 
     # 1. Speech-to-Text
-    stt = model_manager.get_stt()
+    stt = model_manager.get_stt(model_size=agent.stt_model)
     with model_manager.stt_infer_lock:
-        stt_result = stt.transcribe(
+        stt_result = call_stt_transcribe(
+            stt,
             waveform,
             language=stt_language,
             sample_rate=model_manager.settings.AUDIO_SAMPLE_RATE,
+            beam_size=agent.stt_beam_size,
+            vocabulary_hints=agent.vocabulary_hints,
         )
 
     user_text = stt_result.get("text", "").strip()
@@ -97,7 +118,7 @@ def _run_voice_pipeline_sync(
         raise ModelUnavailableError("Local LLM returned an empty response.")
 
     # 3. Text-to-Speech synthesis
-    tts = model_manager.get_tts()
+    tts = model_manager.get_tts(runtime=agent.tts_runtime)
     with model_manager.tts_infer_lock:
         speech_audio, tts_metrics = tts.synthesize_pcm(
             answer_text,

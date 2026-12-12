@@ -47,15 +47,21 @@ class AgentSnapshot:
     language: str
     temperature: float
     max_tokens: int
+    model_profile: str = "fast"
+    stt_beam_size: int = 1
+    tts_runtime: str = "onnx"
+    vocabulary_hints: str | None = None
 
 
 def load_active_agent_snapshot(
     db: Session,
     agent_id: UUID,
     settings: Settings,
+    *,
+    owner_id: UUID | None = None,
 ) -> AgentSnapshot:
     """Fetch an active agent, validate its LLM configuration, and detach from DB."""
-    agent = get_agent_by_id(db, agent_id)
+    agent = get_agent_by_id(db, agent_id, owner_id=owner_id)
     if not agent.is_active:
         raise InactiveAgentError("Requested agent is inactive.")
 
@@ -75,6 +81,10 @@ def load_active_agent_snapshot(
         language=agent.language,
         temperature=agent.temperature,
         max_tokens=agent.max_tokens,
+        model_profile=getattr(agent, "model_profile", settings.MODEL_PROFILE),
+        stt_beam_size=getattr(agent, "stt_beam_size", settings.STT_BEAM_SIZE),
+        tts_runtime=getattr(agent, "tts_runtime", settings.TTS_RUNTIME),
+        vocabulary_hints=getattr(agent, "vocabulary_hints", None),
     )
     # Release DB connection before potentially slow AI inference
     db.close()

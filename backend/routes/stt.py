@@ -4,6 +4,7 @@ import logging
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 
+from backend.core.dependencies import Principal, require_scopes
 from backend.schemas.stt import STTResponse
 from backend.services.model_manager import (
     InferenceCapacityError,
@@ -62,6 +63,11 @@ async def transcribe_audio_endpoint(
         default="en",
         description="Optional ISO language code (e.g. en, es, fr, de, hi).",
     ),
+    vocabulary_hints: str | None = Form(
+        default=None,
+        description="Optional proper nouns or domain terms (max 240 chars) for Whisper hotword hints.",
+    ),
+    _principal: Principal = Depends(require_scopes("inference:execute")),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> STTResponse:
     """Validate uploaded WAV audio and transcribe it via Faster Whisper."""
@@ -74,6 +80,7 @@ async def transcribe_audio_endpoint(
             model_manager,
             raw_bytes,
             language=language,
+            vocabulary_hints=vocabulary_hints,
         )
     except UploadTooLargeError as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc
@@ -81,6 +88,7 @@ async def transcribe_audio_endpoint(
         InvalidAudioError,
         AudioDurationExceededError,
         UnsupportedLanguageError,
+        ValueError,
     ) as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
