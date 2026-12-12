@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.core.database import create_db_engine, get_db
 from backend.main import app
 from backend.models import Agent, ConversationSession, Message
+from tests.conftest import authenticate_client
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI_PATH = PROJECT_ROOT / "alembic.ini"
@@ -50,10 +51,12 @@ def isolated_env(tmp_path: Path):
 
     try:
         with TestClient(app) as client:
+            auth_info = authenticate_client(client, testing_session_local)
             yield {
                 "client": client,
                 "session_factory": testing_session_local,
                 "engine": engine,
+                "user": auth_info["user"],
             }
     finally:
         app.dependency_overrides.clear()
@@ -104,8 +107,11 @@ def test_create_agent_success_defaults_and_unique_uuids(isolated_env) -> None:
     assert str(parsed_id) == data["id"]
     assert data["name"] == "AI Interviewer"
     assert data["llm_model"] == "qwen3:1.7b"
-    assert data["stt_model"] == "small"
+    assert data["stt_model"] == "base.en"
+    assert data["stt_beam_size"] == 1
     assert data["tts_model"] == "hexgrad/Kokoro-82M"
+    assert data["tts_runtime"] == "onnx"
+    assert data["model_profile"] == "fast"
     assert data["voice"] == "af_heart"
     assert data["language"] == "en"
     assert data["temperature"] == pytest.approx(0.3)

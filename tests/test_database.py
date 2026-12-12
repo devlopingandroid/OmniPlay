@@ -14,6 +14,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.core.database import create_db_engine, get_db
+from backend.core.dependencies import Principal, get_current_principal
+from backend.core.security import SUPPORTED_API_SCOPES
 from backend.main import app
 from backend.models import Agent, ConversationSession, Message
 from backend.schemas import (
@@ -25,6 +27,7 @@ from backend.schemas import (
     SessionCreate,
     SessionResponse,
 )
+from tests.conftest import authenticate_client
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI_PATH = PROJECT_ROOT / "alembic.ini"
@@ -118,10 +121,14 @@ def test_table_creation_and_schema_details(migrated_db) -> None:
         "name",
         "description",
         "system_prompt",
+        "model_profile",
         "llm_model",
         "stt_model",
+        "stt_beam_size",
         "tts_model",
+        "tts_runtime",
         "voice",
+        "vocabulary_hints",
         "language",
         "temperature",
         "max_tokens",
@@ -165,8 +172,11 @@ def test_agent_creation_retrieval_and_non_unique_names(db_session: Session) -> N
     assert fetched is not None
     assert fetched.name == "Ava Support"
     assert fetched.llm_model == "qwen3:1.7b"
-    assert fetched.stt_model == "small"
+    assert fetched.stt_model == "base.en"
+    assert fetched.stt_beam_size == 1
     assert fetched.tts_model == "hexgrad/Kokoro-82M"
+    assert fetched.tts_runtime == "onnx"
+    assert fetched.model_profile == "fast"
     assert fetched.voice == "af_heart"
     assert fetched.language == "en"
     assert fetched.temperature == pytest.approx(0.3)
@@ -456,32 +466,44 @@ def test_database_session_cleanup_and_transaction_rollback(
 
 
 def test_phase_4_1_endpoints_still_work(migrated_db) -> None:
-    """Verify Phase 4.1 root, liveness, and model catalogue endpoints."""
-    with TestClient(app) as client:
-        root_resp = client.get("/")
-        assert root_resp.status_code == 200
-        assert root_resp.json() == {
-            "name": "Voice AI Platform",
-            "version": "0.1.0",
-            "status": "running",
-            "documentation": "/docs",
-        }
+    """Verify Phase 4.1 root, liveness, and authenticated model catalogue endpoints."""
+    def override_get_db_ok():
+        session = migrated_db["session_factory"]()
+        try:
+            yield session
+        finally:
+            session.close()
 
-        health_resp = client.get("/api/v1/health")
-        assert health_resp.status_code == 200
-        assert health_resp.json() == {
-            "status": "ok",
-            "service": "Voice AI Platform",
-            "version": "0.1.0",
-            "models_verified": False,
-        }
+    app.dependency_overrides[get_db] = override_get_db_ok
+    try:
+        with TestClient(app) as client:
+            root_resp = client.get("/")
+            assert root_resp.status_code == 200
+            assert root_resp.json() == {
+                "name": "Voice AI Platform",
+                "version": "0.1.0",
+                "status": "running",
+                "documentation": "/docs",
+            }
 
-        models_resp = client.get("/api/v1/models")
-        assert models_resp.status_code == 200
-        body = models_resp.json()
-        assert body["availability_verified"] is False
-        components = {item["component"] for item in body["models"]}
-        assert components == {"llm", "stt", "tts", "vad"}
+            health_resp = client.get("/api/v1/health")
+            assert health_resp.status_code == 200
+            assert health_resp.json() == {
+                "status": "ok",
+                "service": "Voice AI Platform",
+                "version": "0.1.0",
+                "models_verified": False,
+            }
+
+            authenticate_client(client, migrated_db["session_factory"], email="models-check@example.com")
+            models_resp = client.get("/api/v1/models")
+            assert models_resp.status_code == 200
+            body = models_resp.json()
+            assert body["availability_verified"] is False
+            components = {item["component"] for item in body["models"]}
+            assert components == {"llm", "stt", "tts", "vad"}
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_database_readiness_endpoint_success_and_failure(migrated_db) -> None:
@@ -496,6 +518,7 @@ def test_database_readiness_endpoint_success_and_failure(migrated_db) -> None:
     app.dependency_overrides[get_db] = override_get_db_ok
     try:
         with TestClient(app) as client:
+            authenticate_client(client, migrated_db["session_factory"], email="ready-check@example.com")
             resp = client.get("/api/v1/health/ready")
             assert resp.status_code == 200
             assert resp.json() == {
@@ -515,7 +538,18 @@ def test_database_readiness_endpoint_success_and_failure(migrated_db) -> None:
     def override_get_db_fail():
         yield FailingSession()
 
+    def override_principal():
+        return Principal(
+            user_id=uuid.uuid4(),
+            email="ready-check@example.com",
+            display_name="Ready Check",
+            is_admin=True,
+            auth_type="jwt",
+            scopes=SUPPORTED_API_SCOPES,
+        )
+
     app.dependency_overrides[get_db] = override_get_db_fail
+    app.dependency_overrides[get_current_principal] = override_principal
     try:
         with TestClient(app) as client:
             resp = client.get("/api/v1/health/ready")

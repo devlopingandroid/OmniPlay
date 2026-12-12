@@ -1,7 +1,6 @@
 """Mocked end-to-end API tests for Phase 4.4 inference routes."""
 
 import io
-import json
 from pathlib import Path
 import threading
 import time
@@ -20,6 +19,7 @@ from backend.core.config import Settings
 from backend.core.database import create_db_engine, get_db
 from backend.main import app
 from backend.services.model_manager import ModelManager, get_model_manager
+from tests.conftest import authenticate_client
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALEMBIC_INI_PATH = PROJECT_ROOT / "alembic.ini"
@@ -219,6 +219,7 @@ def inference_env(tmp_path: Path):
 
     try:
         with TestClient(app) as client:
+            authenticate_client(client, testing_session_local)
             yield {
                 "client": client,
                 "manager": manager,
@@ -545,6 +546,7 @@ def test_service_unavailable_timeout_and_capacity_saturation(
 
     try:
         with TestClient(app) as client:
+            authenticate_client(client, session_factory)
             agent = _create_agent(client, name="Error Test Agent")
 
             # 503 when Ollama unreachable

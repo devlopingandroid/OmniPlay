@@ -72,6 +72,7 @@ def test_thread_safe_lazy_loading_and_instance_reuse(
 
     monkeypatch.setattr("backend.services.model_manager.STTProvider", FakeSTT)
     monkeypatch.setattr("backend.services.model_manager.TTSProvider", FakeTTS)
+    monkeypatch.setattr("backend.services.model_manager.ONNXTTSProvider", FakeTTS)
 
     # Simulate silero_vad changing torch threads to 1 before lazy load
     torch.set_num_threads(1)
@@ -242,3 +243,74 @@ def test_shutdown_releases_resources(monkeypatch: pytest.MonkeyPatch) -> None:
     assert manager._llm is None
     assert manager._stt_state == "not_loaded"
     assert manager._tts_state == "not_loaded"
+
+
+def test_warmup_all_initializes_and_reuses_singletons_with_timings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify warmup_all initializes each provider once, warms up all stages, and records timings."""
+    counts = {"vad": 0, "stt": 0, "tts": 0, "llm_warm": 0}
+
+    class FakeVAD:
+        def __init__(self, **_kwargs) -> None:
+            counts["vad"] += 1
+
+        def warmup(self) -> float:
+            return 0.01
+
+    class FakeSTT:
+        def __init__(self, **_kwargs) -> None:
+            counts["stt"] += 1
+
+        def warmup(self) -> float:
+            return 0.02
+
+    class FakeTTS:
+        sample_rate = 24000
+
+        def __init__(self, **_kwargs) -> None:
+            counts["tts"] += 1
+
+        def warmup(self) -> float:
+            return 0.03
+
+    class FakeLLM:
+        def __init__(self, **_kwargs) -> None:
+            pass
+
+        def warmup(self) -> float:
+            counts["llm_warm"] += 1
+            return 0.04
+
+        def check_health(self, *, model=None, timeout=2.0):
+            return {
+                "reachable": True,
+                "configured_model": model,
+                "installed": True,
+                "loaded": True,
+            }
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr("backend.services.model_manager.VADProvider", FakeVAD)
+    monkeypatch.setattr("backend.services.model_manager.STTProvider", FakeSTT)
+    monkeypatch.setattr("backend.services.model_manager.TTSProvider", FakeTTS)
+    monkeypatch.setattr("backend.services.model_manager.ONNXTTSProvider", FakeTTS)
+    monkeypatch.setattr("backend.services.model_manager.LLMProvider", FakeLLM)
+
+    manager = ModelManager(_make_settings())
+    try:
+        report1 = asyncio.run(manager.warmup_all_async())
+        report2 = asyncio.run(manager.warmup_all_async())
+
+        assert counts == {"vad": 1, "stt": 1, "tts": 1, "llm_warm": 1}
+        assert report1["overall_status"] == "ready"
+        assert report1["cold_init_total_seconds"] is not None
+        assert report1["models"]["stt"]["warmed_up"] is True
+        assert report1["models"]["tts"]["warmed_up"] is True
+        assert report1["models"]["vad"]["warmed_up"] is True
+        assert report1["models"]["llm"]["warmed_up"] is True
+        assert report2["overall_status"] == "ready"
+    finally:
+        manager.shutdown()
