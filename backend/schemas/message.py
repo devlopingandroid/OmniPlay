@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.schemas.rag import KnowledgeSource
+
 MessageRole = Literal["user", "assistant", "system"]
 
 
@@ -35,6 +37,7 @@ class MessageResponse(BaseModel):
     sequence_number: int = 0
     role: MessageRole
     content: str
+    sources: list[KnowledgeSource] | None = None
     created_at: datetime
 
 

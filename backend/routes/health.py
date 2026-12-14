@@ -125,9 +125,11 @@ def readiness_check(
     ),
 )
 async def models_health_check(
+    request: Request,
     _principal: Principal = Depends(get_current_principal),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> ModelsHealthResponse:
     """Return actual AI runtime and model initialization states."""
-    report = await model_manager.get_models_health()
+    ingestion_manager = getattr(request.app.state, "ingestion_manager", None)
+    report = await model_manager.get_models_health(ingestion_manager=ingestion_manager)
     return ModelsHealthResponse(**report)

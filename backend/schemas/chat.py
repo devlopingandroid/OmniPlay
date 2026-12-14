@@ -4,6 +4,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from backend.schemas.rag import KnowledgeSource, RAGTelemetry
+from backend.schemas.tool_execution import PendingConfirmationSummary, ToolExecutionResponse, ToolTurnTelemetry
+
 
 class ChatRequest(BaseModel):
     """Request body for POST /api/v1/chat and POST /api/v1/chat/stream."""
@@ -63,3 +66,8 @@ class ChatResponse(BaseModel):
     response: str
     model: str
     metrics: ChatMetrics
+    sources: list[KnowledgeSource] = Field(default_factory=list)
+    rag: RAGTelemetry | None = None
+    tool_executions: list[ToolExecutionResponse] = Field(default_factory=list)
+    pending_confirmations: list[PendingConfirmationSummary] = Field(default_factory=list)
+    tools: ToolTurnTelemetry | None = None

@@ -24,6 +24,11 @@ SUPPORTED_API_SCOPES: frozenset[str] = frozenset(
         "sessions:read",
         "sessions:write",
         "inference:execute",
+        "knowledge:read",
+        "knowledge:write",
+        "tools:read",
+        "tools:write",
+        "tools:execute",
     }
 )
 

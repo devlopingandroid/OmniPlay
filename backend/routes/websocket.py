@@ -313,6 +313,7 @@ async def voice_websocket_endpoint(
                 model_manager=model_manager,
                 lock_manager=lock_manager,
                 cancel_event=cancel_ev,
+                owner_id=claims.user_id,
             )
             if conn.closed or cancel_ev.is_set():
                 return
@@ -357,6 +358,14 @@ async def voice_websocket_endpoint(
                     "max_utterance_seconds": settings.VAD_MAX_SPEECH_SECONDS,
                     "inactivity_timeout_seconds": settings.WS_INACTIVITY_TIMEOUT_SECONDS,
                     "playback_ack_timeout_seconds": settings.WS_PLAYBACK_ACK_TIMEOUT_SECONDS,
+                },
+                "rag": {
+                    "rag_enabled": bool(snapshot.rag_enabled),
+                    "knowledge_response_policy": snapshot.knowledge_response_policy,
+                },
+                "tools": {
+                    "tools_enabled": bool(snapshot.tools_enabled),
+                    "tool_execution_policy": snapshot.tool_execution_policy,
                 },
             }
         )
@@ -426,6 +435,12 @@ async def voice_websocket_endpoint(
                         }
                     )
                 elif ctrl.type == "playback_done":
+                    if (
+                        ctrl.turn_id is not None
+                        and current_turn_id is not None
+                        and ctrl.turn_id != current_turn_id
+                    ):
+                        continue
                     if waiting_for_playback:
                         await _resume_listening()
                     elif active_turn_task is not None and not active_turn_task.done():

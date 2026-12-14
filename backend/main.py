@@ -26,6 +26,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.core.config import Settings, get_settings
+from backend.core.database import engine as default_db_engine
 from backend.core.errors import (
     build_error_payload,
     register_exception_handlers,
@@ -39,15 +40,23 @@ from backend.routes.agents import router as agents_router
 from backend.routes.api_keys import router as api_keys_router
 from backend.routes.auth import router as auth_router
 from backend.routes.chat import router as chat_router
+from backend.routes.credentials import router as credentials_router
+from backend.routes.documents import router as documents_router
 from backend.routes.health import router as health_router
+from backend.routes.knowledge_bases import router as knowledge_bases_router
 from backend.routes.metrics import router as metrics_router
 from backend.routes.models import router as models_router
+from backend.routes.retrieval import router as retrieval_router
 from backend.routes.sessions import router as sessions_router
 from backend.routes.stt import router as stt_router
+from backend.routes.tool_executions import router as tool_executions_router
+from backend.routes.tools import router as tools_router
 from backend.routes.tts import router as tts_router
 from backend.routes.voice import router as voice_router
 from backend.routes.websocket import router as websocket_router
 from backend.schemas import RootResponse
+from backend.services.ingestion_manager import IngestionManager
+from backend.services.knowledge_cache import get_shared_knowledge_cache
 from backend.services.model_manager import ModelManager
 from backend.services.session_service import SessionLockManager
 from backend.services.voice_ticket_service import VoiceTicketManager
@@ -82,6 +91,8 @@ def _classify_rate_limit_bucket(
         or subpath.endswith("/chat")
         or subpath.endswith("/chat/stream")
         or subpath.endswith("/voice")
+        or subpath.endswith("/documents")
+        or subpath.endswith("/process")
     ):
         return ("inference", settings.RATE_LIMIT_INFERENCE_PER_MINUTE)
     return ("rest", settings.RATE_LIMIT_REST_PER_MINUTE)
@@ -89,14 +100,23 @@ def _classify_rate_limit_bucket(
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
-    """Manage application-scoped ModelManager, locks, rate limiter, and metrics."""
-    settings = get_settings()
+    """Manage application-scoped ModelManager, IngestionManager, locks, rate limiter, and metrics."""
+    settings_provider = application.dependency_overrides.get(get_settings, get_settings)
+    settings = settings_provider()
     validate_auth_settings(settings)
     manager = ModelManager(settings)
+    ingestion_manager = IngestionManager(
+        db_bind=default_db_engine,
+        settings=settings,
+        model_manager=manager,
+    )
+    ingestion_manager.start()
     ticket_manager = VoiceTicketManager()
     rate_limiter = InMemoryRateLimiter(max_buckets=settings.RATE_LIMIT_MAX_BUCKETS)
     metrics_collector = MetricsCollector()
     application.state.model_manager = manager
+    application.state.ingestion_manager = ingestion_manager
+    application.state.knowledge_cache = get_shared_knowledge_cache(settings)
     application.state.session_lock_manager = SessionLockManager()
     application.state.ws_manager = WebSocketManager()
     application.state.voice_ticket_manager = ticket_manager
@@ -109,6 +129,9 @@ async def lifespan(application: FastAPI):
     try:
         yield
     finally:
+        active_ing = getattr(application.state, "ingestion_manager", ingestion_manager)
+        if active_ing is not None:
+            active_ing.shutdown(timeout=5.0)
         rate_limiter.clear()
         ticket_manager.clear()
         manager.shutdown()
@@ -243,6 +266,12 @@ def create_app() -> FastAPI:
     application.include_router(api_keys_router, prefix=settings.API_PREFIX)
     application.include_router(models_router, prefix=settings.API_PREFIX)
     application.include_router(agents_router, prefix=settings.API_PREFIX)
+    application.include_router(knowledge_bases_router, prefix=settings.API_PREFIX)
+    application.include_router(documents_router, prefix=settings.API_PREFIX)
+    application.include_router(retrieval_router, prefix=settings.API_PREFIX)
+    application.include_router(credentials_router, prefix=settings.API_PREFIX)
+    application.include_router(tools_router, prefix=settings.API_PREFIX)
+    application.include_router(tool_executions_router, prefix=settings.API_PREFIX)
     application.include_router(sessions_router, prefix=settings.API_PREFIX)
     application.include_router(stt_router, prefix=settings.API_PREFIX)
     application.include_router(tts_router, prefix=settings.API_PREFIX)

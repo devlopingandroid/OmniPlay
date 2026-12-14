@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import TYPE_CHECKING
+import json
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     CheckConstraint,
@@ -68,6 +69,7 @@ class Message(Base):
     )
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    sources_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -78,6 +80,17 @@ class Message(Base):
         "ConversationSession",
         back_populates="messages",
     )
+
+    @property
+    def sources(self) -> list[dict[str, Any]] | None:
+        """Deserialize compact retrieval provenance metadata when attached to this message."""
+        if not self.sources_json:
+            return None
+        try:
+            parsed = json.loads(self.sources_json)
+            return parsed if isinstance(parsed, list) else None
+        except Exception:
+            return None
 
     @validates("role")
     def validate_role(self, _key: str, value: str) -> str:

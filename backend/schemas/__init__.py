@@ -27,6 +27,22 @@ from backend.schemas.auth import (
     VoiceTicketResponse,
 )
 from backend.schemas.chat import ChatMetrics, ChatRequest, ChatResponse
+from backend.schemas.document import (
+    DocumentChunkListResponse,
+    DocumentChunkResponse,
+    DocumentListResponse,
+    DocumentProcessResponse,
+    DocumentResponse,
+    DocumentStatusResponse,
+)
+from backend.schemas.knowledge_base import (
+    AgentKnowledgeBaseAttachRequest,
+    AgentKnowledgeBaseListResponse,
+    KnowledgeBaseCreate,
+    KnowledgeBaseListResponse,
+    KnowledgeBaseResponse,
+    KnowledgeBaseUpdate,
+)
 from backend.schemas.message import (
     MessageCreate,
     MessageListResponse,
@@ -45,6 +61,28 @@ from backend.schemas.session import (
     SessionStatus,
 )
 from backend.schemas.stt import STTResponse
+from backend.schemas.tool import (
+    AgentToolAttachRequest,
+    AgentToolListResponse,
+    BuiltinToolSpecResponse,
+    ToolCreate,
+    ToolListResponse,
+    ToolResponse,
+    ToolUpdate,
+)
+from backend.schemas.tool_credential import (
+    ToolCredentialCreate,
+    ToolCredentialListResponse,
+    ToolCredentialResponse,
+    ToolCredentialUpdate,
+)
+from backend.schemas.tool_execution import (
+    PendingConfirmationSummary,
+    ToolConfirmationDecisionRequest,
+    ToolExecutionListResponse,
+    ToolExecutionResponse,
+    ToolTurnTelemetry,
+)
 from backend.schemas.tts import TTSRequest
 from backend.schemas.voice import VoiceResponseHeaders
 from backend.schemas.websocket import (
@@ -109,6 +147,9 @@ class RuntimeModelStatus(BaseModel):
     installed: bool | None = None
     loaded: bool | None = None
     warmed_up: bool | None = None
+    dimension: int | None = None
+    revision: str | None = None
+    multilingual: bool | None = None
     load_time_seconds: float | None = None
     warmup_time_seconds: float | None = None
     error: str | None = None
@@ -121,6 +162,7 @@ class ModelsHealthResponse(BaseModel):
     cold_init_total_seconds: float | None = None
     ollama: OllamaHealthInfo
     models: dict[str, RuntimeModelStatus]
+    ingestion_queue: dict[str, Any] | None = None
 
 
 class ModelCatalogueEntry(BaseModel):
@@ -176,14 +218,29 @@ __all__ = [
     "APIKeyCreateResponse",
     "APIKeyListResponse",
     "APIKeyResponse",
+    "AgentKnowledgeBaseAttachRequest",
+    "AgentKnowledgeBaseListResponse",
+    "AgentToolAttachRequest",
+    "AgentToolListResponse",
     "AudioFormatSpec",
+    "BuiltinToolSpecResponse",
     "ChatMetrics",
     "ChatRequest",
     "ChatResponse",
     "ClientControlMessage",
     "ClientControlType",
     "ContextSummary",
+    "DocumentChunkListResponse",
+    "DocumentChunkResponse",
+    "DocumentListResponse",
+    "DocumentProcessResponse",
+    "DocumentResponse",
+    "DocumentStatusResponse",
     "HealthResponse",
+    "KnowledgeBaseCreate",
+    "KnowledgeBaseListResponse",
+    "KnowledgeBaseResponse",
+    "KnowledgeBaseUpdate",
     "LogoutResponse",
     "MessageCreate",
     "MessageListResponse",
@@ -194,6 +251,7 @@ __all__ = [
     "ModelsCatalogueResponse",
     "ModelsHealthResponse",
     "OllamaHealthInfo",
+    "PendingConfirmationSummary",
     "ReadinessResponse",
     "RefreshTokenRequest",
     "RootResponse",
@@ -209,6 +267,18 @@ __all__ = [
     "SessionStatus",
     "TTSRequest",
     "TokenResponse",
+    "ToolConfirmationDecisionRequest",
+    "ToolCreate",
+    "ToolCredentialCreate",
+    "ToolCredentialListResponse",
+    "ToolCredentialResponse",
+    "ToolCredentialUpdate",
+    "ToolExecutionListResponse",
+    "ToolExecutionResponse",
+    "ToolListResponse",
+    "ToolResponse",
+    "ToolTurnTelemetry",
+    "ToolUpdate",
     "UserLoginRequest",
     "UserRegisterRequest",
     "UserResponse",

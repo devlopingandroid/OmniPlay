@@ -14,6 +14,8 @@ from backend.core.profiles import (
     resolve_profile_spec,
     validate_stt_language_compatibility,
 )
+from backend.schemas.rag import KnowledgeResponsePolicy
+from backend.schemas.tool import ToolExecutionPolicy
 from engine.stt import normalize_vocabulary_hints
 
 SUPPORTED_LLM_MODELS = frozenset({
@@ -70,6 +72,14 @@ _NON_NULL_UPDATE_FIELDS = (
     "language",
     "temperature",
     "max_tokens",
+    "rag_enabled",
+    "retrieval_top_k",
+    "retrieval_min_similarity",
+    "rag_context_token_budget",
+    "knowledge_response_policy",
+    "tools_enabled",
+    "max_tool_calls_per_turn",
+    "tool_execution_policy",
     "is_active",
 )
 
@@ -163,6 +173,14 @@ class AgentBase(BaseModel):
     vocabulary_hints: str | None = Field(default=None, max_length=240)
     temperature: float = Field(default=0.3, ge=0.0, le=2.0)
     max_tokens: int = Field(default=60, ge=1, le=4096)
+    rag_enabled: bool = Field(default=False)
+    retrieval_top_k: int = Field(default=3, ge=1, le=10)
+    retrieval_min_similarity: float = Field(default=0.45, ge=0.0, le=1.0)
+    rag_context_token_budget: int = Field(default=700, ge=100, le=1500)
+    knowledge_response_policy: KnowledgeResponsePolicy = Field(default="knowledge_only")
+    tools_enabled: bool = Field(default=False)
+    max_tool_calls_per_turn: int = Field(default=3, ge=1, le=5)
+    tool_execution_policy: ToolExecutionPolicy = Field(default="confirm_side_effects")
     is_active: bool = True
 
     @field_validator(
@@ -280,6 +298,14 @@ class AgentUpdate(BaseModel):
     vocabulary_hints: str | None = Field(default=None, max_length=240)
     temperature: float | None = Field(default=None, ge=0.0, le=2.0)
     max_tokens: int | None = Field(default=None, ge=1, le=4096)
+    rag_enabled: bool | None = None
+    retrieval_top_k: int | None = Field(default=None, ge=1, le=10)
+    retrieval_min_similarity: float | None = Field(default=None, ge=0.0, le=1.0)
+    rag_context_token_budget: int | None = Field(default=None, ge=100, le=1500)
+    knowledge_response_policy: KnowledgeResponsePolicy | None = None
+    tools_enabled: bool | None = None
+    max_tool_calls_per_turn: int | None = Field(default=None, ge=1, le=5)
+    tool_execution_policy: ToolExecutionPolicy | None = None
     is_active: bool | None = None
 
     @field_validator("vocabulary_hints")

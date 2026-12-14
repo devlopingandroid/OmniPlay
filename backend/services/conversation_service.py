@@ -20,11 +20,7 @@ from backend.core.config import Settings
 from backend.models.message import Message
 from backend.models.session import ConversationSession
 from backend.schemas.agent import SUPPORTED_LLM_MODELS
-from backend.services.context_manager import (
-    BuiltContext,
-    ContextManager,
-    apply_assistant_identity_boundary,
-)
+from backend.services.context_manager import BuiltContext
 from backend.services.llm_service import (
     AgentSnapshot,
     InactiveAgentError,
@@ -107,6 +103,55 @@ def _extract_session_snapshot(
             if session_obj.snapshot_vocabulary_hints is not None
             else getattr(agent, "vocabulary_hints", None)
         ),
+        owner_id=getattr(agent, "owner_id", None),
+        rag_enabled=bool(
+            session_obj.snapshot_rag_enabled
+            if session_obj.snapshot_rag_enabled is not None
+            else getattr(agent, "rag_enabled", settings.RAG_DEFAULT_ENABLED)
+        ),
+        retrieval_top_k=int(
+            session_obj.snapshot_retrieval_top_k
+            if session_obj.snapshot_retrieval_top_k is not None
+            else getattr(agent, "retrieval_top_k", settings.RETRIEVAL_TOP_K_DEFAULT)
+        ),
+        retrieval_min_similarity=float(
+            session_obj.snapshot_retrieval_min_similarity
+            if session_obj.snapshot_retrieval_min_similarity is not None
+            else getattr(
+                agent,
+                "retrieval_min_similarity",
+                settings.RETRIEVAL_SIMILARITY_THRESHOLD,
+            )
+        ),
+        rag_context_token_budget=int(
+            session_obj.snapshot_rag_context_token_budget
+            if session_obj.snapshot_rag_context_token_budget is not None
+            else getattr(
+                agent,
+                "rag_context_token_budget",
+                settings.RETRIEVAL_CONTEXT_TOKEN_BUDGET,
+            )
+        ),
+        knowledge_response_policy=str(
+            session_obj.snapshot_knowledge_response_policy
+            or getattr(agent, "knowledge_response_policy", settings.RAG_DEFAULT_POLICY)
+        ),
+        tools_enabled=bool(
+            session_obj.snapshot_tools_enabled
+            if session_obj.snapshot_tools_enabled is not None
+            else getattr(agent, "tools_enabled", settings.TOOLS_DEFAULT_ENABLED)
+        ),
+        max_tool_calls_per_turn=int(
+            session_obj.snapshot_max_tool_calls_per_turn
+            if session_obj.snapshot_max_tool_calls_per_turn is not None
+            else getattr(
+                agent, "max_tool_calls_per_turn", settings.TOOLS_MAX_CALLS_PER_TURN
+            )
+        ),
+        tool_execution_policy=str(
+            session_obj.snapshot_tool_execution_policy
+            or getattr(agent, "tool_execution_policy", "confirm_side_effects")
+        ),
     )
 
 
@@ -161,8 +206,11 @@ def _persist_turn_atomic(
     session_id: UUID,
     user_text: str,
     assistant_text: str,
+    *,
+    sources: Any = None,
 ) -> None:
     """Persist user and assistant messages in one short atomic transaction."""
+    from backend.services.rag_service import serialize_sources_for_db
     session_factory = sessionmaker(
         bind=db_bind,
         autocommit=False,
@@ -195,6 +243,7 @@ def _persist_turn_atomic(
             sequence_number=max_seq + 2,
             role="assistant",
             content=assistant_text,
+            sources_json=serialize_sources_for_db(sources),
         )
         write_db.add_all([user_msg, assistant_msg])
         write_db.commit()
@@ -217,6 +266,10 @@ def _execute_chat_turn_sync(
     built_context: BuiltContext,
     user_message: str,
     db_bind: Any,
+    *,
+    sources: list[Any] | None = None,
+    sources_payload: list[dict[str, Any]] | None = None,
+    rag_payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     try:
         llm = model_manager.get_llm()
@@ -238,7 +291,13 @@ def _execute_chat_turn_sync(
         if not answer_text:
             raise ModelUnavailableError("Local LLM returned an empty response.")
 
-        _persist_turn_atomic(db_bind, session_id, user_message, answer_text)
+        _persist_turn_atomic(
+            db_bind,
+            session_id,
+            user_message,
+            answer_text,
+            sources=sources,
+        )
 
         return {
             "session_id": session_id,
@@ -256,6 +315,75 @@ def _execute_chat_turn_sync(
                 "trimmed_history_messages": built_context.trimmed_history_messages,
                 "is_token_count_estimated": built_context.is_token_count_estimated,
             },
+            "sources": sources_payload or [],
+            "rag": rag_payload,
+        }
+    finally:
+        lock_manager.release(session_id)
+
+
+def _execute_tool_chat_turn_sync(
+    model_manager: ModelManager,
+    lock_manager: SessionLockManager,
+    session_id: UUID,
+    snapshot: AgentSnapshot,
+    history: list[dict[str, str]],
+    user_message: str,
+    db_bind: Any,
+    owner_id: UUID | None,
+) -> dict[str, Any]:
+    from uuid import uuid4
+
+    from backend.services.agent_orchestrator import orchestrate_agent_turn_sync
+
+    try:
+        effective_owner = owner_id if owner_id is not None else snapshot.owner_id
+        outcome = orchestrate_agent_turn_sync(
+            db_bind=db_bind,
+            owner_id=effective_owner,
+            agent=snapshot,
+            session_id=session_id,
+            turn_id=str(uuid4()),
+            current_user_message=user_message,
+            history_messages=history,
+            model_manager=model_manager,
+            settings=model_manager.settings,
+        )
+        answer_text = outcome.response_text
+        if not answer_text:
+            raise ModelUnavailableError("Local LLM returned an empty response.")
+
+        _persist_turn_atomic(
+            db_bind,
+            session_id,
+            user_message,
+            answer_text,
+            sources=outcome.sources,
+        )
+
+        return {
+            "session_id": session_id,
+            "agent_id": snapshot.id,
+            "response": answer_text,
+            "model": snapshot.llm_model,
+            "metrics": {
+                "ttft_seconds": outcome.llm_metrics.get("ttft_seconds", 0.0),
+                "total_latency_seconds": outcome.llm_metrics.get("total_latency_seconds", 0.0),
+            },
+            "context": {
+                "estimated_prompt_tokens": outcome.built_context.estimated_prompt_tokens,
+                "prompt_budget_tokens": outcome.built_context.prompt_budget_tokens,
+                "included_history_messages": outcome.built_context.included_history_messages,
+                "trimmed_history_messages": outcome.built_context.trimmed_history_messages,
+                "is_token_count_estimated": outcome.built_context.is_token_count_estimated,
+            },
+            "sources": [s.model_dump(mode="json") for s in outcome.sources],
+            "rag": outcome.rag_telemetry.model_dump(mode="json"),
+            "tool_executions": [t.model_dump(mode="json") for t in outcome.tool_executions],
+            "pending_confirmations": [
+                p.model_dump(mode="json") for p in outcome.pending_confirmations
+            ],
+            "tools": outcome.tool_telemetry.model_dump(mode="json"),
         }
     finally:
         lock_manager.release(session_id)
@@ -270,12 +398,15 @@ async def execute_session_chat_turn(
     user_message: str,
     owner_id: UUID | None = None,
 ) -> dict[str, Any]:
-    """Run one stateful chat turn with bounded context and per-session locking."""
+    """Run one stateful chat turn with bounded RAG context, optional tools, and locking."""
+    from backend.services.rag_service import prepare_rag_turn_async
+
     if not lock_manager.acquire(session_id):
         raise SessionBusyError(
             "Another conversation turn is already in progress for this session."
         )
 
+    dispatched_to_sync = False
     try:
         snapshot, history, db_bind = _prepare_session_state(
             db,
@@ -283,14 +414,68 @@ async def execute_session_chat_turn(
             model_manager.settings,
             owner_id=owner_id,
         )
-        built_context = ContextManager(settings=model_manager.settings).build(
-            system_prompt=apply_assistant_identity_boundary(snapshot.system_prompt),
-            history_messages=history,
+        if snapshot.tools_enabled:
+            tool_timeout = (
+                model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS
+                + model_manager.settings.TOOLS_MAX_TOTAL_EXECUTION_SECONDS
+            )
+            dispatched_to_sync = True
+            return await model_manager.run_with_capacity(
+                _execute_tool_chat_turn_sync,
+                model_manager,
+                lock_manager,
+                session_id,
+                snapshot,
+                history,
+                user_message,
+                db_bind,
+                owner_id,
+                timeout=tool_timeout,
+            )
+
+        effective_owner = owner_id if owner_id is not None else snapshot.owner_id
+        prepared = await prepare_rag_turn_async(
+            db_bind=db_bind,
+            owner_id=effective_owner,
+            agent=snapshot,
             current_user_message=user_message,
-            max_output_tokens=snapshot.max_tokens,
+            history_messages=history,
+            model_manager=model_manager,
+            settings=model_manager.settings,
         )
-    except Exception:
+        built_context = prepared.built_context
+        sources_payload = [s.model_dump(mode="json") for s in prepared.sources]
+        rag_payload = prepared.telemetry.model_dump(mode="json")
+        if prepared.fallback_direct_response is not None:
+            _persist_turn_atomic(
+                db_bind,
+                session_id,
+                user_message,
+                prepared.fallback_direct_response,
+            )
+            lock_manager.release(session_id)
+            return {
+                "session_id": session_id,
+                "agent_id": snapshot.id,
+                "response": prepared.fallback_direct_response,
+                "model": snapshot.llm_model,
+                "metrics": {"ttft_seconds": 0.0, "total_latency_seconds": 0.0},
+                "context": {
+                    "estimated_prompt_tokens": built_context.estimated_prompt_tokens,
+                    "prompt_budget_tokens": built_context.prompt_budget_tokens,
+                    "included_history_messages": built_context.included_history_messages,
+                    "trimmed_history_messages": built_context.trimmed_history_messages,
+                    "is_token_count_estimated": built_context.is_token_count_estimated,
+                },
+                "sources": [],
+                "rag": rag_payload,
+            }
+    except InferenceCapacityError:
         lock_manager.release(session_id)
+        raise
+    except Exception:
+        if not dispatched_to_sync:
+            lock_manager.release(session_id)
         raise
 
     # From here, _execute_chat_turn_sync owns releasing lock_manager in its finally block,
@@ -305,6 +490,9 @@ async def execute_session_chat_turn(
             built_context,
             user_message,
             db_bind,
+            sources=prepared.sources,
+            sources_payload=sources_payload,
+            rag_payload=rag_payload,
             timeout=model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS,
         )
     except InferenceCapacityError:
@@ -316,38 +504,60 @@ def _format_sse(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
 
 
-def start_session_chat_stream(
+def _build_session_chat_sse_stream(
     *,
-    db: Session,
     model_manager: ModelManager,
     lock_manager: SessionLockManager,
     session_id: UUID,
+    snapshot: AgentSnapshot,
+    built_context: BuiltContext,
     user_message: str,
+    db_bind: Any,
     is_disconnected,
-    owner_id: UUID | None = None,
+    sources: list[Any] | None = None,
+    sources_payload: list[dict[str, Any]] | None = None,
+    rag_payload: dict[str, Any] | None = None,
+    fallback_direct_response: str | None = None,
 ) -> AsyncIterator[str]:
-    """Acquire session and inference guards, stream SSE tokens, and persist on completion."""
-    if not lock_manager.acquire(session_id):
-        raise SessionBusyError(
-            "Another conversation turn is already in progress for this session."
-        )
-
-    try:
-        snapshot, history, db_bind = _prepare_session_state(
-            db,
-            session_id,
-            model_manager.settings,
-            owner_id=owner_id,
-        )
-        built_context = ContextManager(settings=model_manager.settings).build(
-            system_prompt=apply_assistant_identity_boundary(snapshot.system_prompt),
-            history_messages=history,
-            current_user_message=user_message,
-            max_output_tokens=snapshot.max_tokens,
-        )
-    except Exception:
+    """Acquire inference slot (unless deterministic fallback) and stream SSE tokens."""
+    src_out = sources_payload or []
+    if fallback_direct_response is not None:
+        _persist_turn_atomic(db_bind, session_id, user_message, fallback_direct_response)
         lock_manager.release(session_id)
-        raise
+
+        async def _direct_sse_generator() -> AsyncIterator[str]:
+            yield _format_sse(
+                "start",
+                {
+                    "session_id": str(session_id),
+                    "agent_id": str(snapshot.id),
+                    "model": snapshot.llm_model,
+                },
+            )
+            if src_out or rag_payload is not None:
+                yield _format_sse("sources", {"sources": src_out, "rag": rag_payload})
+            yield _format_sse("delta", {"text": fallback_direct_response})
+            yield _format_sse(
+                "done",
+                {
+                    "session_id": str(session_id),
+                    "agent_id": str(snapshot.id),
+                    "model": snapshot.llm_model,
+                    "response": fallback_direct_response,
+                    "metrics": {"ttft_seconds": 0.0, "total_latency_seconds": 0.0},
+                    "context": {
+                        "estimated_prompt_tokens": built_context.estimated_prompt_tokens,
+                        "prompt_budget_tokens": built_context.prompt_budget_tokens,
+                        "included_history_messages": built_context.included_history_messages,
+                        "trimmed_history_messages": built_context.trimmed_history_messages,
+                        "is_token_count_estimated": built_context.is_token_count_estimated,
+                    },
+                    "sources": src_out,
+                    "rag": rag_payload,
+                },
+            )
+
+        return _direct_sse_generator()
 
     if not model_manager.try_acquire_inference_slot():
         lock_manager.release(session_id)
@@ -392,6 +602,7 @@ def start_session_chat_stream(
                         session_id,
                         user_message,
                         full_answer,
+                        sources=sources,
                     )
                     item["content"] = full_answer
                     _enqueue(item)
@@ -433,6 +644,8 @@ def start_session_chat_stream(
                     "model": snapshot.llm_model,
                 },
             )
+            if src_out or rag_payload is not None:
+                yield _format_sse("sources", {"sources": src_out, "rag": rag_payload})
             while True:
                 if await is_disconnected():
                     cancel_event.set()
@@ -450,29 +663,324 @@ def start_session_chat_stream(
                 if event_type == "token":
                     yield _format_sse("delta", {"text": item["content"]})
                 elif event_type == "done":
-                    yield _format_sse(
-                        "done",
-                        {
-                            "session_id": str(session_id),
-                            "agent_id": str(snapshot.id),
-                            "model": item.get("model", snapshot.llm_model),
-                            "response": item["content"],
-                            "metrics": item["metrics"],
-                            "context": {
-                                "estimated_prompt_tokens": built_context.estimated_prompt_tokens,
-                                "prompt_budget_tokens": built_context.prompt_budget_tokens,
-                                "included_history_messages": built_context.included_history_messages,
-                                "trimmed_history_messages": built_context.trimmed_history_messages,
-                                "is_token_count_estimated": built_context.is_token_count_estimated,
-                            },
+                    done_data: dict[str, Any] = {
+                        "session_id": str(session_id),
+                        "agent_id": str(snapshot.id),
+                        "model": item.get("model", snapshot.llm_model),
+                        "response": item["content"],
+                        "metrics": item["metrics"],
+                        "context": {
+                            "estimated_prompt_tokens": built_context.estimated_prompt_tokens,
+                            "prompt_budget_tokens": built_context.prompt_budget_tokens,
+                            "included_history_messages": built_context.included_history_messages,
+                            "trimmed_history_messages": built_context.trimmed_history_messages,
+                            "is_token_count_estimated": built_context.is_token_count_estimated,
                         },
-                    )
+                        "sources": src_out,
+                    }
+                    if rag_payload is not None:
+                        done_data["rag"] = rag_payload
+                    yield _format_sse("done", done_data)
                 elif event_type == "error":
                     yield _format_sse("error", {"detail": item["detail"]})
         finally:
             cancel_event.set()
 
     return _sse_generator()
+
+
+def _build_session_tool_chat_sse_stream(
+    *,
+    model_manager: ModelManager,
+    lock_manager: SessionLockManager,
+    session_id: UUID,
+    snapshot: AgentSnapshot,
+    history: list[dict[str, str]],
+    user_message: str,
+    db_bind: Any,
+    is_disconnected,
+    owner_id: UUID | None,
+) -> AsyncIterator[str]:
+    """Stream tool + optional RAG orchestration for a persistent session over SSE."""
+    from uuid import uuid4
+
+    from backend.services.agent_orchestrator import orchestrate_agent_turn_sync
+
+    if not model_manager.try_acquire_inference_slot():
+        lock_manager.release(session_id)
+        raise InferenceCapacityError(
+            "Inference service is at capacity. Please retry shortly."
+        )
+
+    loop = asyncio.get_running_loop()
+    event_queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
+    cancel_event = threading.Event()
+    effective_owner = owner_id if owner_id is not None else snapshot.owner_id
+
+    def _enqueue(item: dict[str, Any] | None) -> None:
+        loop.call_soon_threadsafe(event_queue.put_nowait, item)
+
+    def _stream_worker() -> None:
+        try:
+            outcome = orchestrate_agent_turn_sync(
+                db_bind=db_bind,
+                owner_id=effective_owner,
+                agent=snapshot,
+                session_id=session_id,
+                turn_id=str(uuid4()),
+                current_user_message=user_message,
+                history_messages=history,
+                model_manager=model_manager,
+                settings=model_manager.settings,
+                on_rag_events=lambda tel, srcs: _enqueue(
+                    {
+                        "type": "sources",
+                        "sources": [s.model_dump(mode="json") for s in srcs],
+                        "rag": tel.model_dump(mode="json"),
+                    }
+                ),
+                on_tool_event=lambda ev_name, payload: _enqueue(
+                    {"type": "tool_event", "event": ev_name, "payload": payload}
+                ),
+                on_text_token=lambda tok: _enqueue({"type": "token", "content": tok}),
+                is_cancelled=cancel_event.is_set,
+            )
+            full_answer = outcome.response_text.strip()
+            if not full_answer:
+                _enqueue(
+                    {"type": "error", "detail": "Local LLM returned an empty response."}
+                )
+                return
+            _persist_turn_atomic(
+                db_bind,
+                session_id,
+                user_message,
+                full_answer,
+                sources=outcome.sources,
+            )
+            _enqueue(
+                {
+                    "type": "done",
+                    "model": snapshot.llm_model,
+                    "content": full_answer,
+                    "metrics": {
+                        "ttft_seconds": outcome.llm_metrics.get("ttft_seconds", 0.0),
+                        "total_latency_seconds": outcome.llm_metrics.get(
+                            "total_latency_seconds", 0.0
+                        ),
+                    },
+                    "context": {
+                        "estimated_prompt_tokens": outcome.built_context.estimated_prompt_tokens,
+                        "prompt_budget_tokens": outcome.built_context.prompt_budget_tokens,
+                        "included_history_messages": outcome.built_context.included_history_messages,
+                        "trimmed_history_messages": outcome.built_context.trimmed_history_messages,
+                        "is_token_count_estimated": outcome.built_context.is_token_count_estimated,
+                    },
+                    "sources": [s.model_dump(mode="json") for s in outcome.sources],
+                    "rag": outcome.rag_telemetry.model_dump(mode="json"),
+                    "tool_executions": [
+                        t.model_dump(mode="json") for t in outcome.tool_executions
+                    ],
+                    "pending_confirmations": [
+                        p.model_dump(mode="json") for p in outcome.pending_confirmations
+                    ],
+                    "tools": outcome.tool_telemetry.model_dump(mode="json"),
+                }
+            )
+        except httpx.TimeoutException:
+            _enqueue({"type": "error", "detail": "LLM inference timed out."})
+        except (httpx.HTTPError, ModelUnavailableError, RuntimeError, ValueError, SessionServiceError):
+            logger.warning("Streaming tool turn failed for session=%s", session_id)
+            _enqueue({"type": "error", "detail": "Streaming inference failed."})
+        except Exception:
+            logger.exception("Unexpected error during stateful tool streaming chat.")
+            _enqueue({"type": "error", "detail": "Unexpected streaming inference failure."})
+        finally:
+            model_manager.release_inference_slot()
+            lock_manager.release(session_id)
+            _enqueue(None)
+
+    try:
+        model_manager.submit_inference(_stream_worker)
+    except Exception:
+        model_manager.release_inference_slot()
+        lock_manager.release(session_id)
+        raise
+
+    async def _sse_generator() -> AsyncIterator[str]:
+        try:
+            yield _format_sse(
+                "start",
+                {
+                    "session_id": str(session_id),
+                    "agent_id": str(snapshot.id),
+                    "model": snapshot.llm_model,
+                },
+            )
+            while True:
+                if await is_disconnected():
+                    cancel_event.set()
+                    break
+                try:
+                    item = await asyncio.wait_for(event_queue.get(), timeout=0.5)
+                except TimeoutError:
+                    continue
+                if item is None:
+                    break
+                ev_type = item.get("type")
+                if ev_type == "sources":
+                    yield _format_sse(
+                        "sources", {"sources": item["sources"], "rag": item["rag"]}
+                    )
+                elif ev_type == "tool_event":
+                    yield _format_sse(item["event"], item["payload"])
+                elif ev_type == "token":
+                    yield _format_sse("delta", {"text": item["content"]})
+                elif ev_type == "done":
+                    yield _format_sse(
+                        "done",
+                        {
+                            "session_id": str(session_id),
+                            "agent_id": str(snapshot.id),
+                            "model": item["model"],
+                            "response": item["content"],
+                            "metrics": item["metrics"],
+                            "context": item["context"],
+                            "sources": item["sources"],
+                            "rag": item["rag"],
+                            "tool_executions": item["tool_executions"],
+                            "pending_confirmations": item["pending_confirmations"],
+                            "tools": item["tools"],
+                        },
+                    )
+                elif ev_type == "error":
+                    yield _format_sse("error", {"detail": item["detail"]})
+        finally:
+            cancel_event.set()
+
+    return _sse_generator()
+
+
+async def start_session_chat_stream_async(
+    *,
+    db: Session,
+    model_manager: ModelManager,
+    lock_manager: SessionLockManager,
+    session_id: UUID,
+    user_message: str,
+    is_disconnected,
+    owner_id: UUID | None = None,
+) -> AsyncIterator[str]:
+    """Prepare optional RAG context/tools off the event loop and stream SSE tokens safely."""
+    from backend.services.rag_service import prepare_rag_turn_async
+
+    if not lock_manager.acquire(session_id):
+        raise SessionBusyError(
+            "Another conversation turn is already in progress for this session."
+        )
+
+    try:
+        snapshot, history, db_bind = _prepare_session_state(
+            db,
+            session_id,
+            model_manager.settings,
+            owner_id=owner_id,
+        )
+        if snapshot.tools_enabled:
+            return _build_session_tool_chat_sse_stream(
+                model_manager=model_manager,
+                lock_manager=lock_manager,
+                session_id=session_id,
+                snapshot=snapshot,
+                history=history,
+                user_message=user_message,
+                db_bind=db_bind,
+                is_disconnected=is_disconnected,
+                owner_id=owner_id,
+            )
+
+        effective_owner = owner_id if owner_id is not None else snapshot.owner_id
+        prepared = await prepare_rag_turn_async(
+            db_bind=db_bind,
+            owner_id=effective_owner,
+            agent=snapshot,
+            current_user_message=user_message,
+            history_messages=history,
+            model_manager=model_manager,
+            settings=model_manager.settings,
+        )
+    except Exception:
+        lock_manager.release(session_id)
+        raise
+
+    return _build_session_chat_sse_stream(
+        model_manager=model_manager,
+        lock_manager=lock_manager,
+        session_id=session_id,
+        snapshot=snapshot,
+        built_context=prepared.built_context,
+        user_message=user_message,
+        db_bind=db_bind,
+        is_disconnected=is_disconnected,
+        sources=prepared.sources,
+        sources_payload=[s.model_dump(mode="json") for s in prepared.sources],
+        rag_payload=prepared.telemetry.model_dump(mode="json"),
+        fallback_direct_response=prepared.fallback_direct_response,
+    )
+
+
+def start_session_chat_stream(
+    *,
+    db: Session,
+    model_manager: ModelManager,
+    lock_manager: SessionLockManager,
+    session_id: UUID,
+    user_message: str,
+    is_disconnected,
+    owner_id: UUID | None = None,
+) -> AsyncIterator[str]:
+    """Acquire session and inference guards, stream SSE tokens, and persist on completion."""
+    from backend.services.rag_service import prepare_rag_turn_sync
+
+    if not lock_manager.acquire(session_id):
+        raise SessionBusyError(
+            "Another conversation turn is already in progress for this session."
+        )
+
+    try:
+        snapshot, history, db_bind = _prepare_session_state(
+            db,
+            session_id,
+            model_manager.settings,
+            owner_id=owner_id,
+        )
+        prepared = prepare_rag_turn_sync(
+            db_bind=db_bind,
+            owner_id=owner_id if owner_id is not None else snapshot.owner_id,
+            agent=snapshot,
+            current_user_message=user_message,
+            history_messages=history,
+            model_manager=model_manager,
+            settings=model_manager.settings,
+        )
+    except Exception:
+        lock_manager.release(session_id)
+        raise
+
+    return _build_session_chat_sse_stream(
+        model_manager=model_manager,
+        lock_manager=lock_manager,
+        session_id=session_id,
+        snapshot=snapshot,
+        built_context=prepared.built_context,
+        user_message=user_message,
+        db_bind=db_bind,
+        is_disconnected=is_disconnected,
+        sources=prepared.sources,
+        sources_payload=[s.model_dump(mode="json") for s in prepared.sources],
+        rag_payload=prepared.telemetry.model_dump(mode="json"),
+        fallback_direct_response=prepared.fallback_direct_response,
+    )
 
 
 def _execute_voice_turn_sync(
@@ -485,7 +993,16 @@ def _execute_voice_turn_sync(
     input_duration: float,
     stt_language: str,
     db_bind: Any,
+    owner_id: UUID | None = None,
 ) -> tuple[bytes, dict[str, Any]]:
+    from uuid import uuid4
+
+    from backend.schemas.tool_execution import ToolTurnTelemetry
+    from backend.services.rag_service import (
+        prepare_rag_turn_sync,
+        summarize_sources_header,
+    )
+
     try:
         pipeline_start = time.perf_counter()
 
@@ -507,33 +1024,74 @@ def _execute_voice_turn_sync(
                 "No usable speech could be transcribed from the uploaded audio."
             )
 
-        # 2. Build bounded session context using recognized user transcript
-        built_context = ContextManager(settings=model_manager.settings).build(
-            system_prompt=apply_assistant_identity_boundary(snapshot.system_prompt),
-            history_messages=history,
-            current_user_message=user_text,
-            max_output_tokens=snapshot.max_tokens,
+        # 2. Optional authorized RAG retrieval + tools + Ollama LLM
+        effective_owner = owner_id if owner_id is not None else snapshot.owner_id
+        tool_telemetry = ToolTurnTelemetry(
+            tools_enabled=bool(snapshot.tools_enabled),
+            policy=snapshot.tool_execution_policy,
         )
+        tool_executions: list[Any] = []
+        pending_confirmations: list[Any] = []
 
-        # 3. Agent-configured Ollama LLM
-        llm = model_manager.get_llm()
-        try:
-            answer_text, llm_metrics = llm.generate_stateless(
-                messages=built_context.messages,
-                model=snapshot.llm_model,
-                temperature=snapshot.temperature,
-                max_tokens=snapshot.max_tokens,
-                context_size=model_manager.settings.LLM_CONTEXT_SIZE,
-                timeout=model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS,
+        if snapshot.tools_enabled:
+            from backend.services.agent_orchestrator import orchestrate_agent_turn_sync
+
+            outcome = orchestrate_agent_turn_sync(
+                db_bind=db_bind,
+                owner_id=effective_owner,
+                agent=snapshot,
+                session_id=session_id,
+                turn_id=str(uuid4()),
+                current_user_message=user_text,
+                history_messages=history,
+                model_manager=model_manager,
+                settings=model_manager.settings,
             )
-        except httpx.TimeoutException as exc:
-            raise TimeoutError("LLM inference timed out during voice turn.") from exc
-        except (httpx.HTTPError, RuntimeError, ValueError) as exc:
-            logger.warning("LLM stage failed for voice session=%s", session_id)
-            raise ModelUnavailableError("Local LLM service is unavailable.") from exc
+            answer_text = outcome.response_text
+            llm_metrics = outcome.llm_metrics
+            rag_telemetry = outcome.rag_telemetry
+            rag_sources = list(outcome.sources)
+            tool_telemetry = outcome.tool_telemetry
+            tool_executions = list(outcome.tool_executions)
+            pending_confirmations = list(outcome.pending_confirmations)
+            if not answer_text:
+                raise ModelUnavailableError("Local LLM returned an empty response.")
+        else:
+            prepared = prepare_rag_turn_sync(
+                db_bind=db_bind,
+                owner_id=effective_owner,
+                agent=snapshot,
+                current_user_message=user_text,
+                history_messages=history,
+                model_manager=model_manager,
+                settings=model_manager.settings,
+            )
+            rag_telemetry = prepared.telemetry
+            rag_sources = list(prepared.sources)
 
-        if not answer_text:
-            raise ModelUnavailableError("Local LLM returned an empty response.")
+            # 3. Agent-configured Ollama LLM (or safe knowledge-only unavailability fallback)
+            if prepared.fallback_direct_response is not None:
+                answer_text = prepared.fallback_direct_response
+                llm_metrics = {"ttft_seconds": 0.0, "total_latency_seconds": 0.0}
+            else:
+                llm = model_manager.get_llm()
+                try:
+                    answer_text, llm_metrics = llm.generate_stateless(
+                        messages=prepared.built_context.messages,
+                        model=snapshot.llm_model,
+                        temperature=snapshot.temperature,
+                        max_tokens=snapshot.max_tokens,
+                        context_size=model_manager.settings.LLM_CONTEXT_SIZE,
+                        timeout=model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS,
+                    )
+                except httpx.TimeoutException as exc:
+                    raise TimeoutError("LLM inference timed out during voice turn.") from exc
+                except (httpx.HTTPError, RuntimeError, ValueError) as exc:
+                    logger.warning("LLM stage failed for voice session=%s", session_id)
+                    raise ModelUnavailableError("Local LLM service is unavailable.") from exc
+
+                if not answer_text:
+                    raise ModelUnavailableError("Local LLM returned an empty response.")
 
         # 4. Kokoro TTS synthesis
         tts = model_manager.get_tts(runtime=snapshot.tts_runtime)
@@ -546,8 +1104,14 @@ def _execute_voice_turn_sync(
 
         wav_bytes = encode_wav_bytes(speech_audio, sample_rate=tts.sample_rate)
 
-        # 5. Persist completed turn atomically in SQLite
-        _persist_turn_atomic(db_bind, session_id, user_text, answer_text)
+        # 5. Persist completed turn atomically in SQLite (with compact source provenance)
+        _persist_turn_atomic(
+            db_bind,
+            session_id,
+            user_text,
+            answer_text,
+            sources=rag_sources,
+        )
 
         total_latency = time.perf_counter() - pipeline_start
         metrics = {
@@ -561,6 +1125,19 @@ def _execute_voice_turn_sync(
             "llm_latency_seconds": llm_metrics.get("total_latency_seconds", 0.0),
             "tts_latency_seconds": tts_metrics["processing_time_seconds"],
             "total_latency_seconds": round(total_latency, 4),
+            "rag_latency_seconds": rag_telemetry.total_retrieval_latency_seconds,
+            "rag_grounded": rag_telemetry.grounded,
+            "rag_status": rag_telemetry.status,
+            "rag_source_count": len(rag_sources),
+            "rag_sources_summary": summarize_sources_header(rag_sources),
+            "tool_latency_seconds": tool_telemetry.agent_orchestration_latency_seconds,
+            "tool_calls_count": len(tool_executions),
+            "tool_confirmation_required": bool(pending_confirmations),
+            "pending_confirmation_id": (
+                str(pending_confirmations[0].execution_id)
+                if pending_confirmations
+                else None
+            ),
         }
         return wav_bytes, metrics
     finally:
@@ -603,6 +1180,7 @@ async def execute_session_voice_turn(
     total_timeout = (
         model_manager.settings.STT_TIMEOUT_SECONDS
         + model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS
+        + model_manager.settings.TOOLS_MAX_TOTAL_EXECUTION_SECONDS
         + model_manager.settings.TTS_TIMEOUT_SECONDS
     )
 
@@ -618,6 +1196,7 @@ async def execute_session_voice_turn(
             input_duration,
             stt_language,
             db_bind,
+            owner_id=owner_id,
             timeout=total_timeout,
         )
     except InferenceCapacityError:

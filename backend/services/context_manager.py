@@ -46,6 +46,7 @@ class BuiltContext:
     prompt_budget_tokens: int
     included_history_messages: int
     trimmed_history_messages: int
+    retrieved_context_tokens: int = 0
     is_token_count_estimated: bool = True
 
 
@@ -126,11 +127,12 @@ class ContextManager:
         system_prompt: str,
         history_messages: Sequence[Any],
         current_user_message: str,
+        knowledge_context: str | None = None,
         max_output_tokens: int = 60,
         context_size: int | None = None,
         max_history_turns: int | None = None,
     ) -> BuiltContext:
-        """Build bounded Ollama messages preserving system prompt and current message."""
+        """Build bounded Ollama messages preserving system prompt, knowledge boundary, and current message."""
         effective_ctx = context_size if context_size is not None else self.context_size
         effective_max_turns = (
             max_history_turns
@@ -148,12 +150,23 @@ class ContextManager:
 
         system_tokens = self.estimate_message_tokens("system", system_prompt)
         user_tokens = self.estimate_message_tokens("user", current_user_message)
-        mandatory_tokens = system_tokens + user_tokens
+        knowledge_tokens = (
+            self.estimate_message_tokens("system", knowledge_context)
+            if knowledge_context and knowledge_context.strip()
+            else 0
+        )
+        mandatory_tokens = system_tokens + user_tokens + knowledge_tokens
 
         if mandatory_tokens > prompt_budget:
-            raise ContextOverflowError(
-                "System prompt and current message exceed the available LLM context budget."
-            )
+            if knowledge_tokens > 0 and system_tokens + user_tokens <= prompt_budget:
+                # Trim oversized knowledge context safely instead of crashing the turn.
+                knowledge_context = None
+                knowledge_tokens = 0
+                mandatory_tokens = system_tokens + user_tokens
+            else:
+                raise ContextOverflowError(
+                    "System prompt and current message exceed the available LLM context budget."
+                )
 
         remaining_budget = prompt_budget - mandatory_tokens
 
@@ -192,9 +205,11 @@ class ContextManager:
 
         messages: list[dict[str, str]] = [
             {"role": "system", "content": system_prompt},
-            *selected_history,
-            {"role": "user", "content": current_user_message},
         ]
+        if knowledge_context and knowledge_context.strip():
+            messages.append({"role": "system", "content": knowledge_context})
+        messages.extend(selected_history)
+        messages.append({"role": "user", "content": current_user_message})
 
         included_count = len(selected_history)
         trimmed_count = total_history_count - included_count
@@ -205,5 +220,6 @@ class ContextManager:
             prompt_budget_tokens=prompt_budget,
             included_history_messages=included_count,
             trimmed_history_messages=trimmed_count,
+            retrieved_context_tokens=knowledge_tokens,
             is_token_count_estimated=True,
         )

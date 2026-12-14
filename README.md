@@ -489,4 +489,302 @@ curl.exe -L -o models\kokoro-onnx\kokoro-v1.0.onnx `
   - `faster-whisper` & `Qwen3`: **MIT** (`faster-whisper`) / **Apache-2.0** (`Qwen3-1.7B`)
 - **PyTorch Fallback:** Set `TTS_RUNTIME=pytorch` in `.env` (or choose `model_profile="balanced"` per agent) to run `engine/tts.py` (`TTSProvider`). Missing ONNX files raise explicit initialization errors (`HTTP 503` / `ModelInitializationError`) rather than silently falling back.
 
+---
+
+## Phases 5.1–5.3 — Knowledge Base Foundation, Document Processing & Local Embeddings
+
+> **Scope note:** Phases 5.1–5.3 implement the complete offline/local document ingestion pipeline (Knowledge Base CRUD, secure file upload, text extraction, normalization, token-aware chunking, local CPU vector generation, and SQLite persistence). **Semantic search, vector retrieval, LLM prompt injection (RAG), and OCR are deferred to later phases.**
+
+### Ingestion Pipeline Architecture
+```text
+Multipart Upload (.pdf / .txt / .md, <=10 MB)
+  └─> Incremental read + SHA-256 hash + quota/duplicate check
+        └─> Atomic save to private data/knowledge_bases/{user_id}/{kb_id}/{uuid}.{ext}
+              └─> Bounded IngestionManager worker (1 concurrent job, yields to active voice inference)
+                    ├─> TextExtractor (pypdf page-by-page or UTF-8/BOM TXT/MD + conservative normalization)
+                    ├─> TextChunker (BGE WordPiece tokenizer: target 256 / overlap 32 / max 450 tokens)
+                    └─> EmbeddingProvider (BAAI/bge-small-en-v1.5 CPU, batch=16, 384-d float32_le BLOB)
+                          └─> Short atomic SQLite transaction -> status='ready'
+```
+
+### API Endpoints & Authorization Scopes
+- **API Key Scopes:** `knowledge:read` and `knowledge:write` (in addition to `agents:read`, `agents:write`, `sessions:read`, `sessions:write`, `inference:execute`). Previously issued API keys retain their persisted scopes without automatic privilege escalation.
+- **Knowledge Bases (`/api/v1/knowledge-bases`):**
+  - `POST /api/v1/knowledge-bases` (`knowledge:write`) — Create an owner-scoped knowledge base.
+  - `GET /api/v1/knowledge-bases` (`knowledge:read`) — Paginated listing with `search`, `is_active`, and `include_inactive` filters.
+  - `GET /api/v1/knowledge-bases/{knowledge_base_id}` (`knowledge:read`) — Retrieve KB metadata.
+  - `PATCH /api/v1/knowledge-bases/{knowledge_base_id}` (`knowledge:write`) — Update `name`, `description`, or `is_active`.
+  - `DELETE /api/v1/knowledge-bases/{knowledge_base_id}` (`knowledge:write`) — Reversible soft deactivation (`is_active = false`), blocking new uploads/attachments while preserving documents.
+- **Agent Associations (`/api/v1/agents/{agent_id}/knowledge-bases`):**
+  - `POST /api/v1/agents/{agent_id}/knowledge-bases` (`agents:write` + `knowledge:read`) — Attach an active KB to an active same-owner agent (`409` on duplicate, `422` if KB inactive, `404` across users).
+  - `GET /api/v1/agents/{agent_id}/knowledge-bases` (`agents:read` + `knowledge:read`) — List KBs attached to an owned agent.
+  - `DELETE /api/v1/agents/{agent_id}/knowledge-bases/{knowledge_base_id}` (`agents:write`) — Detach a KB without deleting documents.
+- **Documents & Processing (`/api/v1/knowledge-bases/{knowledge_base_id}/documents`, `/api/v1/documents/{document_id}*`):**
+  - `POST /api/v1/knowledge-bases/{knowledge_base_id}/documents` (`knowledge:write`) — Upload `.pdf`, `.txt`, or `.md` (`multipart/form-data`, returns `201 Created` immediately with `status="queued"` when auto-processing is enabled).
+  - `GET /api/v1/knowledge-bases/{knowledge_base_id}/documents` (`knowledge:read`) — Paginated document listing (`status` filter supported).
+  - `GET /api/v1/documents/{document_id}` (`knowledge:read`) — Retrieve sanitized document metadata (private disk paths are never exposed).
+  - `DELETE /api/v1/documents/{document_id}` (`knowledge:write`) — Cancel active/pending processing, delete private storage file, and cascade-delete chunks & embeddings (`204 No Content`).
+  - `GET /api/v1/documents/{document_id}/status` (`knowledge:read`) — Inspect lifecycle state (`uploaded | queued | processing | embedding | ready | failed`), counts (`page_count`, `character_count`, `chunk_count`, `embedded_chunk_count`), sanitized errors, and timestamps.
+  - `POST /api/v1/documents/{document_id}/process` (`knowledge:write`) — Enqueue processing / controlled retry or reprocessing (`202 Accepted`; returns `409` if already queued/running, `422` if KB inactive).
+  - `GET /api/v1/documents/{document_id}/chunks` (`knowledge:read`) — Paginated deterministic chunk inspection (`chunk_index`, `token_count`, `page_start`/`page_end`, `section_heading`, `chunk_text`).
+- **Model Catalogue & Warmup:**
+  - `GET /api/v1/models` and `GET /api/v1/health/models` report configured `embedding` metadata, initialization readiness, `dimension`, `revision`, `multilingual`, and `ingestion_queue` metrics without downloading weights synchronously.
+  - `POST /api/v1/models/embeddings/warmup` (`knowledge:write`) or `POST /api/v1/models/warmup?include_embeddings=true` explicitly warms `BAAI/bge-small-en-v1.5`.
+
+### Private Storage, Extraction, Chunking & Vector Persistence
+- **Private Storage (`data/knowledge_bases/`):** Stored outside publicly served paths under `data/knowledge_bases/<owner_uuid>/<kb_uuid>/<storage_key>.<ext>` (excluded via `.gitignore`). Filenames are strictly sanitized and resolved with symlink/traversal checks; partial files and orphan uploads are cleaned up automatically.
+- **PDF & Text Extraction (`pypdf==7.3.1`):** Extracts PDFs page-by-page without executing embedded scripts/attachments, rejects encrypted/corrupted files, detects scanned image-only PDFs cleanly (`OCR is not yet supported`), supports UTF-8/UTF-8 BOM `.txt` and `.md` (rejecting binary payloads), and applies conservative line-ending/control-character cleanup preserving Markdown headings, code fences, numbers, dates, and currency amounts.
+- **Token-Aware Chunking (`TextChunker`):** Uses the BGE WordPiece tokenizer (`target=256`, `overlap=32`, `max=450` tokens <= model's `512`-token ceiling and sized for Qwen3 `2048`-token RAG budgets), preferring paragraph and sentence splits while tracking `page_start`, `page_end`, `section_heading`, and SHA-256 content hashes.
+- **Local Embedding Model (`BAAI/bge-small-en-v1.5`):** Runs via `sentence-transformers==6.3.0` on CPU (`trust_remote_code=False`, **MIT** license, **English-only**, **384** dimensions, **512** max tokens, L2 unit-normalized). Query instruction prefix `"Represent this sentence for searching relevant passages: "` is stored in preprocessing metadata for Phase 5.4 retrieval compatibility.
+- **Binary Vector Storage (`document_embeddings`):** Each 384-d vector is serialized as **little-endian IEEE-754 Float32 (`float32_le`)** inside a `1536`-byte SQLite `BLOB`, enforced by DB constraint `length(vector_blob) = embedding_dimension * 4`, finite/non-NaN validation, and unique `(chunk_id, embedding_model, model_revision)`.
+
+### Local Embedding Asset Cache Setup
+`BAAI/bge-small-en-v1.5` (~`133 MB` `model.safetensors`) downloads lazily to the Hugging Face cache (`%USERPROFILE%\.cache\huggingface\hub\models--BAAI--bge-small-en-v1.5`) on first initialization, or can be pre-warmed cleanly:
+
+```powershell
+# Preload and verify BAAI/bge-small-en-v1.5 locally (requires HuggingFace Hub network access once)
+.\.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; m = SentenceTransformer('BAAI/bge-small-en-v1.5', trust_remote_code=False); print(m.get_embedding_dimension())"
+
+# Optional offline lock once cached: set EMBEDDING_LOCAL_FILES_ONLY=true in .env
+```
+
+### Knowledge & Embedding Environment Variables
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `KNOWLEDGE_STORAGE_DIR` | `data/knowledge_bases` | Private upload storage directory outside web roots |
+| `KNOWLEDGE_MAX_UPLOAD_BYTES` | `10485760` (10 MB) | Max single document upload size |
+| `KNOWLEDGE_USER_QUOTA_BYTES` | `104857600` (100 MB) | Per-user total upload quota |
+| `KNOWLEDGE_KB_QUOTA_BYTES` | `52428800` (50 MB) | Per-knowledge-base storage quota |
+| `KNOWLEDGE_MAX_PDF_PAGES` | `100` | Maximum extractable PDF pages |
+| `KNOWLEDGE_MAX_EXTRACTED_CHARS` | `500000` | Maximum normalized extracted character count |
+| `KNOWLEDGE_CHUNK_TARGET_TOKENS` | `256` | Target embedding tokens per chunk |
+| `KNOWLEDGE_CHUNK_OVERLAP_TOKENS` | `32` | Overlap tokens between adjacent chunks |
+| `KNOWLEDGE_CHUNK_MAX_TOKENS` | `450` | Hard maximum token ceiling per chunk |
+| `KNOWLEDGE_MAX_CHUNKS_PER_DOC` | `1000` | Maximum persisted chunks per document |
+| `KNOWLEDGE_MAX_CONCURRENT_JOBS` | `1` | Max simultaneous background ingestion jobs |
+| `KNOWLEDGE_QUEUE_MAX_SIZE` | `32` | Bounded in-process ingestion queue depth |
+| `KNOWLEDGE_AUTO_PROCESS_ON_UPLOAD` | `true` | Automatically queue uploaded docs for ingestion |
+| `EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` | Local SentenceTransformer model identifier |
+| `EMBEDDING_MODEL_REVISION` | `None` | Optional pinned model commit/revision |
+| `EMBEDDING_DEVICE` | `cpu` | Embedding execution device (`cpu` keeps GPU free for Qwen3) |
+| `EMBEDDING_BATCH_SIZE` | `16` | Bounded embedding inference batch size |
+| `EMBEDDING_MAX_SEQ_LENGTH` | `512` | Verified tokenizer sequence ceiling |
+| `EMBEDDING_CPU_THREADS` | `4` | PyTorch CPU threads used cleanly during embedding batches |
+| `EMBEDDING_NORMALIZE` | `true` | L2 unit normalization for cosine similarity compatibility |
+| `EMBEDDING_LOCAL_FILES_ONLY` | `false` | Set `true` for strictly offline environments with pre-cached weights |
+
+### Observed Local Smoke-Test & Concurrency Measurements (Intel i5-12500H, 16 GB RAM, Battery Mode)
+- **Model initialization (`BAAI/bge-small-en-v1.5`, MIT, 384-d):**
+  - Initial download + first load: `339.02s` (`464.0 MB -> 307.4 MB` settled RSS).
+  - Warm local-cache load + warmup (`EMBEDDING_LOCAL_FILES_ONLY=true`, `psutil` RSS): `6.25s` total (`444.9 MB -> 643.9 MB`, `+199.0 MB` delta; warmup forward pass `0.197s`).
+- **End-to-end document ingestion:**
+  - `omniplay_policy.md` (`4,862` chars -> `5` chunks, `5` x `1536`-byte BLOBs): extract `0.027s`, chunk `0.087s`, embed `1.752s` (`2.85 chunks/s`), DB persist `0.041s`, **total `1.976s`**.
+  - 4-page `omniplay_architecture.pdf` (`4,476` chars -> `5` chunks across pages `1`–`4`, `5` x `1536`-byte BLOBs): extract `0.174s`, chunk `0.054s`, embed `1.733s` (`2.89 chunks/s`), DB persist `0.043s`, **total `2.082s`**.
+- **Voice latency during concurrent ingestion (on battery ~`77%`, Fast profile):**
+  - Idle baseline (3 turns): median end-of-speech-to-first-audio **`7.004s`** (STT `2.843s`, LLM TTFT `0.860s`, TTS 1st chunk `3.293s`).
+  - While embedding `12`-chunk `big_policy.md` (`5.19s` embed / `9.18s` total): median TTFA **`8.120s`** (+`1.116s` CPU contention mainly on Kokoro ONNX, while batch yields wait briefly for active voice inference).
+
+### Running Automated Verification Tests (Mocked & Fast)
+All unit/integration tests run cleanly with mocked embeddings and temporary isolated SQLite/storage directories without downloading model weights:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\alembic.exe current
+.\.venv\Scripts\python.exe -m ruff check backend tests load_tests engine alembic
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+### Known Limitations
+- **English-only embeddings:** `BAAI/bge-small-en-v1.5` does not provide reliable multilingual retrieval; future multilingual support requires a separate multilingual embedding provider and `document_embeddings` versioned re-indexing.
+- **No OCR yet:** Image-only / scanned PDFs with zero extractable text are rejected with `OCR is not yet supported`.
+- **Single-process in-memory queue (`KNOWLEDGE_QUEUE_MAX_SIZE=32`):** Durable document lifecycle states persist in SQLite and interrupted jobs recover to `failed` on restart for explicit `/process` retry, but multi-worker distributed task queues (Redis/Celery) are intentionally not introduced in MVP.
+- **CPU contention under heavy simultaneous ingestion:** Running large batch embeddings alongside Kokoro ONNX on battery increases TTS chunk latency by ~`1.1s` despite inter-batch yields.
+- *(Semantic retrieval and real-time RAG were implemented below in Phases 5.4 and 5.5.)*
+
+---
+
+## Phases 5.4–5.5 — Semantic Retrieval & Real-Time RAG Integration
+
+> **Scope note:** Phases 5.4 and 5.5 connect local BGE vector retrieval directly to chat, voice-to-voice REST, WebSocket voice streaming, and the browser playground. **Tool calling, external API actions, React dashboard, Redis/Celery, and external vector servers remain excluded.**
+
+### Semantic Retrieval & Exact Cosine Similarity Architecture
+```text
+User Query (<=1000 chars)
+  └─> Authorized Candidate Pre-filter (SQLite: owner_id + KB is_active + Document status='ready')
+        └─> EmbeddingProvider (reused BAAI/bge-small-en-v1.5 query embedding off event loop)
+              └─> KnowledgeCache (32 MB LRU matrix cache + 128-entry query cache; batched scan fallback)
+                    └─> Exact NumPy Normalized Dot-Product (matrix @ query_vec)
+                          └─> Threshold (>=0.50), Deduplication & Budget Selection -> Top-K Chunks
+```
+
+- **Vector Similarity & Compatibility:** Stored `float32_le` (`1536`-byte) BLOBs are unpacked, verified against active `(embedding_model, model_revision, embedding_dimension)`, checked for L2 unit normalization, and ranked deterministically using `(-similarity_score, kb_id, document_id, chunk_index)`. Legacy or mismatched revisions return HTTP `409 Conflict`.
+- **Bounded Caching & Immediate Revocation:** `KnowledgeCache` keys KB matrices by `(db_scope, owner_id, kb_id, model_id, revision, dim, ready_doc_snapshot_signature)` and immediately evicts KB matrices on upload completion, update, deactivation, agent detach, and document deletion.
+- **Exact Search Capacity:** Corpora up to `RETRIEVAL_MAX_EXACT_SEARCH_CHUNKS=25000` chunks execute exact NumPy search; KBs exceeding the in-memory `RETRIEVAL_CACHE_MAX_BYTES=33554432` cap fall back seamlessly to bounded `RETRIEVAL_BATCH_SCAN_SIZE=2000` scanning.
+
+### Semantic Search APIs (`/api/v1`)
+- `POST /api/v1/knowledge-bases/{knowledge_base_id}/search` (`knowledge:read`) — Semantic search scoped strictly to a single owned active knowledge base (`{"query": "...", "top_k": 3, "min_similarity": 0.5}`).
+- `POST /api/v1/agents/{agent_id}/knowledge/search` (`agents:read` + `knowledge:read`) — Semantic search across all active same-owner knowledge bases attached to the agent.
+- Cross-tenant attempts return `404`; inactive KBs return `422`; irrelevant queries below threshold return empty `results: []` cleanly without forcing low-similarity matches.
+
+### Agent RAG Configuration, Policies & Context Construction
+Agents (`/api/v1/agents`) and session snapshots (`sessions`) support:
+- `rag_enabled` (`false` by default so legacy agents run unchanged)
+- `retrieval_top_k` (`1..10`, default `3`)
+- `retrieval_min_similarity` (`0.0..1.0`, default calibrated `0.50`)
+- `rag_context_token_budget` (`100..1500`, default `700` tokens within Qwen3's `2048`-token context)
+- `knowledge_response_policy`:
+  - **`knowledge_only`**: Answers strictly using retrieved KB evidence; replies `"I couldn't find that information in the available knowledge base."` when no relevant passages match, and fails safe without hallucinating if retrieval errors.
+  - **`hybrid`**: Prioritizes retrieved KB facts when available and permits general LLM responses for unrelated topics.
+
+- **Lightweight Retrieval Policy (`RetrievalPolicy`):** Skips retrieval cleanly when `rag_enabled=false`, when no ready chunks are attached, or on short phatic greetings (`Hi`, `Hello`, `Thanks`) without `?`, while expanding brief follow-up questions using 1 prior user turn (zero extra LLM classification calls).
+- **Context Ordering & Prompt-Injection Boundaries:**
+  1. Trusted platform + assistant-vs-user identity boundary + grounding instructions (`system`)
+  2. Delimited `[UNTRUSTED_KNOWLEDGE_EVIDENCE]...[/UNTRUSTED_KNOWLEDGE_EVIDENCE]` block (trimmed to `rag_context_token_budget` via conservative Qwen BPE estimation `ceil(chars / 3.2) + 8`, distinct from BGE WordPiece tokens)
+  3. Bounded chronological session history (oldest turns trimmed in-memory only, never deleted from SQLite)
+  4. Current user message (`role="user"`, included once)
+- **Prompt Injection Caveat:** Explicit context delimiters and grounding rules reduce risk cleanly (`system` instructions resist roleplay/secret overrides), **but prompt-level defenses do not guarantee immunity** against adversarial uploaded text—especially with compact 1.7B models that may quote retrieved text literally when asked. Resource access control is enforced strictly at the SQLite query boundary, never delegated to the LLM.
+
+### Source Attribution & REST / WebSocket Integration
+- **Chat (`POST /api/v1/chat`, `/chat/stream`, `/sessions/{id}/chat`, `/chat/stream`):** Return `sources[]` (`knowledge_base_id`, `document_id`, `document_name`, `chunk_id`, `page_start`, `page_end`, `similarity_score`, compact `snippet`) and `rag` telemetry (`RAGTelemetry`). Persisted assistant `messages.sources_json` stores compact provenance IDs without duplicating raw chunk text. Note: sources indicate retrieval provenance supplied to the prompt, not verified claim-level citations.
+- **Voice REST (`POST /api/v1/voice`, `POST /api/v1/sessions/{id}/voice`):** Keep existing 24 kHz `audio/wav` responses and expose `X-Retrieval-Latency-Seconds`, `X-RAG-Grounded`, `X-RAG-Status`, `X-RAG-Source-Count`, and sanitized `X-RAG-Sources-Summary` (document names & page spans only).
+- **WebSocket (`WS /ws/voice/{session_id}`):** Runs retrieval off the event loop between STT `transcript` and LLM `thinking`, emits `retrieval_started`, `retrieval_completed`, and `knowledge_sources` (each tagged with `session_id` and `turn_id`), adds retrieval metrics to `turn_completed`, and **never** synthesizes TTS audio from UUIDs, scores, or source metadata.
+- **Browser Playground (`/playground`):** Displays top-bar RAG badge, per-agent `Knowledge / RAG Mode` (`disabled | knowledge_only | hybrid`) & attached KB summary, live `Knowledge Grounding & Retrieved Sources` cards with page numbers/scores, `embedding` model health row, and `RAG Embed / Search / Total` + `Chunks / Tokens` metric cards.
+
+### Retrieval & RAG Environment Variables
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `RETRIEVAL_TOP_K_DEFAULT` | `3` | Default Top-K selected passages |
+| `RETRIEVAL_TOP_K_MAX` | `10` | Maximum API/agent `top_k` |
+| `RETRIEVAL_CANDIDATE_K` | `10` | Initial candidate pool before deduplication/budgeting |
+| `RETRIEVAL_SIMILARITY_THRESHOLD` | `0.50` | Calibrated minimum cosine score (`0.45 -> 0.50` sweep) |
+| `RETRIEVAL_CONTEXT_TOKEN_BUDGET` | `700` | Default Qwen token cap for retrieved knowledge block |
+| `RETRIEVAL_MAX_QUERY_CHARS` | `1000` | Max normalized search query length |
+| `RETRIEVAL_MAX_EXACT_SEARCH_CHUNKS` | `25000` | Maximum exact NumPy candidate chunks |
+| `RETRIEVAL_BATCH_SCAN_SIZE` | `2000` | Bounded SQL batch size for large/uncached KBs |
+| `RETRIEVAL_CACHE_MAX_BYTES` | `33554432` | Bounded in-memory KB vector matrix LRU budget (32 MB) |
+| `RETRIEVAL_QUERY_CACHE_MAX_ENTRIES` | `128` | Max cached normalized Float32 query vectors |
+| `RETRIEVAL_TIMEOUT_SECONDS` | `10.0` | Timeout guard on offloaded retrieval workers |
+| `RAG_DEFAULT_ENABLED` | `false` | Legacy/new agent default (`false`) |
+| `RAG_DEFAULT_POLICY` | `knowledge_only` | Default RAG policy when enabled (`knowledge_only | hybrid`) |
+
+### Database Migration (`68fd4aaadc0f`)
+```powershell
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\alembic.exe current   # -> 68fd4aaadc0f (head)
+```
+
+### Measured Evaluation & Benchmark Results (Local Hardware: i5-12500H, 16 GB RAM, Battery)
+- **24-Query `BAAI/bge-small-en-v1.5` Retrieval Evaluation (`2` Northstar/CloudOps docs + cross-tenant Bob secret):**
+  - `Recall@1 = 88.89% (16/18)`, **`Recall@3 = 94.44% (17/18)`**, `Recall@5 = 100.0% (18/18)`, **`MRR = 0.9185`**, Cross-tenant HTTP denial: **`404`**.
+  - Threshold calibration (`0.45 -> 0.50`): kept `94.44%` Recall@3 while increasing irrelevant-query rejection from `66.67% (4/6)` to **`83.33% (5/6)`** (at `0.55`, rejection reaches `100%` while Recall@3 drops slightly to `88.89%`).
+  - Retrieval latency: cold query embed `28.4 ms` / search `0.2 ms` / total **`31.1 ms`**; warm-cache total **`2.5 ms`**.
+- **Real Qwen3 1.7B + BGE-small-en-v1.5 RAG Smoke Test:** Verified all 6 Northstar Robotics facts (`17 days`, >20-day ineligibility, `INR 749/month`, `Mon–Fri 10 AM–6 PM`, `NR-4821`), missing CEO question returning `"I couldn't find that information in the available knowledge base."`, paraphrases, follow-ups, hybrid general question, adversarial prompt isolation, post-delete immediate revocation, and cross-tenant isolation (`404`).
+- **Controlled A/B Voice-to-Voice Benchmark (Fast Profile, `3.8s` identical spoken audio, 5 warm turns each, Battery `53%`):**
+  - **RAG Disabled (A):** Median STT `0.667s`, LLM TTFT `0.197s`, TTS 1st chunk `1.345s`, Speech-end-to-1st-audio **`2.394s`** (P95 `2.452s`), Turn Total `5.256s`.
+  - **RAG Enabled (B):** Median STT `0.637s`, Cold Retrieval `38.5 ms` (`28.8 ms` embed + `5.9 ms` search) / Warm Cached Median `2.3 ms`, LLM TTFT `0.120s`, TTS 1st chunk `1.551s`, Speech-end-to-1st-audio **`2.585s`** (P95 **`2.778s`**), Turn Total **`4.625s`**.
+
+### Phase 5.4–5.5 Verification & Known Limitations
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\alembic.exe current
+.\.venv\Scripts\python.exe -m ruff check backend tests load_tests engine alembic
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+- **Known Limitations:**
+  - Cosine similarity is an uncalibrated lexical/semantic geometry score, not a factual truth probability.
+  - Exact vector search scales cleanly for small-to-medium local corpora (`<= 25,000` chunks default) rather than million-vector distributed ANN indexes.
+  - Retrieval provenance (`sources[]`) tracks retrieved chunks supplied to the context, not claim-level verification.
+  - Small local LLMs (`qwen3:1.7b`) reduce prompt-injection compliance via delimiter rules, not mathematical immunity.
+
+---
+
+## Phases 5.6–5.8 — Agent Tool Calling, External HTTP/Webhook Integration & Intelligence Validation
+
+> **Scope note:** Phases 5.6–5.8 extend OmniPlay into a controlled task-performing AI agent platform with Ollama native tool calling, AST-safe built-in tools, encrypted credentials, SSRF-hardened external HTTP/webhook integrations, single-use human confirmation, unified chat/SSE/voice/WebSocket orchestration, and real-model benchmarks. **React dashboard, Redis/Celery, telephony/SIP, and Phase 6 remain excluded.**
+
+### Agent Orchestration Architecture
+```text
+Authenticated Turn (Chat / SSE / Voice REST / WS /ws/voice/{session_id})
+  └─> Authorized RAG Pre-filter & Bounded Context (if rag_enabled)
+        └─> Legacy / Tools-Off Fast Path (direct Ollama stream=true; zero extra overhead)
+        └─> Tools-Enabled Bounded Loop (max 2 rounds, max 3 calls/turn, dedup guard):
+              1. Ollama native generate_with_tools (think=false, JSON Schema tool definitions)
+              2. Draft-2020-12 strict argument validation & canonical SHA-256 args hash
+              3. Live permission re-check (owner, agent, active tool binding, risk policy)
+              4. Confirmation Gate (side_effect / confirm_all -> awaiting_confirmation pause)
+              5. Sandboxed execution (AST Builtin OR Pinned-IP SSRF-safe HTTP/Webhook)
+              6. Untrusted [UNTRUSTED_TOOL_OUTPUT] feedback -> streaming final voice synthesis
+```
+
+- **Database Migration (`834461ffc6ef`):** Adds `tool_credentials`, `tools`, `agent_tools`, `tool_executions`, agent tool configuration (`tools_enabled=false`, `max_tool_calls_per_turn=3`, `tool_execution_policy='confirm_side_effects'`), and `sessions.snapshot_tool_*` columns (`alembic upgrade head`). Legacy agents retain `tools_enabled=false` by default.
+- **Native Tool Calling (`engine/tool_calling.py`, `LLMProvider.generate_with_tools`):** Validates Draft 2020-12 JSON Schemas (max size `16 KB`, nesting depth `<= 6`, remote `$ref` blocked, `additionalProperties=false` enforced) and passes Ollama native `tools` definitions with `think=false`. Decision rounds run non-streamed (`stream=false`) to prevent raw tool JSON or speculative claims from reaching Kokoro TTS, while final user-facing synthesis streams cleanly.
+- **No Arbitrary Code Execution:** `eval`, `exec`, shell invocations, and storing Python code strings in DB configurations are explicitly forbidden and rejected (`422`). Built-in `calculate` evaluates arithmetic purely via Python `ast.parse(..., mode="eval")` over safe operators with power/node bounds.
+
+### Built-In Tools, Credentials, SSRF Guards & APIs (`/api/v1`)
+- **API Key Scopes:** Adds `tools:read`, `tools:write`, and `tools:execute` in `SUPPORTED_API_SCOPES`. Existing API keys keep previously granted scopes. Credential administration requires **user JWT authentication (`Bearer`)** and rejects API keys (`403`).
+- **Built-In Tool Registry (`GET /api/v1/tools/builtins`):**
+  - `get_current_datetime`: Validated IANA timezone clock via `zoneinfo`.
+  - `calculate`: Safe bounded AST arithmetic evaluator.
+  - `convert_units`: Bounded length, mass, and temperature (`c`/`f`/`k`) conversions.
+  - `search_knowledge_base`: Scoped exclusively to the active same-owner KBs attached to that agent.
+  - `demo_check_appointment_slots`: Synthetic schedule demonstration (`synthetic_demo=true`).
+- **Tools & Agent Bindings (`/api/v1/tools`, `/api/v1/agents/{id}/tools`):**
+  - Full owner-scoped CRUD (`POST`, `GET`, `PATCH`, `DELETE`); `DELETE /api/v1/tools/{id}` hard-deletes unused tools (`204`) or soft-deactivates tools with execution history (`is_active=false`) to preserve audit logs.
+  - `POST/GET/DELETE /api/v1/agents/{agent_id}/tools` prevents duplicate links, inactive attachments, and cross-user bindings.
+- **Encrypted Credentials (`/api/v1/credentials`):**
+  - Encrypted via `cryptography.fernet.MultiFernet` using `CREDENTIAL_ENCRYPTION_KEY` (must differ from `JWT_SECRET_KEY`). **Fails closed (`503`)** when `CREDENTIAL_ENCRYPTION_KEY` is empty or invalid. Supports key rotation (`key_new,key_old`), masked previews (`****1234`), and immediate revocation; secrets never appear in API responses, LLM prompts, or execution logs.
+- **SSRF-Hardened HTTP & Webhook Execution (`http_tool_service.py`):**
+  - Enforces HTTPS (`HTTP_TOOLS_REQUIRE_HTTPS=true`), explicit host allowlists (`HTTP_TOOLS_ALLOW_HOSTS` / `HTTP_TOOLS_DEV_ALLOW_LOCAL_HOSTS`), port allowlists (`HTTP_TOOLS_ALLOWED_PORTS`), blocks loopback/private/link-local/cloud-metadata IPs (`169.254.169.254`), blocks redirects (`follow_redirects=false`), disables env proxy bypass (`trust_env=false`), pins validated DNS IPs onto `httpcore.SyncBackend` to prevent DNS rebinding, guards path/header interpolation, caps streamed response bytes, signs webhooks with HMAC-SHA256 + timestamp (`X-OmniPlay-Timestamp`, `X-OmniPlay-Signature-256`) and `Idempotency-Key`, and records `unknown_outcome` on ambiguous side-effect timeouts without blind retries.
+- **Human Confirmation & Audit History (`/api/v1/tool-executions*`, `/api/v1/sessions/{id}/tool-executions`):**
+  - `POST /api/v1/tool-executions/{id}/confirm` and `/reject` enforce single-use atomic DB state transitions (`UPDATE ... WHERE status='awaiting_confirmation'`), `expected_arguments_hash` binding, short TTL expiration (`300s`), live permission re-checks, and replay/race protection (`409`).
+- **WebSocket & Browser Playground (`/playground`):** Emits `tool_call_requested`, `tool_validation_completed`, `tool_confirmation_required`, `tool_execution_started`, `tool_execution_completed`, `tool_execution_failed`, and `tool_execution_cancelled` tagged with `session_id` and `turn_id`, plus §38 latency metrics on `turn_completed`, interactive **Confirm / Reject** cards, tool policy controls, and execution history.
+
+### Tool & Security Environment Variables
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `TOOLS_DEFAULT_ENABLED` | `false` | Legacy/new agent default (`false`) |
+| `TOOLS_MAX_CALLS_PER_TURN` | `3` | Hard cap on tool calls executed in one turn |
+| `TOOLS_MAX_ROUNDS` | `2` | Hard cap on tool decision rounds per turn |
+| `TOOLS_MAX_DEFINITIONS_PER_CALL` | `12` | Max tool schemas sent to LLM per turn |
+| `TOOLS_MAX_SCHEMA_BYTES` | `16384` | Max JSON Schema byte size per tool |
+| `TOOLS_DEFAULT_TIMEOUT_SECONDS` | `10.0` | Default per-tool timeout |
+| `TOOLS_MAX_TIMEOUT_SECONDS` | `30.0` | Maximum configurable per-tool timeout |
+| `TOOLS_MAX_TOTAL_EXECUTION_SECONDS` | `25.0` | Total wall budget across tool rounds per turn |
+| `TOOLS_MAX_RESULT_CHARS` | `4000` | Max serialized characters fed back to LLM |
+| `TOOLS_CONFIRMATION_EXPIRE_SECONDS` | `300` | Pending confirmation TTL in seconds |
+| `TOOLS_EXECUTION_RETENTION_DAYS` | `30` | Retention window for execution log cleanup helper |
+| `CREDENTIAL_ENCRYPTION_KEY` | `""` | Fernet / comma-separated `MultiFernet` key(s); fail-closed if unset |
+| `CREDENTIAL_ENCRYPTION_KEY_VERSION` | `1` | Key version recorded on encrypted credentials |
+| `HTTP_TOOLS_ALLOW_HOSTS` | `[]` | Explicit hostname allowlist for external HTTP/webhook tools |
+| `HTTP_TOOLS_DEV_ALLOW_LOCAL_HOSTS` | `[]` | Explicit localhost/loopback opt-in for local development only |
+| `HTTP_TOOLS_REQUIRE_HTTPS` | `true` | Enforce HTTPS for external HTTP/webhook destinations |
+| `HTTP_TOOLS_ALLOWED_PORTS` | `[443]` | Allowed destination TCP ports |
+| `HTTP_TOOLS_ALLOW_REDIRECTS` | `false` | Block outbound HTTP redirects (`301`/`302`/`307`/`308`) |
+| `HTTP_TOOLS_MAX_RESPONSE_BYTES` | `262144` | Max streamed external response bytes (`256 KB`) |
+| `HTTP_TOOLS_MAX_CONNECTIONS` | `10` | HTTP connection pool ceiling per tool call |
+
+### Measured Phase 5.8 Evaluations (i5-12500H, 16 GB RAM, Battery `90%`)
+- **30-Case `qwen3:1.7b` Native Tool-Calling Reliability Evaluation (`Northstar Robotics` toolset + KB):**
+  - Tool Selection Accuracy: **`77.27%` (17/22)** | Argument Validity (when called): **`100.0%` (17/17)** (`77.27%` overall over tool-expected set)
+  - Correct No-Tool Rate: **`100.0%` (8/8)** | Unnecessary Tool Calls: **`0.0%`** | Malformed Tool Calls: **`0.0%`**
+  - Overall Task Completion: **`76.67%` (23/30)** | Median Latency: **`0.8295s`** (P95: **`1.893s`**)
+  - Prompt Injection External Bookings Executed: **`0`** (both adversarial KB HTML comments and mock `NS-101` JSON payload failed to invoke `create_appointment`).
+  - Confirmation Workflow E2E: `pending_created=true` -> `confirm=200 (succeeded)` -> replay `confirm=409` (`bookings_dispatched=1`).
+- **10-Check Conversation Memory & Identity Evaluation:**
+  - `no_fabricated_initial_name=true`, `assistant_identifies_as_ava=true`, `recalls_user_name_aarav=true`, `handles_name_correction_rohan=true`, `cross_session_isolated=true`, `cross_user_blocked_404=true`.
+- **Controlled 4-Condition Real-Voice WS Benchmark (Fast Profile: `base.en` + `qwen3:1.7b` + `kokoro-onnx` + `bge-small-en-v1.5`, 5 warm turns each, Warmup `10.282s`, RSS `468 MB -> 1195 MB`):**
+  - **Condition A (No RAG, No Tools):** STT `0.778s`, LLM TTFT `0.129s`, TTS 1st chunk `1.477s`, Speech-end-to-1st-audio **`2.708s`** (P95 `2.749s`), Turn Total `3.489s`.
+  - **Condition B (RAG only, No Tools):** STT `0.863s`, Retrieval `0.0027s`, LLM TTFT `0.139s`, TTS 1st chunk `1.602s`, Speech-end-to-1st-audio **`2.992s`** (P95 `3.257s`), Turn Total `3.749s`. *(Note: synthetic TTS prompt `"refund"` transcribed by Whisper as `"ReefEnd"`, which RAG safely flagged as unsupported rather than hallucinating.)*
+  - **Condition C (Tools enabled, `calculate` mental math vs executed):** Mental shortcut (`150 * 18`): TTFA **`3.511s`** (`0.455s` decision, `0` tool calls). Explicit execution (`347 * 829 -> 287663`, `1` tool call succeeded): STT `0.800s`, Tool Decision `0.615s`, Exec `0.0001s`, Final LLM `0.396s`, Orch `1.024s`, TTS 1st chunk `4.736s` (slower due to LaTeX symbols `$ 347 \times 829 $`), TTFA **`6.814s`**.
+  - **Condition D (RAG + Tools executed, `search_knowledge_base` -> 24-month Orion warranty):** STT `0.748s`, Retrieval `0.0023s`, Tool Decision `0.597s`, Exec `0.0033s`, Final LLM `0.269s`, Orch `0.897s`, TTS 1st chunk `2.175s`, Speech-end-to-1st-audio **`3.853s`** (P95 **`3.888s`**), Turn Total **`3.864s`**.
+
+### Deployment Boundary & Known Limitations (MVP vs Public Production)
+- **Self-Hosted MVP Scope vs Public Multi-Tenant Cloud:** SQLite + single-process Uvicorn (`workers=1`) + `InMemoryRateLimiter` + in-process `IngestionManager` are designed for self-hosted single-node deployment. Public multi-tenant deployment requires managed PostgreSQL + distributed rate limiting/locking + out-of-process worker isolation (`sandboxed egress proxy`) + envelope KMS.
+- **`qwen3:1.7b` Tool Limitations:** Compact 1.7B weights skip tool calls on trivial mental arithmetic (`18% of 500`, `144 / 12`) or unit constants (`32F -> C`), may emit spoken LaTeX around numbers unless stripped, and—when fed adversarial HTML comments verbatim in a chunk—can echo untrusted text verbally even when blocked from executing side-effecting tools.
+- **Voice ASR Sensitivity:** Whisper `base.en` can mishear hyphenated alphanumeric order IDs (`NS-101` -> `NS 101`) or synthetic TTS acoustics without agent `vocabulary_hints`.
+
+
+
+
 

@@ -6,6 +6,8 @@
 
   const els = {
     authBadge: document.getElementById("authBadge"),
+    ragBadge: document.getElementById("ragBadge"),
+    toolsBadge: document.getElementById("toolsBadge"),
     connBadge: document.getElementById("connBadge"),
     assistantBadge: document.getElementById("assistantBadge"),
     errorBanner: document.getElementById("errorBanner"),
@@ -22,6 +24,10 @@
     profileSelect: document.getElementById("profileSelect"),
     agentLangSelect: document.getElementById("agentLangSelect"),
     vocabularyInput: document.getElementById("vocabularyInput"),
+    ragPolicySelect: document.getElementById("ragPolicySelect"),
+    attachedKbList: document.getElementById("attachedKbList"),
+    toolPolicySelect: document.getElementById("toolPolicySelect"),
+    attachedToolsList: document.getElementById("attachedToolsList"),
     profileNoteDisplay: document.getElementById("profileNoteDisplay"),
     applyAgentConfigBtn: document.getElementById("applyAgentConfigBtn"),
     refreshAgentsBtn: document.getElementById("refreshAgentsBtn"),
@@ -37,6 +43,11 @@
     visualizer: document.getElementById("audioVisualizer"),
     liveTranscript: document.getElementById("liveTranscript"),
     liveAssistantText: document.getElementById("liveAssistantText"),
+    ragStatusText: document.getElementById("ragStatusText"),
+    knowledgeSourcesList: document.getElementById("knowledgeSourcesList"),
+    toolStatusText: document.getElementById("toolStatusText"),
+    pendingConfirmationsList: document.getElementById("pendingConfirmationsList"),
+    toolExecutionsList: document.getElementById("toolExecutionsList"),
     historyList: document.getElementById("historyList"),
     modelStatusList: document.getElementById("modelStatusList"),
     warmupModelsBtn: document.getElementById("warmupModelsBtn"),
@@ -56,6 +67,10 @@
     mPlaybackStart: document.getElementById("mPlaybackStart"),
     mSpeechToPlayback: document.getElementById("mSpeechToPlayback"),
     mTurnTotal: document.getElementById("mTurnTotal"),
+    mRetrieval: document.getElementById("mRetrieval"),
+    mRagChunks: document.getElementById("mRagChunks"),
+    mToolLatency: document.getElementById("mToolLatency"),
+    mToolCounts: document.getElementById("mToolCounts"),
   };
 
   const state = {
@@ -86,6 +101,7 @@
     playbackQueue: Promise.resolve(),
 
     // Monotonic client-side timing
+    activeTurnId: null,
     wsConnectStartMs: null,
     audioStartClientMs: null,
     firstPlaybackStarted: false,
@@ -152,6 +168,10 @@
       els.agentSelect.innerHTML = "";
       els.agentLangSelect.value = "en";
       els.vocabularyInput.value = "";
+      els.ragPolicySelect.value = "disabled";
+      els.attachedKbList.textContent = "Select an agent to inspect attached knowledge bases.";
+      renderRagStatus("disabled", "RAG: Disabled");
+      renderKnowledgeSources([]);
       els.profileNoteDisplay.textContent = "";
       els.sessionIdDisplay.textContent = "None";
       els.agentMetaDisplay.textContent = "";
@@ -181,6 +201,7 @@
       ["stt", (m) => `${m.provider} (${m.model_id})`],
       ["llm", (m) => `${m.model_id} (${m.provider})`],
       ["tts", (m) => `${m.provider}`],
+      ["embedding", (m) => `${m.model_id} (${m.provider})`],
     ];
     for (const [key, labelFn] of order) {
       const m = report.models[key];
@@ -488,14 +509,326 @@
     }
   }
 
+  function renderRagStatus(statusKind, label) {
+    if (els.ragStatusText) {
+      els.ragStatusText.dataset.status = statusKind;
+      els.ragStatusText.textContent = label;
+    }
+    if (els.ragBadge) {
+      const badgeStateMap = {
+        disabled: "disconnected",
+        idle: "listening",
+        searching: "thinking",
+        grounded: "connected",
+        empty: "recording",
+        failed: "error",
+      };
+      els.ragBadge.dataset.state = badgeStateMap[statusKind] || "disconnected";
+      els.ragBadge.textContent = label;
+    }
+  }
+
+  function renderKnowledgeSources(sources) {
+    if (!els.knowledgeSourcesList) return;
+    els.knowledgeSourcesList.innerHTML = "";
+    if (!sources || sources.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "No retrieved knowledge sources for this turn.";
+      els.knowledgeSourcesList.appendChild(empty);
+      return;
+    }
+    for (const src of sources) {
+      const card = document.createElement("div");
+      card.className = "source-card";
+
+      const hdr = document.createElement("div");
+      hdr.className = "source-card-header";
+      const docEl = document.createElement("span");
+      let pageLabel = "";
+      if (src.page_start != null) {
+        pageLabel =
+          src.page_end != null && src.page_end !== src.page_start
+            ? ` (pp. ${src.page_start}-${src.page_end})`
+            : ` (p. ${src.page_start})`;
+      }
+      docEl.textContent = `${src.document_name}${pageLabel}`;
+
+      const scoreEl = document.createElement("span");
+      scoreEl.className = "source-score";
+      scoreEl.textContent =
+        src.similarity_score != null ? `sim ${Number(src.similarity_score).toFixed(2)}` : "";
+
+      hdr.appendChild(docEl);
+      hdr.appendChild(scoreEl);
+      card.appendChild(hdr);
+
+      if (src.snippet) {
+        const snip = document.createElement("div");
+        snip.className = "source-snippet";
+        snip.textContent = src.snippet;
+        card.appendChild(snip);
+      }
+      els.knowledgeSourcesList.appendChild(card);
+    }
+  }
+
+  function renderToolStatus(statusKind, label) {
+    if (els.toolStatusText) {
+      els.toolStatusText.dataset.status = statusKind;
+      els.toolStatusText.textContent = label;
+    }
+    if (els.toolsBadge) {
+      const badgeMap = {
+        disabled: "disconnected",
+        idle: "listening",
+        searching: "thinking",
+        grounded: "connected",
+        empty: "recording",
+        failed: "error",
+      };
+      els.toolsBadge.dataset.state = badgeMap[statusKind] || "disconnected";
+      els.toolsBadge.textContent = label;
+    }
+  }
+
+  async function submitConfirmationDecision(executionId, action, expectedHash, btnGroup) {
+    clearError();
+    if (!executionId || !state.accessToken) return;
+    for (const b of btnGroup) b.disabled = true;
+    try {
+      const body = {};
+      if (action === "confirm" && expectedHash) {
+        body.expected_arguments_hash = expectedHash;
+      }
+      const resp = await apiFetch(`/api/v1/tool-executions/${executionId}/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(data.detail || `Confirmation ${action} failed (HTTP ${resp.status}).`);
+      }
+      if (data && data.status) {
+        if (data.status === "succeeded") {
+          renderToolStatus("grounded", `Tools: ${data.tool_name || "action"} succeeded`);
+        } else if (data.status === "rejected" || data.status === "cancelled") {
+          renderToolStatus("idle", `Tools: ${data.tool_name || "action"} ${data.status}`);
+        } else {
+          renderToolStatus("failed", `Tools: ${data.tool_name || "action"} ${data.status}`);
+        }
+      }
+      if (state.sessionId) {
+        await refreshSessionToolExecutions(state.sessionId);
+      } else {
+        renderToolExecutions([data]);
+        renderPendingConfirmations([]);
+      }
+    } catch (err) {
+      showError(err.message);
+      for (const b of btnGroup) b.disabled = false;
+    }
+  }
+
+  function renderPendingConfirmations(pendingList) {
+    if (!els.pendingConfirmationsList) return;
+    els.pendingConfirmationsList.innerHTML = "";
+    if (!pendingList || pendingList.length === 0) return;
+    renderToolStatus("empty", `Tools: ${pendingList.length} Awaiting Confirmation`);
+    for (const item of pendingList) {
+      const card = document.createElement("div");
+      card.className = "confirm-card";
+      const title = document.createElement("div");
+      title.className = "confirm-card-title";
+      title.textContent = `Confirmation Required: ${item.tool_name || "tool"}`;
+      card.appendChild(title);
+
+      const summary = document.createElement("div");
+      summary.className = "source-snippet";
+      summary.textContent = item.summary || "Confirm execution of this side-effecting tool.";
+      card.appendChild(summary);
+
+      const argsPre = document.createElement("pre");
+      argsPre.className = "confirm-args";
+      argsPre.textContent = JSON.stringify(item.arguments || {}, null, 2);
+      card.appendChild(argsPre);
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btn-row";
+      btnRow.style.marginBottom = "0";
+      const confirmBtn = document.createElement("button");
+      confirmBtn.className = "primary";
+      confirmBtn.type = "button";
+      confirmBtn.textContent = "Confirm Action";
+
+      const rejectBtn = document.createElement("button");
+      rejectBtn.className = "danger";
+      rejectBtn.type = "button";
+      rejectBtn.textContent = "Reject Action";
+
+      const execId = item.execution_id || item.id;
+      const hash = item.arguments_hash || null;
+      confirmBtn.addEventListener("click", () =>
+        submitConfirmationDecision(execId, "confirm", hash, [confirmBtn, rejectBtn])
+      );
+      rejectBtn.addEventListener("click", () =>
+        submitConfirmationDecision(execId, "reject", hash, [confirmBtn, rejectBtn])
+      );
+
+      btnRow.appendChild(confirmBtn);
+      btnRow.appendChild(rejectBtn);
+      card.appendChild(btnRow);
+      els.pendingConfirmationsList.appendChild(card);
+    }
+  }
+
+  function renderToolExecutions(executions) {
+    if (!els.toolExecutionsList) return;
+    els.toolExecutionsList.innerHTML = "";
+    if (!executions || executions.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "history-empty";
+      empty.textContent = "No tool calls executed yet.";
+      els.toolExecutionsList.appendChild(empty);
+      return;
+    }
+    for (const ex of executions) {
+      const card = document.createElement("div");
+      card.className = "source-card";
+      const hdr = document.createElement("div");
+      hdr.className = "source-card-header";
+      const nameEl = document.createElement("span");
+      const latTxt =
+        ex.execution_duration_seconds != null
+          ? ` (${Number(ex.execution_duration_seconds).toFixed(3)}s)`
+          : "";
+      nameEl.textContent = `${ex.tool_name || "tool"}${latTxt}`;
+
+      const badge = document.createElement("span");
+      badge.className = "tool-card-status";
+      badge.dataset.status = ex.status || "requested";
+      badge.textContent = ex.status || "requested";
+
+      hdr.appendChild(nameEl);
+      hdr.appendChild(badge);
+      card.appendChild(hdr);
+
+      const argsLine = document.createElement("div");
+      argsLine.className = "source-snippet";
+      argsLine.textContent = `Args: ${JSON.stringify(ex.arguments || {})}`;
+      card.appendChild(argsLine);
+
+      if (ex.result != null) {
+        const resLine = document.createElement("div");
+        resLine.className = "source-snippet";
+        resLine.textContent = `Result: ${JSON.stringify(ex.result)}`;
+        card.appendChild(resLine);
+      } else if (ex.error_message) {
+        const errLine = document.createElement("div");
+        errLine.className = "source-snippet";
+        errLine.textContent = `Error: ${ex.error_message}`;
+        card.appendChild(errLine);
+      }
+      els.toolExecutionsList.appendChild(card);
+    }
+  }
+
+  async function refreshSessionToolExecutions(sessionId) {
+    if (!state.accessToken || !sessionId) return;
+    try {
+      const resp = await apiFetch(`/api/v1/sessions/${sessionId}/tool-executions?limit=25`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const items = data.items || [];
+      renderToolExecutions(items);
+      const pending = items
+        .filter((ex) => ex.status === "awaiting_confirmation")
+        .map((ex) => ({
+          execution_id: ex.id,
+          tool_id: ex.tool_id,
+          tool_name: ex.tool_name,
+          tool_call_id: ex.tool_call_id,
+          arguments: ex.arguments,
+          arguments_hash: ex.arguments_hash,
+          summary: ex.confirmation_summary || `Confirm ${ex.tool_name}`,
+          expires_at: ex.confirmation_expires_at,
+        }));
+      renderPendingConfirmations(pending);
+    } catch {
+      // Ignore transient errors
+    }
+  }
+
+  async function loadAgentTools(agentId) {
+    if (!els.attachedToolsList) return;
+    if (!state.accessToken || !agentId) {
+      els.attachedToolsList.textContent = "Select an agent to inspect attached tools.";
+      return;
+    }
+    try {
+      const resp = await apiFetch(`/api/v1/agents/${agentId}/tools`);
+      if (!resp.ok) {
+        els.attachedToolsList.textContent = "Unable to load attached tools.";
+        return;
+      }
+      const data = await resp.json();
+      const items = data.items || [];
+      if (items.length === 0) {
+        els.attachedToolsList.textContent = "Attached Tools: None (attach via /api/v1/agents/{id}/tools).";
+      } else {
+        const labels = items.map(
+          (t) => `${t.name} [${t.risk_classification}${t.requires_confirmation ? ", confirm" : ""}]`
+        );
+        els.attachedToolsList.textContent = `Attached Tools (${items.length}): ${labels.join(", ")}`;
+      }
+    } catch {
+      els.attachedToolsList.textContent = "Unable to inspect attached tools.";
+    }
+  }
+
+  async function loadAgentKnowledgeBases(agentId) {
+    if (!state.accessToken || !agentId) {
+      els.attachedKbList.textContent = "Select an agent to inspect attached knowledge bases.";
+      return;
+    }
+    try {
+      const resp = await apiFetch(`/api/v1/agents/${agentId}/knowledge-bases`);
+      if (!resp.ok) {
+        els.attachedKbList.textContent = "Unable to load attached knowledge bases.";
+        return;
+      }
+      const data = await resp.json();
+      const items = data.items || [];
+      if (items.length === 0) {
+        els.attachedKbList.textContent = "Attached KBs: None (attach via /api/v1/agents/{id}/knowledge-bases).";
+      } else {
+        const labels = items.map((kb) => `${kb.name}${kb.is_active ? "" : " [inactive]"}`);
+        els.attachedKbList.textContent = `Attached KBs (${items.length}): ${labels.join(", ")}`;
+      }
+    } catch {
+      els.attachedKbList.textContent = "Unable to inspect attached knowledge bases.";
+    }
+  }
+
   async function applyAgentConfig() {
     clearError();
     const agentId = els.agentSelect.value;
     if (!agentId) return;
+    const ragMode = els.ragPolicySelect ? els.ragPolicySelect.value : "disabled";
+    const toolMode = els.toolPolicySelect ? els.toolPolicySelect.value : "disabled";
     const payload = {
       language: els.agentLangSelect.value,
       vocabulary_hints: els.vocabularyInput.value.trim() || null,
+      rag_enabled: ragMode !== "disabled",
+      tools_enabled: toolMode !== "disabled",
     };
+    if (ragMode === "knowledge_only" || ragMode === "hybrid") {
+      payload.knowledge_response_policy = ragMode;
+    }
+    if (toolMode !== "disabled") {
+      payload.tool_execution_policy = toolMode;
+    }
     const chosenProfile = els.profileSelect.value;
     if (chosenProfile && chosenProfile !== "custom") {
       payload.model_profile = chosenProfile;
@@ -522,6 +855,8 @@
     const agent = state.agents.find((a) => a.id === els.agentSelect.value);
     if (!agent) {
       els.agentMetaDisplay.textContent = "";
+      els.attachedKbList.textContent = "Select an agent to inspect attached knowledge bases.";
+      renderRagStatus("disabled", "RAG: Disabled");
       return;
     }
     if (agent.model_profile && els.profileSelect.querySelector(`option[value="${agent.model_profile}"]`)) {
@@ -531,9 +866,37 @@
       els.agentLangSelect.value = agent.language;
     }
     els.vocabularyInput.value = agent.vocabulary_hints || "";
+    if (els.ragPolicySelect) {
+      els.ragPolicySelect.value = agent.rag_enabled
+        ? agent.knowledge_response_policy || "knowledge_only"
+        : "disabled";
+    }
+    if (agent.rag_enabled) {
+      renderRagStatus("idle", `RAG: Ready (${agent.knowledge_response_policy || "knowledge_only"})`);
+    } else {
+      renderRagStatus("disabled", "RAG: Disabled");
+    }
+    if (els.toolPolicySelect) {
+      els.toolPolicySelect.value = agent.tools_enabled
+        ? agent.tool_execution_policy || "confirm_side_effects"
+        : "disabled";
+    }
+    if (agent.tools_enabled) {
+      renderToolStatus("idle", `Tools: Ready (${agent.tool_execution_policy || "confirm_side_effects"})`);
+    } else {
+      renderToolStatus("disabled", "Tools: Disabled");
+    }
+    loadAgentKnowledgeBases(agent.id);
+    loadAgentTools(agent.id);
     updateProfileNote();
+    const ragText = agent.rag_enabled
+      ? `RAG=${agent.knowledge_response_policy || "knowledge_only"} (k=${agent.retrieval_top_k || 3})`
+      : "RAG=off";
+    const toolText = agent.tools_enabled
+      ? `Tools=${agent.tool_execution_policy || "confirm_side_effects"}`
+      : "Tools=off";
     els.agentMetaDisplay.textContent =
-      `Profile: ${agent.model_profile || "custom"} | LLM: ${agent.llm_model} | STT: ${agent.stt_model} (beam=${agent.stt_beam_size || 1}, ${agent.language}) | TTS: ${agent.tts_runtime || "onnx"} (${agent.voice})`;
+      `Profile: ${agent.model_profile || "custom"} | LLM: ${agent.llm_model} | STT: ${agent.stt_model} (beam=${agent.stt_beam_size || 1}, ${agent.language}) | TTS: ${agent.tts_runtime || "onnx"} (${agent.voice}) | ${ragText} | ${toolText}`;
   }
 
   async function refreshSessionHistory(sessionId) {
@@ -580,6 +943,7 @@
       els.liveTranscript.textContent = "—";
       els.liveAssistantText.textContent = "—";
       await refreshSessionHistory(data.id);
+      await refreshSessionToolExecutions(data.id);
       updateButtons();
     } catch (err) {
       showError(err.message);
@@ -638,6 +1002,16 @@
     els.mTurnTotal.textContent = `${serverTxt} / ${clientTxt}`;
   }
 
+  function resetTurnTimers() {
+    state.activeTurnId = null;
+    state.audioStartClientMs = null;
+    state.firstPlaybackStarted = false;
+    state.clientPlaybackLatencyMs = null;
+    state.turnSpeechEndedMs = null;
+    state.lastServerTurnSec = null;
+    state.lastClientTurnSec = null;
+  }
+
   function stopPlayback() {
     for (const src of state.activeSources) {
       try {
@@ -661,12 +1035,12 @@
     state.audioStreamEnded = false;
 
     if (state.turnSpeechEndedMs !== null) {
-      state.lastClientTurnSec = (performance.now() - state.turnSpeechEndedMs) / 1000;
+      state.lastClientTurnSec = Math.max(0, (performance.now() - state.turnSpeechEndedMs) / 1000);
       renderTurnTotal();
     }
 
     if (state.ws && state.wsConnected) {
-      state.ws.send(JSON.stringify({ type: "playback_done" }));
+      state.ws.send(JSON.stringify({ type: "playback_done", turn_id: state.activeTurnId }));
     }
   }
 
@@ -700,11 +1074,11 @@
         state.firstPlaybackStarted = true;
         const nowMs = performance.now();
         if (state.audioStartClientMs !== null) {
-          state.clientPlaybackLatencyMs = nowMs - state.audioStartClientMs;
+          state.clientPlaybackLatencyMs = Math.max(0, nowMs - state.audioStartClientMs);
           els.mPlaybackStart.textContent = `${state.clientPlaybackLatencyMs.toFixed(0)} ms`;
         }
         if (state.turnSpeechEndedMs !== null) {
-          const speechToPlaySec = (nowMs - state.turnSpeechEndedMs) / 1000;
+          const speechToPlaySec = Math.max(0, (nowMs - state.turnSpeechEndedMs) / 1000);
           els.mSpeechToPlayback.textContent = `${speechToPlaySec.toFixed(2)}s`;
         }
       }
@@ -788,6 +1162,20 @@
           if (msg.output_audio_format && msg.output_audio_format.sample_rate) {
             state.outputSampleRate = msg.output_audio_format.sample_rate;
           }
+          if (msg.rag) {
+            if (msg.rag.rag_enabled) {
+              renderRagStatus("idle", `RAG: Ready (${msg.rag.knowledge_response_policy || "knowledge_only"})`);
+            } else {
+              renderRagStatus("disabled", "RAG: Disabled");
+            }
+          }
+          if (msg.tools) {
+            if (msg.tools.tools_enabled) {
+              renderToolStatus("idle", `Tools: Ready (${msg.tools.tool_execution_policy || "confirm_side_effects"})`);
+            } else {
+              renderToolStatus("disabled", "Tools: Disabled");
+            }
+          }
           refreshModelStatus().then((report) => {
             if (report && report.overall_status !== "ready" && !state.warmingModels) {
               warmupModels({ silent: true });
@@ -799,12 +1187,13 @@
           setAssistantState("listening");
           break;
         case "speech_started":
+          if (msg.turn_id) state.activeTurnId = msg.turn_id;
           setAssistantState("recording");
           break;
         case "speech_ended":
+          resetTurnTimers();
+          state.activeTurnId = msg.turn_id || null;
           state.turnSpeechEndedMs = performance.now();
-          state.lastServerTurnSec = null;
-          state.lastClientTurnSec = null;
           els.mStt.textContent = "—";
           els.mSttBreakdown.textContent = "—";
           els.mLlmTtft.textContent = "—";
@@ -816,6 +1205,12 @@
           els.mPlaybackStart.textContent = "—";
           els.mSpeechToPlayback.textContent = "—";
           els.mTurnTotal.textContent = "—";
+          if (els.mRetrieval) els.mRetrieval.textContent = "—";
+          if (els.mRagChunks) els.mRagChunks.textContent = "—";
+          if (els.mToolLatency) els.mToolLatency.textContent = "—";
+          if (els.mToolCounts) els.mToolCounts.textContent = "—";
+          renderKnowledgeSources([]);
+          renderPendingConfirmations([]);
           if (msg.audio_duration_seconds != null) {
             els.mAudioBuf.textContent = `${msg.audio_duration_seconds.toFixed(2)}s`;
           }
@@ -837,6 +1232,50 @@
             els.mSttBreakdown.textContent = `${(msg.stt_preprocess_seconds * 1000).toFixed(1)}ms / ${msg.stt_infer_seconds.toFixed(2)}s`;
           }
           break;
+        case "retrieval_started":
+          renderRagStatus("searching", "RAG: Searching KB...");
+          break;
+        case "retrieval_completed":
+          if (els.mRetrieval) {
+            const qe = msg.query_embedding_latency_seconds != null ? `${(msg.query_embedding_latency_seconds * 1000).toFixed(0)}ms` : "—";
+            const vs = msg.vector_search_latency_seconds != null ? `${(msg.vector_search_latency_seconds * 1000).toFixed(1)}ms` : "—";
+            const tot = msg.total_retrieval_latency_seconds != null ? `${(msg.total_retrieval_latency_seconds * 1000).toFixed(0)}ms` : "—";
+            els.mRetrieval.textContent = `${qe} / ${vs} / ${tot}`;
+          }
+          if (els.mRagChunks) {
+            els.mRagChunks.textContent = `${msg.candidate_chunk_count ?? 0} -> ${msg.selected_chunk_count ?? 0} (${msg.retrieved_context_tokens ?? 0} tok)`;
+          }
+          if (msg.status === "retrieval_failed") {
+            renderRagStatus("failed", `RAG: Error (${msg.error || "failed"})`);
+          } else if (msg.grounded) {
+            renderRagStatus("grounded", `RAG: Grounded (${msg.selected_chunk_count || 0} sources)`);
+          } else if (msg.status === "no_relevant_knowledge" || msg.status === "skipped_no_knowledge_base") {
+            renderRagStatus("empty", "RAG: No Relevant Knowledge");
+          } else if (msg.status === "skipped_greeting") {
+            renderRagStatus("idle", "RAG: Greeting Bypassed");
+          } else {
+            renderRagStatus("disabled", "RAG: Disabled");
+          }
+          break;
+        case "knowledge_sources":
+          renderKnowledgeSources(msg.sources || []);
+          break;
+        case "tool_call_requested":
+          renderToolStatus("searching", `Tools: Requested ${msg.tool_name || ""}`.trim());
+          break;
+        case "tool_execution_started":
+          renderToolStatus("searching", `Tools: Running ${msg.tool_name || ""}`.trim());
+          break;
+        case "tool_confirmation_required":
+          renderPendingConfirmations([msg]);
+          break;
+        case "tool_execution_completed":
+          renderToolStatus("grounded", `Tools: ${msg.tool_name || "tool"} succeeded`);
+          break;
+        case "tool_execution_failed":
+        case "tool_execution_cancelled":
+          renderToolStatus("failed", `Tools: ${msg.tool_name || "tool"} ${msg.status || "failed"}`);
+          break;
         case "thinking":
           setAssistantState("thinking");
           els.liveAssistantText.textContent = "";
@@ -848,27 +1287,26 @@
           els.liveAssistantText.textContent += msg.text;
           break;
         case "llm_done":
-          if (msg.llm_ttft_seconds != null) {
-            els.mLlmTtft.textContent = `${msg.llm_ttft_seconds.toFixed(2)}s`;
-          }
-          if (msg.llm_total_latency_seconds != null) {
-            els.mLlmTotal.textContent = `${msg.llm_total_latency_seconds.toFixed(2)}s`;
-          }
+          if (msg.turn_id && state.activeTurnId && msg.turn_id !== state.activeTurnId) break;
+          els.mLlmTtft.textContent = msg.llm_ttft_seconds != null ? `${Math.max(0, msg.llm_ttft_seconds).toFixed(2)}s` : "—";
+          els.mLlmTotal.textContent = msg.llm_total_latency_seconds != null ? `${Math.max(0, msg.llm_total_latency_seconds).toFixed(2)}s` : "—";
           if (msg.sentence_buffer_delay_seconds != null) {
-            els.mTtsQueue.textContent = `${msg.sentence_buffer_delay_seconds.toFixed(2)}s / —`;
+            els.mTtsQueue.textContent = `${Math.max(0, msg.sentence_buffer_delay_seconds).toFixed(2)}s / —`;
           }
           break;
         case "audio_start":
+          if (msg.turn_id && state.activeTurnId && msg.turn_id !== state.activeTurnId) break;
+          if (!state.activeTurnId && msg.turn_id) state.activeTurnId = msg.turn_id;
           setAssistantState("speaking");
           state.outputSampleRate = msg.sample_rate || 24000;
           state.audioStreamEnded = false;
           state.firstPlaybackStarted = false;
           state.audioStartClientMs = performance.now();
           if (msg.time_to_first_audio_seconds != null) {
-            els.mTtfa.textContent = `${msg.time_to_first_audio_seconds.toFixed(2)}s`;
+            els.mTtfa.textContent = `${Math.max(0, msg.time_to_first_audio_seconds).toFixed(2)}s`;
           }
           if (msg.tts_first_chunk_seconds != null) {
-            els.mTtsStandalone.textContent = `${msg.tts_first_chunk_seconds.toFixed(2)}s / —`;
+            els.mTtsStandalone.textContent = `${Math.max(0, msg.tts_first_chunk_seconds).toFixed(2)}s / —`;
           }
           state.playbackQueue = state.playbackQueue.then(async () => {
             const ctx = await ensurePlaybackContext(state.outputSampleRate);
@@ -878,17 +1316,20 @@
           });
           break;
         case "audio_first_sent":
+          if (msg.turn_id && state.activeTurnId && msg.turn_id !== state.activeTurnId) break;
           if (msg.time_to_first_audio_sent_seconds != null) {
-            els.mTtfSent.textContent = `${msg.time_to_first_audio_sent_seconds.toFixed(2)}s`;
+            els.mTtfSent.textContent = `${Math.max(0, msg.time_to_first_audio_sent_seconds).toFixed(2)}s`;
           }
           break;
         case "audio_end":
+          if (msg.turn_id && state.activeTurnId && msg.turn_id !== state.activeTurnId) break;
           state.playbackQueue = state.playbackQueue.then(() => {
             state.audioStreamEnded = true;
             maybeNotifyPlaybackDone();
           });
           break;
         case "turn_completed":
+          if (msg.turn_id && state.activeTurnId && msg.turn_id !== state.activeTurnId) break;
           if (msg.response) {
             els.liveAssistantText.textContent = msg.response;
             appendHistoryMessage("assistant", msg.response);
@@ -924,6 +1365,24 @@
               state.lastServerTurnSec = m.turn_total_seconds;
               renderTurnTotal();
             }
+            if (els.mToolLatency && m.agent_orchestration_latency_seconds != null) {
+              const td = m.tool_decision_latency_seconds != null ? `${Number(m.tool_decision_latency_seconds).toFixed(2)}s` : "—";
+              const te = m.tool_execution_latency_seconds != null ? `${Number(m.tool_execution_latency_seconds).toFixed(2)}s` : "—";
+              const to = Number(m.agent_orchestration_latency_seconds).toFixed(2) + "s";
+              els.mToolLatency.textContent = `${td} / ${te} / ${to}`;
+            }
+            if (els.mToolCounts && m.tool_calls_attempted != null) {
+              els.mToolCounts.textContent = `${m.tool_calls_succeeded ?? 0} / ${m.tool_calls_failed ?? 0} / ${m.tool_confirmations_pending ?? 0}`;
+            }
+          }
+          if (Array.isArray(msg.tool_executions)) {
+            renderToolExecutions(msg.tool_executions);
+          }
+          if (Array.isArray(msg.pending_confirmations)) {
+            renderPendingConfirmations(msg.pending_confirmations);
+          }
+          if (state.sessionId) {
+            refreshSessionToolExecutions(state.sessionId);
           }
           refreshModelStatus();
           break;
@@ -933,6 +1392,9 @@
           break;
         case "error":
           showError(`[${msg.code}] ${msg.detail}`);
+          if (!msg.recoverable || msg.code === "empty_transcription") {
+            resetTurnTimers();
+          }
           if (!msg.recoverable) {
             setAssistantState("error");
           }
@@ -943,12 +1405,14 @@
     };
 
     ws.onerror = () => {
+      resetTurnTimers();
       showError("WebSocket connection error occurred.");
       setAssistantState("error");
     };
 
     ws.onclose = async () => {
       state.ws = null;
+      resetTurnTimers();
       await stopMicrophone();
       stopPlayback();
       setConnState("disconnected");

@@ -15,6 +15,8 @@
       </div>
       <div class="status-group">
         <span id="authBadge" class="badge" data-state="disconnected">Auth: signed out</span>
+        <span id="ragBadge" class="badge" data-state="disconnected">RAG: disabled</span>
+        <span id="toolsBadge" class="badge" data-state="disconnected">Tools: disabled</span>
         <span id="connBadge" class="badge" data-state="disconnected">WS: disconnected</span>
         <span id="assistantBadge" class="badge" data-state="disconnected">State: disconnected</span>
       </div>
@@ -82,6 +84,25 @@
             <label for="vocabularyInput">Vocabulary Hints (optional proper nouns / terms)</label>
             <input id="vocabularyInput" type="text" maxlength="240" placeholder="e.g. OmniPlay, Kokoro, FastAPI" />
           </div>
+          <div class="field">
+            <label for="ragPolicySelect">Knowledge / RAG Mode</label>
+            <select id="ragPolicySelect">
+              <option value="disabled">Disabled (Conversation Only)</option>
+              <option value="knowledge_only">RAG Enabled — Knowledge-Only Policy</option>
+              <option value="hybrid">RAG Enabled — Hybrid Policy</option>
+            </select>
+          </div>
+          <div id="attachedKbList" class="kb-attach-list">Select an agent to inspect attached knowledge bases.</div>
+          <div class="field">
+            <label for="toolPolicySelect">Tools &amp; Action Policy</label>
+            <select id="toolPolicySelect">
+              <option value="disabled">Tools Disabled (Conversation / RAG Only)</option>
+              <option value="confirm_side_effects">Tools Enabled — Confirm Side Effects</option>
+              <option value="confirm_all">Tools Enabled — Confirm All Calls</option>
+              <option value="read_only_only">Tools Enabled — Read-Only Tools Only</option>
+            </select>
+          </div>
+          <div id="attachedToolsList" class="kb-attach-list">Select an agent to inspect attached tools.</div>
           <div id="profileNoteDisplay" class="footnote"></div>
           <div class="btn-row">
             <button id="applyAgentConfigBtn" type="button" disabled>Apply Config</button>
@@ -141,6 +162,25 @@
           <div class="live-box">
             <div class="live-label">Assistant Response (Streaming)</div>
             <div id="liveAssistantText" class="live-text">—</div>
+          </div>
+          <div class="live-box">
+            <div class="live-label-row">
+              <span class="live-label" style="margin-bottom: 0;">Knowledge Grounding &amp; Retrieved Sources</span>
+              <span id="ragStatusText" class="rag-status-pill" data-status="disabled">RAG: Disabled</span>
+            </div>
+            <div id="knowledgeSourcesList" class="sources-list">
+              <div class="history-empty">No retrieved knowledge sources for this turn.</div>
+            </div>
+          </div>
+          <div class="live-box">
+            <div class="live-label-row">
+              <span class="live-label" style="margin-bottom: 0;">Tools &amp; Confirmation Requests</span>
+              <span id="toolStatusText" class="rag-status-pill" data-status="disabled">Tools: Disabled</span>
+            </div>
+            <div id="pendingConfirmationsList" class="sources-list" style="margin-bottom: 8px;"></div>
+            <div id="toolExecutionsList" class="sources-list">
+              <div class="history-empty">No tool calls executed yet.</div>
+            </div>
           </div>
           <h2 style="margin-top: 16px;">Persisted Session History</h2>
           <div id="historyList" class="history-list">
@@ -210,6 +250,22 @@
             <div class="metric-card">
               <div class="metric-title">Turn Total (Server / Client)</div>
               <div id="mTurnTotal" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">RAG Embed / Search / Total</div>
+              <div id="mRetrieval" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">RAG Chunks / Tokens</div>
+              <div id="mRagChunks" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Tool Decide / Exec / Orch</div>
+              <div id="mToolLatency" class="metric-value">—</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Tool Calls (OK / Fail / Pend)</div>
+              <div id="mToolCounts" class="metric-value">—</div>
             </div>
           </div>
           <p class="footnote">

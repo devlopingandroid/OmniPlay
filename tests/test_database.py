@@ -501,7 +501,7 @@ def test_phase_4_1_endpoints_still_work(migrated_db) -> None:
             body = models_resp.json()
             assert body["availability_verified"] is False
             components = {item["component"] for item in body["models"]}
-            assert components == {"llm", "stt", "tts", "vad"}
+            assert components == {"llm", "stt", "tts", "vad", "embedding"}
     finally:
         app.dependency_overrides.clear()
 

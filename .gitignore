@@ -33,6 +33,10 @@ models/kokoro-onnx/*.bin
 .env.*
 !.env.example
 
+# Private uploaded knowledge base documents
+data/
+data/knowledge_bases/
+
 # OS & editor files
 .DS_Store
 Thumbs.db

@@ -14,7 +14,10 @@ from backend.models.base import Base, utc_now
 if TYPE_CHECKING:
     from backend.models.agent import Agent
     from backend.models.api_key import APIKey
+    from backend.models.knowledge_base import KnowledgeBase
     from backend.models.refresh_token import RefreshToken
+    from backend.models.tool import Tool
+    from backend.models.tool_credential import ToolCredential
 
 
 class User(Base):
@@ -80,6 +83,21 @@ class User(Base):
         "RefreshToken",
         back_populates="user",
         cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    knowledge_bases: Mapped[list[KnowledgeBase]] = relationship(
+        "KnowledgeBase",
+        back_populates="owner",
+        passive_deletes=True,
+    )
+    tools: Mapped[list[Tool]] = relationship(
+        "Tool",
+        back_populates="owner",
+        passive_deletes=True,
+    )
+    tool_credentials: Mapped[list[ToolCredential]] = relationship(
+        "ToolCredential",
+        back_populates="owner",
         passive_deletes=True,
     )
 

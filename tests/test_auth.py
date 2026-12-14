@@ -113,7 +113,11 @@ def test_swagger_security_schemes_and_endpoint_requirements(auth_env) -> None:
             security = operation.get("security", [])
             if path in public:
                 assert not security, path
-            elif path == "/api/v1/auth/me" or path.startswith("/api/v1/api-keys"):
+            elif (
+                path == "/api/v1/auth/me"
+                or path.startswith("/api/v1/api-keys")
+                or path.startswith("/api/v1/credentials")
+            ):
                 assert security == [{"BearerAuth": []}], path
             else:
                 # Separate objects mean OR, not a requirement to supply both credentials.

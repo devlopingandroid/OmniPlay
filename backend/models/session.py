@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -95,6 +96,24 @@ class ConversationSession(Base):
     snapshot_vocabulary_hints: Mapped[str | None] = mapped_column(Text, nullable=True)
     snapshot_temperature: Mapped[float | None] = mapped_column(Float, nullable=True)
     snapshot_max_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    snapshot_rag_enabled: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    snapshot_retrieval_top_k: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    snapshot_retrieval_min_similarity: Mapped[float | None] = mapped_column(
+        Float, nullable=True
+    )
+    snapshot_rag_context_token_budget: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
+    snapshot_knowledge_response_policy: Mapped[str | None] = mapped_column(
+        String(32), nullable=True
+    )
+    snapshot_tools_enabled: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    snapshot_max_tool_calls_per_turn: Mapped[int | None] = mapped_column(
+        Integer, nullable=True
+    )
+    snapshot_tool_execution_policy: Mapped[str | None] = mapped_column(
+        String(32), nullable=True
+    )
 
     agent: Mapped[Agent] = relationship(
         "Agent",

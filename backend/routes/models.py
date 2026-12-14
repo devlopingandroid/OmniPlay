@@ -1,6 +1,6 @@
 """Model catalogue and warm-up endpoints for configured local AI components."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from backend.core.config import Settings, get_settings
 from backend.core.dependencies import Principal, get_current_principal, require_scopes
@@ -102,6 +102,24 @@ def list_models(
                 "silence_ms": settings.VAD_SILENCE_MS,
             },
         ),
+        ModelCatalogueEntry(
+            component="embedding",
+            model_id=settings.EMBEDDING_MODEL,
+            display_name="BGE Small EN v1.5",
+            provider="SentenceTransformers",
+            device=settings.EMBEDDING_DEVICE,
+            local_inference=True,
+            availability_verified=False,
+            runtime_status="configured_not_loaded",
+            config={
+                "dimension": 384 if settings.EMBEDDING_MODEL == "BAAI/bge-small-en-v1.5" else None,
+                "max_seq_length": settings.EMBEDDING_MAX_SEQ_LENGTH,
+                "batch_size": settings.EMBEDDING_BATCH_SIZE,
+                "normalize": settings.EMBEDDING_NORMALIZE,
+                "multilingual": False,
+                "revision": settings.EMBEDDING_MODEL_REVISION or "main",
+            },
+        ),
     ]
 
     profiles = [
@@ -143,16 +161,50 @@ def list_models(
     summary="Preload and warm up local AI models",
     description=(
         "Explicitly initialize and warm up Silero VAD, Faster Whisper STT, "
-        "Kokoro TTS, and Ollama LLM once so subsequent voice turns execute warm."
+        "Kokoro TTS, and Ollama LLM once so subsequent voice turns execute warm. "
+        "Pass `include_embeddings=true` to also initialize the local CPU embedding model."
     ),
 )
 async def warmup_models_endpoint(
+    request: Request,
+    include_embeddings: bool = Query(default=False),
     _principal: Principal = Depends(require_scopes("inference:execute")),
     model_manager: ModelManager = Depends(get_model_manager),
 ) -> ModelsHealthResponse:
     """Preload and warm up all managed AI models without duplicating instances."""
+    ingestion_manager = getattr(request.app.state, "ingestion_manager", None)
     try:
-        report = await model_manager.warmup_all_async()
+        report = await model_manager.warmup_all_async(
+            include_embeddings=include_embeddings,
+            ingestion_manager=ingestion_manager,
+        )
+    except ModelInitializationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+    return ModelsHealthResponse(**report)
+
+
+@router.post(
+    "/models/embeddings/warmup",
+    response_model=ModelsHealthResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Initialize and warm up the local embedding engine",
+)
+async def warmup_embeddings_endpoint(
+    request: Request,
+    _principal: Principal = Depends(require_scopes("knowledge:write")),
+    model_manager: ModelManager = Depends(get_model_manager),
+) -> ModelsHealthResponse:
+    """Explicitly warm up the local CPU SentenceTransformer embedding provider."""
+    import asyncio
+
+    ingestion_manager = getattr(request.app.state, "ingestion_manager", None)
+    loop = asyncio.get_running_loop()
+    try:
+        await loop.run_in_executor(None, model_manager.warmup_embedding)
+        report = await model_manager.get_models_health(ingestion_manager=ingestion_manager)
     except ModelInitializationError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

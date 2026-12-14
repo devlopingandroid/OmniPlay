@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
 from backend.core.dependencies import Principal, require_scopes
+from backend.services.agent_orchestrator import tool_http_headers_from_metrics
 from backend.services.agent_service import AgentNotFoundError, AgentServiceError
 from backend.services.llm_service import (
     InactiveAgentError,
@@ -21,6 +22,7 @@ from backend.services.model_manager import (
     ModelUnavailableError,
     get_model_manager,
 )
+from backend.services.rag_service import rag_http_headers_from_metrics
 from backend.services.stt_service import (
     UnsupportedLanguageError,
     UploadTooLargeError,
@@ -95,6 +97,7 @@ async def voice_inference_endpoint(
 ) -> Response:
     """Execute Uploaded WAV -> STT -> Agent LLM -> TTS -> WAV Response."""
     try:
+        db_bind = db.get_bind()
         agent = load_active_agent_snapshot(
             db,
             agent_id,
@@ -109,6 +112,8 @@ async def voice_inference_endpoint(
             model_manager,
             agent,
             raw_bytes,
+            db_bind=db_bind,
+            owner_id=principal.user_id,
         )
     except AgentNotFoundError as exc:
         raise HTTPException(
@@ -166,5 +171,7 @@ async def voice_inference_endpoint(
         "X-Audio-Input-Duration-Seconds": f"{metrics['input_duration_seconds']:.4f}",
         "X-Audio-Output-Duration-Seconds": f"{metrics['output_duration_seconds']:.4f}",
         "X-Audio-Sample-Rate": str(metrics["sample_rate"]),
+        **rag_http_headers_from_metrics(metrics),
+        **tool_http_headers_from_metrics(metrics),
     }
     return Response(content=wav_bytes, media_type="audio/wav", headers=headers)

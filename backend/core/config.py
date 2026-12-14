@@ -62,7 +62,7 @@ class Settings(BaseSettings):
 
     # STT (Faster Whisper)
     STT_MODEL: str = "base.en"
-    STT_DEVICE: str = "cpu"
+    STT_DEVICE: str = "auto"
     STT_COMPUTE_TYPE: str = "int8"
     STT_CPU_THREADS: int = 4
     STT_BEAM_SIZE: int = 1
@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     TTS_ONNX_MODEL_PATH: str = "models/kokoro-onnx/kokoro-v1.0.onnx"
     TTS_ONNX_VOICES_PATH: str = "models/kokoro-onnx/voices-v1.0.bin"
     TTS_ONNX_PROVIDER: str = "CPUExecutionProvider"
-    TTS_ONNX_INTRA_OP_THREADS: int = 8
+    TTS_ONNX_INTRA_OP_THREADS: int = 4
     TTS_ONNX_INTER_OP_THREADS: int = 1
 
     # Audio & VAD (Silero VAD)
@@ -119,6 +119,74 @@ class Settings(BaseSettings):
     CONTEXT_MAX_HISTORY_TURNS: int = 10
     CONTEXT_CHARS_PER_TOKEN: float = 3.5
     CONTEXT_SAFETY_MARGIN_TOKENS: int = 64
+
+    # Knowledge Base, Document Ingestion & Local Embeddings (Phases 5.1-5.3)
+    KNOWLEDGE_STORAGE_DIR: str = "data/knowledge_bases"
+    KNOWLEDGE_MAX_UPLOAD_BYTES: int = 10 * 1024 * 1024
+    KNOWLEDGE_USER_QUOTA_BYTES: int = 100 * 1024 * 1024
+    KNOWLEDGE_KB_QUOTA_BYTES: int = 50 * 1024 * 1024
+    KNOWLEDGE_MAX_PDF_PAGES: int = 100
+    KNOWLEDGE_MAX_EXTRACTED_CHARS: int = 500_000
+    KNOWLEDGE_MIN_MEANINGFUL_CHARS: int = 10
+    KNOWLEDGE_CHUNK_TARGET_TOKENS: int = 256
+    KNOWLEDGE_CHUNK_OVERLAP_TOKENS: int = 32
+    KNOWLEDGE_CHUNK_MAX_TOKENS: int = 450
+    KNOWLEDGE_MAX_CHUNKS_PER_DOC: int = 1000
+    KNOWLEDGE_MAX_CONCURRENT_JOBS: int = 1
+    KNOWLEDGE_QUEUE_MAX_SIZE: int = 32
+    KNOWLEDGE_AUTO_PROCESS_ON_UPLOAD: bool = True
+
+    EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
+    EMBEDDING_MODEL_REVISION: str | None = None
+    EMBEDDING_DEVICE: str = "cpu"
+    EMBEDDING_BATCH_SIZE: int = 16
+    EMBEDDING_MAX_SEQ_LENGTH: int = 512
+    EMBEDDING_CPU_THREADS: int = 4
+    EMBEDDING_NORMALIZE: bool = True
+    EMBEDDING_QUERY_INSTRUCTION: str = (
+        "Represent this sentence for searching relevant passages: "
+    )
+    EMBEDDING_LOCAL_FILES_ONLY: bool = False
+
+    # Semantic Retrieval & RAG (Phases 5.4-5.5)
+    RETRIEVAL_TOP_K_DEFAULT: int = 3
+    RETRIEVAL_TOP_K_MAX: int = 10
+    RETRIEVAL_CANDIDATE_K: int = 10
+    RETRIEVAL_SIMILARITY_THRESHOLD: float = 0.45
+    RETRIEVAL_CONTEXT_TOKEN_BUDGET: int = 700
+    RETRIEVAL_MAX_QUERY_CHARS: int = 1000
+    RETRIEVAL_MAX_EXACT_SEARCH_CHUNKS: int = 25_000
+    RETRIEVAL_BATCH_SCAN_SIZE: int = 2000
+    RETRIEVAL_CACHE_MAX_BYTES: int = 32 * 1024 * 1024
+    RETRIEVAL_QUERY_CACHE_MAX_ENTRIES: int = 128
+    RETRIEVAL_TIMEOUT_SECONDS: float = 10.0
+
+    RAG_DEFAULT_ENABLED: bool = False
+    RAG_DEFAULT_POLICY: Literal["knowledge_only", "hybrid"] = "knowledge_only"
+
+    # Tool Calling, Credentials & Outbound HTTP Security (Phases 5.6-5.8)
+    TOOLS_DEFAULT_ENABLED: bool = False
+    TOOLS_MAX_CALLS_PER_TURN: int = 3
+    TOOLS_MAX_ROUNDS: int = 2
+    TOOLS_MAX_DEFINITIONS_PER_CALL: int = 12
+    TOOLS_MAX_SCHEMA_BYTES: int = 16_384
+    TOOLS_DEFAULT_TIMEOUT_SECONDS: float = 10.0
+    TOOLS_MAX_TIMEOUT_SECONDS: float = 30.0
+    TOOLS_MAX_TOTAL_EXECUTION_SECONDS: float = 25.0
+    TOOLS_MAX_RESULT_CHARS: int = 4000
+    TOOLS_CONFIRMATION_EXPIRE_SECONDS: int = 300
+    TOOLS_EXECUTION_RETENTION_DAYS: int = 30
+
+    CREDENTIAL_ENCRYPTION_KEY: str = ""
+    CREDENTIAL_ENCRYPTION_KEY_VERSION: int = 1
+
+    HTTP_TOOLS_ALLOW_HOSTS: list[str] = []
+    HTTP_TOOLS_DEV_ALLOW_LOCAL_HOSTS: list[str] = []
+    HTTP_TOOLS_REQUIRE_HTTPS: bool = True
+    HTTP_TOOLS_ALLOWED_PORTS: list[int] = [443]
+    HTTP_TOOLS_ALLOW_REDIRECTS: bool = False
+    HTTP_TOOLS_MAX_RESPONSE_BYTES: int = 262_144
+    HTTP_TOOLS_MAX_CONNECTIONS: int = 10
 
     # Database
     DATABASE_URL: str = "sqlite:///./voiceai.db"

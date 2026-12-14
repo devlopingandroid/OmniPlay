@@ -21,6 +21,7 @@ class ClientControlMessage(BaseModel):
     type: ClientControlType
     status: Literal["completed", "cancelled"] = "completed"
     ticket: str | None = None
+    turn_id: str | None = None
 
 
 class AudioFormatSpec(BaseModel):

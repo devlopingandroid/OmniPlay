@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import io
+import logging
 import re
 import time
 from typing import Any
 
+import ctranslate2
 import numpy as np
 import soundfile as sf
 from faster_whisper import WhisperModel
+
+logger = logging.getLogger("voice_ai_platform.stt")
 
 _REPEATED_CHAR_RE = re.compile(r"(.)\1{5,}", re.IGNORECASE)
 _FILLER_HUM_RE = re.compile(
@@ -149,7 +153,7 @@ class STTProvider:
     def __init__(
         self,
         model_size: str = "base.en",
-        device: str = "cpu",
+        device: str = "auto",
         compute_type: str = "int8",
         cpu_threads: int = 4,
         default_language: str = "en",
@@ -158,41 +162,69 @@ class STTProvider:
         local_files_only: bool | None = None,
     ) -> None:
         self.model_size = model_size
-        self.device = device
-        self.compute_type = compute_type
         self.cpu_threads = cpu_threads
         self.default_language = default_language
         self.beam_size = max(1, int(beam_size))
         self.num_workers = max(1, int(num_workers))
 
-        if local_files_only is None:
+        req_device = (device or "auto").strip().lower()
+        if req_device == "auto":
             try:
-                self.model = WhisperModel(
-                    model_size,
-                    device=device,
-                    compute_type=compute_type,
-                    cpu_threads=cpu_threads,
-                    num_workers=self.num_workers,
-                    local_files_only=True,
-                )
+                resolved_device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
             except Exception:
-                self.model = WhisperModel(
-                    model_size,
-                    device=device,
-                    compute_type=compute_type,
-                    cpu_threads=cpu_threads,
-                    num_workers=self.num_workers,
-                    local_files_only=False,
-                )
+                resolved_device = "cpu"
         else:
-            self.model = WhisperModel(
+            resolved_device = req_device
+
+        resolved_compute = (compute_type or "int8").strip()
+        if resolved_device == "cuda" and resolved_compute == "int8":
+            resolved_compute = "int8_float16"
+
+        def _load(dev: str, ctype: str) -> WhisperModel:
+            threads = 1 if dev == "cuda" else cpu_threads
+            if local_files_only is None:
+                try:
+                    return WhisperModel(
+                        model_size,
+                        device=dev,
+                        compute_type=ctype,
+                        cpu_threads=threads,
+                        num_workers=self.num_workers,
+                        local_files_only=True,
+                    )
+                except Exception:
+                    return WhisperModel(
+                        model_size,
+                        device=dev,
+                        compute_type=ctype,
+                        cpu_threads=threads,
+                        num_workers=self.num_workers,
+                        local_files_only=False,
+                    )
+            return WhisperModel(
                 model_size,
-                device=device,
-                compute_type=compute_type,
-                cpu_threads=cpu_threads,
+                device=dev,
+                compute_type=ctype,
+                cpu_threads=threads,
                 num_workers=self.num_workers,
                 local_files_only=local_files_only,
             )
+
+        try:
+            self.model = _load(resolved_device, resolved_compute)
+            self.device = resolved_device
+            self.compute_type = resolved_compute
+        except Exception as exc:
+            if resolved_device != "cpu":
+                logger.warning(
+                    "STT CUDA load failed (%s); falling back to CPU int8.",
+                    type(exc).__name__,
+                )
+                self.device = "cpu"
+                self.compute_type = "int8"
+                self.model = _load("cpu", "int8")
+            else:
+                raise
 
     def warmup(self) -> float:
         """Run a short warm-up inference so CTranslate2 allocates buffers and threads."""
@@ -244,15 +276,35 @@ class STTProvider:
             raise InvalidAudioError("Audio input must be a NumPy array.")
 
         prep_start = time.perf_counter()
+        raw_peak = float(np.max(np.abs(audio))) if audio.size else 0.0
         waveform = self._prepare_waveform(audio)
         if sample_rate != 16000:
             waveform = _resample_linear(waveform, sample_rate, 16000)
             sample_rate = 16000
+        rms = float(np.sqrt(np.mean(waveform * waveform)))
+        peak = float(np.max(np.abs(waveform)))
         preprocess_time = time.perf_counter() - prep_start
 
         target_language = language.strip() if isinstance(language, str) else None
         if not target_language:
             target_language = self.default_language
+
+        # Fast-path reject dead/ambient microphone silence before running Whisper.
+        if raw_peak < 0.0015 and peak < 0.0015 and rms < 0.0004:
+            return {
+                "text": "",
+                "language": target_language,
+                "audio_duration_seconds": round(float(len(waveform)) / float(sample_rate), 4),
+                "preprocess_time_seconds": round(preprocess_time, 4),
+                "infer_time_seconds": 0.0,
+                "processing_time_seconds": round(preprocess_time, 4),
+                "no_speech_prob": 1.0,
+                "avg_logprob": None,
+                "compression_ratio": None,
+                "rejected_segments": 1,
+                "model": self.model_size,
+            }
+
         target_beam_size = (
             max(1, int(beam_size)) if beam_size is not None else self.beam_size
         )

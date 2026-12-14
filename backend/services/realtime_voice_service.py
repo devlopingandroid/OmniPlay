@@ -15,11 +15,7 @@ import numpy as np
 from sqlalchemy.orm import sessionmaker
 
 from backend.services.audio_buffer import float32_to_pcm16_le
-from backend.services.context_manager import (
-    ContextManager,
-    ContextOverflowError,
-    apply_assistant_identity_boundary,
-)
+from backend.services.context_manager import ContextOverflowError
 from backend.services.conversation_service import (
     _load_chronological_history,
     _persist_turn_atomic,
@@ -34,6 +30,7 @@ from backend.services.model_manager import (
     ModelManager,
     ModelUnavailableError,
 )
+from backend.services.rag_service import prepare_rag_turn_sync
 from backend.services.session_service import (
     InvalidSessionStateError,
     SessionLockManager,
@@ -98,6 +95,7 @@ async def execute_realtime_voice_turn(
     model_manager: ModelManager,
     lock_manager: SessionLockManager,
     cancel_event: threading.Event,
+    owner_id: UUID | None = None,
 ) -> bool:
     """Run one complete real-time half-duplex turn over WebSocket.
 
@@ -159,7 +157,6 @@ async def execute_realtime_voice_turn(
 
         try:
             # 1. Load session snapshot + history in a short read transaction
-            t_ctx0 = time.perf_counter()
             snapshot, history = _load_turn_context_sync(
                 db_bind,
                 session_id,
@@ -222,17 +219,71 @@ async def execute_realtime_voice_turn(
             if cancel_event.is_set():
                 return
 
-            # 3. Context construction
-            built_context = ContextManager(settings=model_manager.settings).build(
-                system_prompt=apply_assistant_identity_boundary(snapshot.system_prompt),
-                history_messages=history,
-                current_user_message=user_text,
-                max_output_tokens=snapshot.max_tokens,
-            )
-            context_build_seconds = round(time.perf_counter() - t_ctx0 - stt_load_seconds - stt_result["processing_time_seconds"], 4)
-            context_build_seconds = max(0.0, context_build_seconds)
+            # 3 & 4. Unified RAG + Tools + LLM -> SentenceBuffer -> Kokoro TTS
+            from backend.schemas.rag import RAGTelemetry
+            from backend.schemas.tool_execution import ToolTurnTelemetry
 
-            # 4. Concurrent LLM -> SentenceBuffer -> Kokoro TTS
+            effective_owner = owner_id if owner_id is not None else snapshot.owner_id
+            prepared = None
+            rag_telemetry = RAGTelemetry(rag_enabled=bool(snapshot.rag_enabled))
+            rag_sources: list[Any] = []
+            sources_payload: list[dict[str, Any]] = []
+            rag_payload = rag_telemetry.model_dump(mode="json")
+            built_context = None
+            context_build_seconds = 0.0
+            rag_stage_wall_seconds = 0.0
+            tool_telemetry = ToolTurnTelemetry(
+                tools_enabled=bool(snapshot.tools_enabled),
+                policy=snapshot.tool_execution_policy,
+            )
+            tool_executions_payload: list[dict[str, Any]] = []
+            pending_confirmations_payload: list[dict[str, Any]] = []
+
+            if snapshot.rag_enabled:
+                _put_backpressured(
+                    (
+                        "retrieval_started",
+                        {
+                            "rag_enabled": True,
+                            "policy": snapshot.knowledge_response_policy,
+                        },
+                    )
+                )
+
+            if not snapshot.tools_enabled:
+                t_rag0 = time.perf_counter()
+                prepared = prepare_rag_turn_sync(
+                    db_bind=db_bind,
+                    owner_id=effective_owner,
+                    agent=snapshot,
+                    current_user_message=user_text,
+                    history_messages=history,
+                    model_manager=model_manager,
+                    settings=model_manager.settings,
+                )
+                rag_stage_wall_seconds = round(time.perf_counter() - t_rag0, 4)
+                rag_telemetry = prepared.telemetry
+                rag_sources = list(prepared.sources)
+                sources_payload = [s.model_dump(mode="json") for s in prepared.sources]
+                rag_payload = rag_telemetry.model_dump(mode="json")
+                built_context = prepared.built_context
+                context_build_seconds = rag_telemetry.context_build_latency_seconds
+
+                if snapshot.rag_enabled:
+                    _put_backpressured(("retrieval_completed", rag_payload))
+                    _put_backpressured(
+                        (
+                            "knowledge_sources",
+                            {
+                                "sources": sources_payload,
+                                "rag": rag_payload,
+                            },
+                        )
+                    )
+
+                if cancel_event.is_set():
+                    return
+
             _put_backpressured(("thinking", {}))
 
             def _emit_audio_chunk(
@@ -350,24 +401,31 @@ async def execute_realtime_voice_turn(
             tts_thread.start()
 
             sentence_buffer = SentenceBuffer(
-                min_chars=10,
-                max_chars=96,
+                min_chars=6,
+                max_chars=110,
                 first_clause_min_chars=12,
-                first_chunk_max_chars=44,
+                first_chunk_max_chars=60,
             )
             llm = model_manager.get_llm()
             llm_metrics: dict[str, Any] = {}
             full_answer = ""
             llm_stage_start = time.perf_counter()
+            first_synth_token_at: float | None = None
             sentence_buffer_delay_seconds: float | None = None
+
+            def _nn(val: Any) -> float | None:
+                if val is None or not isinstance(val, (int, float)):
+                    return None
+                return round(max(0.0, float(val)), 4)
 
             def _push_tts_segment(segment_text: str) -> None:
                 nonlocal sentence_buffer_delay_seconds
                 queued_at = time.perf_counter()
                 if tts_metrics_acc["first_text_queued_at"] is None:
                     tts_metrics_acc["first_text_queued_at"] = queued_at
+                    ref_start = first_synth_token_at if first_synth_token_at is not None else llm_stage_start
                     sentence_buffer_delay_seconds = round(
-                        queued_at - llm_stage_start, 4
+                        max(0.0, queued_at - ref_start), 4
                     )
                 while not cancel_event.is_set() and not conn.closed and not tts_errors:
                     try:
@@ -376,41 +434,117 @@ async def execute_realtime_voice_turn(
                     except queue.Full:
                         continue
 
-            try:
-                stream_gen = llm.stream_stateless(
-                    messages=built_context.messages,
-                    model=snapshot.llm_model,
-                    temperature=snapshot.temperature,
-                    max_tokens=snapshot.max_tokens,
-                    context_size=model_manager.settings.LLM_CONTEXT_SIZE,
-                    timeout=model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS,
-                )
+            if snapshot.tools_enabled:
+                from backend.services.agent_orchestrator import orchestrate_agent_turn_sync
 
-                for event in stream_gen:
+                t_orch0 = time.perf_counter()
+
+                def _on_rag_events(tel, srcs) -> None:
+                    nonlocal rag_telemetry, rag_sources, sources_payload, rag_payload
+                    nonlocal context_build_seconds, rag_stage_wall_seconds
+                    rag_telemetry = tel
+                    rag_sources = list(srcs)
+                    sources_payload = [s.model_dump(mode="json") for s in srcs]
+                    rag_payload = tel.model_dump(mode="json")
+                    context_build_seconds = tel.context_build_latency_seconds
+                    rag_stage_wall_seconds = round(time.perf_counter() - t_orch0, 4)
+                    _put_backpressured(("retrieval_completed", rag_payload))
+                    _put_backpressured(
+                        (
+                            "knowledge_sources",
+                            {"sources": sources_payload, "rag": rag_payload},
+                        )
+                    )
+
+                def _on_text_token(tok: str) -> None:
+                    nonlocal first_synth_token_at
                     if cancel_event.is_set() or conn.closed or tts_errors:
-                        break
+                        return
+                    if first_synth_token_at is None:
+                        first_synth_token_at = time.perf_counter()
+                    _put_backpressured(("delta", {"text": tok}))
+                    for sentence in sentence_buffer.add(tok):
+                        _push_tts_segment(sentence)
 
-                    etype = event.get("type")
-                    if etype == "token":
-                        tok = event["content"]
-                        _put_backpressured(("delta", {"text": tok}))
-                        for sentence in sentence_buffer.add(tok):
-                            _push_tts_segment(sentence)
-                    elif etype == "done":
-                        full_answer = event.get("content", "").strip()
-                        llm_metrics = event.get("metrics", {})
-                        break
-            except httpx.TimeoutException as exc:
-                raise TimeoutError("LLM inference timed out.") from exc
-            except (httpx.HTTPError, RuntimeError, ValueError) as exc:
-                logger.warning("Realtime LLM failure for session=%s: %s", session_id, type(exc).__name__)
-                raise ModelUnavailableError("Local LLM service is unavailable.") from exc
-            finally:
-                if stream_gen is not None:
-                    try:
-                        stream_gen.close()
-                    except Exception:
-                        pass
+                outcome = orchestrate_agent_turn_sync(
+                    db_bind=db_bind,
+                    owner_id=effective_owner,
+                    agent=snapshot,
+                    session_id=session_id,
+                    turn_id=turn_id,
+                    current_user_message=user_text,
+                    history_messages=history,
+                    model_manager=model_manager,
+                    settings=model_manager.settings,
+                    on_rag_events=_on_rag_events,
+                    on_tool_event=lambda ev_name, payload: _put_backpressured(
+                        (f"tool_event:{ev_name}", payload)
+                    ),
+                    on_text_token=_on_text_token,
+                    is_cancelled=lambda: cancel_event.is_set()
+                    or conn.closed
+                    or bool(tts_errors),
+                )
+                full_answer = outcome.response_text.strip()
+                llm_metrics = outcome.llm_metrics
+                rag_telemetry = outcome.rag_telemetry
+                rag_sources = list(outcome.sources)
+                sources_payload = [s.model_dump(mode="json") for s in outcome.sources]
+                rag_payload = rag_telemetry.model_dump(mode="json")
+                context_build_seconds = rag_telemetry.context_build_latency_seconds
+                tool_telemetry = outcome.tool_telemetry
+                tool_executions_payload = [
+                    t.model_dump(mode="json") for t in outcome.tool_executions
+                ]
+                pending_confirmations_payload = [
+                    p.model_dump(mode="json") for p in outcome.pending_confirmations
+                ]
+            elif prepared is not None and prepared.fallback_direct_response is not None:
+                first_synth_token_at = time.perf_counter()
+                full_answer = prepared.fallback_direct_response
+                llm_metrics = {"ttft_seconds": 0.0, "total_latency_seconds": 0.0}
+                _put_backpressured(("delta", {"text": full_answer}))
+                for sentence in sentence_buffer.add(full_answer):
+                    _push_tts_segment(sentence)
+            else:
+                assert built_context is not None
+                try:
+                    stream_gen = llm.stream_stateless(
+                        messages=built_context.messages,
+                        model=snapshot.llm_model,
+                        temperature=snapshot.temperature,
+                        max_tokens=snapshot.max_tokens,
+                        context_size=model_manager.settings.LLM_CONTEXT_SIZE,
+                        timeout=model_manager.settings.LLM_REQUEST_TIMEOUT_SECONDS,
+                    )
+
+                    for event in stream_gen:
+                        if cancel_event.is_set() or conn.closed or tts_errors:
+                            break
+
+                        etype = event.get("type")
+                        if etype == "token":
+                            if first_synth_token_at is None:
+                                first_synth_token_at = time.perf_counter()
+                            tok = event["content"]
+                            _put_backpressured(("delta", {"text": tok}))
+                            for sentence in sentence_buffer.add(tok):
+                                _push_tts_segment(sentence)
+                        elif etype == "done":
+                            full_answer = event.get("content", "").strip()
+                            llm_metrics = event.get("metrics", {})
+                            break
+                except httpx.TimeoutException as exc:
+                    raise TimeoutError("LLM inference timed out.") from exc
+                except (httpx.HTTPError, RuntimeError, ValueError) as exc:
+                    logger.warning("Realtime LLM failure for session=%s: %s", session_id, type(exc).__name__)
+                    raise ModelUnavailableError("Local LLM service is unavailable.") from exc
+                finally:
+                    if stream_gen is not None:
+                        try:
+                            stream_gen.close()
+                        except Exception:
+                            pass
 
             if not cancel_event.is_set() and not conn.closed and not tts_errors:
                 for tail in sentence_buffer.flush():
@@ -451,11 +585,17 @@ async def execute_realtime_voice_turn(
                 raise ModelUnavailableError("Local LLM returned an empty response.")
 
             # Persist completed turn atomically ONLY after full uncancelled generation
-            _persist_turn_atomic(db_bind, session_id, user_text, full_answer)
+            _persist_turn_atomic(
+                db_bind,
+                session_id,
+                user_text,
+                full_answer,
+                sources=rag_sources,
+            )
 
             first_audio_at = tts_metrics_acc["first_audio_at"]
             time_to_first_audio = (
-                round(first_audio_at - turn_start, 4)
+                round(max(0.0, first_audio_at - turn_start), 4)
                 if first_audio_at is not None
                 else None
             )
@@ -465,33 +605,62 @@ async def execute_realtime_voice_turn(
                     "complete",
                     {
                         "response": full_answer,
+                        "sources": sources_payload,
+                        "rag": rag_payload,
+                        "tool_executions": tool_executions_payload,
+                        "pending_confirmations": pending_confirmations_payload,
+                        "tools": tool_telemetry.model_dump(mode="json"),
                         "metrics": {
-                            "audio_buffer_seconds": round(audio_buffer_seconds, 4),
+                            "audio_buffer_seconds": _nn(audio_buffer_seconds) or 0.0,
                             "endpoint_detection_delay_ms": round(
-                                endpoint_detection_delay_ms, 2
+                                max(0.0, float(endpoint_detection_delay_ms)), 2
                             ),
-                            "stt_load_seconds": stt_load_seconds,
-                            "stt_preprocess_seconds": stt_preprocess_seconds,
-                            "stt_infer_seconds": stt_infer_seconds,
-                            "stt_latency_seconds": stt_result["processing_time_seconds"],
-                            "context_build_seconds": context_build_seconds,
-                            "llm_ttft_seconds": llm_metrics.get("ttft_seconds", 0.0),
-                            "llm_total_latency_seconds": llm_metrics.get(
-                                "total_latency_seconds", 0.0
+                            "stt_load_seconds": _nn(stt_load_seconds),
+                            "stt_preprocess_seconds": _nn(stt_preprocess_seconds),
+                            "stt_infer_seconds": _nn(stt_infer_seconds),
+                            "stt_latency_seconds": _nn(stt_result.get("processing_time_seconds")),
+                            "query_embedding_latency_seconds": _nn(rag_telemetry.query_embedding_latency_seconds),
+                            "vector_search_latency_seconds": _nn(rag_telemetry.vector_search_latency_seconds),
+                            "retrieval_filtering_latency_seconds": _nn(rag_telemetry.retrieval_filtering_latency_seconds),
+                            "context_build_seconds": _nn(context_build_seconds),
+                            "total_retrieval_latency_seconds": _nn(rag_telemetry.total_retrieval_latency_seconds),
+                            "rag_stage_wall_seconds": _nn(rag_stage_wall_seconds),
+                            "candidate_chunk_count": rag_telemetry.candidate_chunk_count,
+                            "selected_chunk_count": rag_telemetry.selected_chunk_count,
+                            "retrieved_context_tokens": rag_telemetry.retrieved_context_tokens,
+                            "rag_grounded": rag_telemetry.grounded,
+                            "rag_status": rag_telemetry.status,
+                            "rag_policy": rag_telemetry.policy,
+                            "tools_enabled": tool_telemetry.tools_enabled,
+                            "tool_execution_policy": tool_telemetry.policy,
+                            "tool_decision_latency_seconds": _nn(tool_telemetry.tool_decision_latency_seconds),
+                            "tool_validation_latency_seconds": _nn(tool_telemetry.tool_validation_latency_seconds),
+                            "tool_auth_check_latency_seconds": _nn(tool_telemetry.tool_auth_check_latency_seconds),
+                            "tool_execution_latency_seconds": _nn(tool_telemetry.tool_execution_latency_seconds),
+                            "tool_result_processing_latency_seconds": _nn(tool_telemetry.tool_result_processing_latency_seconds),
+                            "additional_llm_latency_seconds": _nn(tool_telemetry.additional_llm_latency_seconds),
+                            "agent_orchestration_latency_seconds": _nn(tool_telemetry.agent_orchestration_latency_seconds),
+                            "tool_calls_attempted": tool_telemetry.calls_attempted,
+                            "tool_calls_succeeded": tool_telemetry.calls_succeeded,
+                            "tool_calls_failed": tool_telemetry.calls_failed,
+                            "tool_confirmations_pending": tool_telemetry.confirmations_pending,
+                            "llm_ttft_seconds": _nn(llm_metrics.get("ttft_seconds")),
+                            "llm_total_latency_seconds": _nn(
+                                llm_metrics.get("total_latency_seconds")
                             ),
-                            "sentence_buffer_delay_seconds": sentence_buffer_delay_seconds,
-                            "tts_load_seconds": tts_metrics_acc["tts_load_seconds"],
-                            "tts_queue_wait_seconds": tts_metrics_acc["tts_queue_wait_seconds"],
-                            "tts_first_chunk_seconds": tts_metrics_acc["tts_first_chunk_seconds"],
+                            "sentence_buffer_delay_seconds": _nn(sentence_buffer_delay_seconds),
+                            "tts_load_seconds": _nn(tts_metrics_acc["tts_load_seconds"]),
+                            "tts_queue_wait_seconds": _nn(tts_metrics_acc["tts_queue_wait_seconds"]),
+                            "tts_first_chunk_seconds": _nn(tts_metrics_acc["tts_first_chunk_seconds"]),
                             "time_to_first_audio_seconds": time_to_first_audio,
-                            "tts_total_latency_seconds": round(
-                                tts_metrics_acc["tts_total_seconds"], 4
+                            "tts_total_latency_seconds": _nn(
+                                tts_metrics_acc["tts_total_seconds"]
                             ),
-                            "output_audio_duration_seconds": round(
-                                tts_metrics_acc["output_audio_seconds"], 4
+                            "output_audio_duration_seconds": _nn(
+                                tts_metrics_acc["output_audio_seconds"]
                             ),
-                            "turn_total_seconds": round(
-                                time.perf_counter() - turn_start, 4
+                            "turn_total_seconds": _nn(
+                                time.perf_counter() - turn_start
                             ),
                         },
                     },
@@ -592,6 +761,43 @@ async def execute_realtime_voice_turn(
                 await conn.send_json(
                     {
                         "type": "transcript",
+                        "session_id": str(session_id),
+                        "turn_id": turn_id,
+                        **payload,
+                    }
+                )
+            elif kind == "retrieval_started":
+                await conn.send_json(
+                    {
+                        "type": "retrieval_started",
+                        "session_id": str(session_id),
+                        "turn_id": turn_id,
+                        **payload,
+                    }
+                )
+            elif kind == "retrieval_completed":
+                await conn.send_json(
+                    {
+                        "type": "retrieval_completed",
+                        "session_id": str(session_id),
+                        "turn_id": turn_id,
+                        **payload,
+                    }
+                )
+            elif kind == "knowledge_sources":
+                await conn.send_json(
+                    {
+                        "type": "knowledge_sources",
+                        "session_id": str(session_id),
+                        "turn_id": turn_id,
+                        **payload,
+                    }
+                )
+            elif kind.startswith("tool_event:"):
+                ev_name = kind.split(":", 1)[1]
+                await conn.send_json(
+                    {
+                        "type": ev_name,
                         "session_id": str(session_id),
                         "turn_id": turn_id,
                         **payload,
@@ -704,6 +910,13 @@ async def execute_realtime_voice_turn(
                     "session_id": str(session_id),
                     "turn_id": turn_id,
                     "response": completed_payload["response"],
+                    "sources": completed_payload.get("sources", []),
+                    "rag": completed_payload.get("rag"),
+                    "tool_executions": completed_payload.get("tool_executions", []),
+                    "pending_confirmations": completed_payload.get(
+                        "pending_confirmations", []
+                    ),
+                    "tools": completed_payload.get("tools"),
                     "metrics": metrics,
                 }
             )

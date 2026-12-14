@@ -143,6 +143,28 @@ def create_session(
         snapshot_vocabulary_hints=getattr(agent, "vocabulary_hints", None),
         snapshot_temperature=agent.temperature,
         snapshot_max_tokens=agent.max_tokens,
+        snapshot_rag_enabled=getattr(agent, "rag_enabled", active_settings.RAG_DEFAULT_ENABLED),
+        snapshot_retrieval_top_k=getattr(
+            agent, "retrieval_top_k", active_settings.RETRIEVAL_TOP_K_DEFAULT
+        ),
+        snapshot_retrieval_min_similarity=getattr(
+            agent, "retrieval_min_similarity", active_settings.RETRIEVAL_SIMILARITY_THRESHOLD
+        ),
+        snapshot_rag_context_token_budget=getattr(
+            agent, "rag_context_token_budget", active_settings.RETRIEVAL_CONTEXT_TOKEN_BUDGET
+        ),
+        snapshot_knowledge_response_policy=getattr(
+            agent, "knowledge_response_policy", active_settings.RAG_DEFAULT_POLICY
+        ),
+        snapshot_tools_enabled=getattr(
+            agent, "tools_enabled", active_settings.TOOLS_DEFAULT_ENABLED
+        ),
+        snapshot_max_tool_calls_per_turn=getattr(
+            agent, "max_tool_calls_per_turn", active_settings.TOOLS_MAX_CALLS_PER_TURN
+        ),
+        snapshot_tool_execution_policy=getattr(
+            agent, "tool_execution_policy", "confirm_side_effects"
+        ),
     )
 
     try:

@@ -7,6 +7,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.schemas.chat import ChatMetrics
+from backend.schemas.rag import KnowledgeSource, RAGTelemetry
+from backend.schemas.tool_execution import PendingConfirmationSummary, ToolExecutionResponse, ToolTurnTelemetry
 
 SessionStatus = Literal["active", "completed", "failed", "cancelled"]
 SessionEndStatus = Literal["completed", "cancelled"]
@@ -66,6 +68,14 @@ class SessionResponse(BaseModel):
     snapshot_vocabulary_hints: str | None = None
     snapshot_temperature: float | None = None
     snapshot_max_tokens: int | None = None
+    snapshot_rag_enabled: bool | None = None
+    snapshot_retrieval_top_k: int | None = None
+    snapshot_retrieval_min_similarity: float | None = None
+    snapshot_rag_context_token_budget: int | None = None
+    snapshot_knowledge_response_policy: str | None = None
+    snapshot_tools_enabled: bool | None = None
+    snapshot_max_tool_calls_per_turn: int | None = None
+    snapshot_tool_execution_policy: str | None = None
 
 
 class SessionListResponse(BaseModel):
@@ -124,3 +134,8 @@ class SessionChatResponse(BaseModel):
     model: str
     metrics: ChatMetrics
     context: ContextSummary
+    sources: list[KnowledgeSource] = Field(default_factory=list)
+    rag: RAGTelemetry | None = None
+    tool_executions: list[ToolExecutionResponse] = Field(default_factory=list)
+    pending_confirmations: list[PendingConfirmationSummary] = Field(default_factory=list)
+    tools: ToolTurnTelemetry | None = None

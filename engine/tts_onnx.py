@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import threading
 import time
 from typing import Any
@@ -54,6 +55,29 @@ def normalize_kokoro_onnx_lang(language: str | None) -> str:
         return "en-us"
     cleaned = language.strip().lower()
     return _KOKORO_LANG_MAP.get(cleaned, cleaned)
+
+
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?।])\s+")
+
+
+def _split_tts_sentences(text: str) -> list[str]:
+    """Split multi-sentence text cleanly for low-latency incremental Kokoro ONNX streaming."""
+    cleaned = " ".join((text or "").split()).strip()
+    if not cleaned:
+        return []
+    raw_parts = [p.strip() for p in _SENTENCE_SPLIT_RE.split(cleaned) if p.strip()]
+    if len(raw_parts) <= 1:
+        return [cleaned]
+    merged: list[str] = []
+    for part in raw_parts:
+        if merged and len(merged[-1]) < 12:
+            merged[-1] = f"{merged[-1]} {part}"
+        else:
+            merged.append(part)
+    if len(merged) > 1 and len(merged[-1]) < 10:
+        tail = merged.pop()
+        merged[-1] = f"{merged[-1]} {tail}"
+    return merged
 
 
 class ONNXTTSProvider:
@@ -154,44 +178,46 @@ class ONNXTTSProvider:
             first_audio: float | None = None
             chunk_index = 0
 
-            style, _phonemes, batches = self.kokoro._prepare(
-                text,
-                target_voice,
-                target_speed,
-                self.language,
-                is_phonemes=False,
-                sentence_pause=0.25,
-                clause_pause=0.1,
-            )
-
-            for batch_phonemes, pause in batches:
-                audio, _edges = self.kokoro._create_batch(
-                    batch_phonemes,
-                    style,
+            segments = _split_tts_sentences(text)
+            for segment_text in segments:
+                style, _phonemes, batches = self.kokoro._prepare(
+                    segment_text,
+                    target_voice,
                     target_speed,
-                    trim=True,
-                    pause=pause,
+                    self.language,
+                    is_phonemes=False,
+                    sentence_pause=0.25,
+                    clause_pause=0.1,
                 )
-                chunk = np.asarray(audio, dtype=np.float32).flatten()
-                if chunk.size == 0:
-                    continue
 
-                now = time.perf_counter()
-                if first_audio is None:
-                    first_audio = now - start
+                for batch_phonemes, pause in batches:
+                    audio, _edges = self.kokoro._create_batch(
+                        batch_phonemes,
+                        style,
+                        target_speed,
+                        trim=True,
+                        pause=pause,
+                    )
+                    chunk = np.asarray(audio, dtype=np.float32).flatten()
+                    if chunk.size == 0:
+                        continue
 
-                chunk_proc = now - last_chunk_at
-                last_chunk_at = now
-                chunk_dur = float(chunk.size) / float(self.sample_rate)
+                    now = time.perf_counter()
+                    if first_audio is None:
+                        first_audio = now - start
 
-                yield chunk, {
-                    "chunk_index": chunk_index,
-                    "first_audio_latency_seconds": round(first_audio, 4),
-                    "processing_time_seconds": round(chunk_proc, 4),
-                    "audio_duration_seconds": round(chunk_dur, 4),
-                    "sample_rate": self.sample_rate,
-                }
-                chunk_index += 1
+                    chunk_proc = now - last_chunk_at
+                    last_chunk_at = now
+                    chunk_dur = float(chunk.size) / float(self.sample_rate)
+
+                    yield chunk, {
+                        "chunk_index": chunk_index,
+                        "first_audio_latency_seconds": round(first_audio, 4),
+                        "processing_time_seconds": round(chunk_proc, 4),
+                        "audio_duration_seconds": round(chunk_dur, 4),
+                        "sample_rate": self.sample_rate,
+                    }
+                    chunk_index += 1
 
         if chunk_index == 0:
             raise RuntimeError("Kokoro ONNX pipeline produced no audio chunks.")

@@ -17,6 +17,7 @@ import torch
 
 from backend.core.config import Settings
 from backend.core.profiles import SUPPORTED_TTS_RUNTIMES
+from engine.embeddings import EmbeddingProvider
 from engine.llm import LLMProvider
 from engine.stt import STTProvider
 from engine.tts import TTSProvider
@@ -82,6 +83,9 @@ class ModelManager:
         self._vad_warmup_seconds: float | None = None
         self._vad_warmed: bool = False
         self._vad_lock = threading.Lock()
+
+        self._embedding: EmbeddingProvider | None = None
+        self._embedding_lock = threading.Lock()
 
         max_concurrency = max(1, settings.MAX_CONCURRENT_INFERENCE)
         self._max_concurrency = max_concurrency
@@ -193,8 +197,8 @@ class ModelManager:
                     logger.info(
                         "STTProvider initialized (model=%s, device=%s, compute=%s, threads=%d, workers=%d, load=%.3fs)",
                         target_model,
-                        self._settings.STT_DEVICE,
-                        self._settings.STT_COMPUTE_TYPE,
+                        getattr(provider, "device", self._settings.STT_DEVICE),
+                        getattr(provider, "compute_type", self._settings.STT_COMPUTE_TYPE),
                         self._settings.STT_CPU_THREADS,
                         self._settings.STT_NUM_WORKERS,
                         self._stt_load_seconds,
@@ -411,7 +415,39 @@ class ModelManager:
 
         return await future
 
-    def warmup_all(self) -> None:
+    def get_embedding(self) -> EmbeddingProvider:
+        """Return the singleton lazy-loading CPU EmbeddingProvider instance."""
+        if self._embedding is not None:
+            return self._embedding
+
+        with self._embedding_lock:
+            if self._embedding is not None:
+                return self._embedding
+
+            provider = EmbeddingProvider(
+                model_id=self._settings.EMBEDDING_MODEL,
+                revision=self._settings.EMBEDDING_MODEL_REVISION,
+                device=self._settings.EMBEDDING_DEVICE,
+                batch_size=self._settings.EMBEDDING_BATCH_SIZE,
+                max_seq_length=self._settings.EMBEDDING_MAX_SEQ_LENGTH,
+                normalize=self._settings.EMBEDDING_NORMALIZE,
+                query_instruction=self._settings.EMBEDDING_QUERY_INSTRUCTION,
+                local_files_only=self._settings.EMBEDDING_LOCAL_FILES_ONLY,
+            )
+            self._embedding = provider
+            return provider
+
+    def warmup_embedding(self) -> float:
+        """Explicitly initialize and warm up the local embedding engine."""
+        provider = self.get_embedding()
+        try:
+            return provider.warmup()
+        except Exception as exc:
+            raise ModelInitializationError(
+                f"Embedding model failed to initialize ({type(exc).__name__})."
+            ) from exc
+
+    def warmup_all(self, *, include_embeddings: bool = False) -> None:
         """Load and warm up Silero VAD, Whisper STT, Kokoro TTS, and Ollama LLM once."""
         self._configure_torch_threads()
         vad = self.get_vad()
@@ -448,6 +484,9 @@ class ModelManager:
             except (httpx.HTTPError, RuntimeError, ValueError) as exc:
                 logger.warning("LLM warmup skipped/unavailable: %s", type(exc).__name__)
 
+        if include_embeddings:
+            self.warmup_embedding()
+
         logger.info(
             "Model warmup complete (torch_threads=%d, torch_interop=%d, stt_threads=%d)",
             torch.get_num_threads(),
@@ -455,11 +494,19 @@ class ModelManager:
             self._settings.STT_CPU_THREADS,
         )
 
-    async def warmup_all_async(self) -> dict[str, Any]:
+    async def warmup_all_async(
+        self,
+        *,
+        include_embeddings: bool = False,
+        ingestion_manager: Any | None = None,
+    ) -> dict[str, Any]:
         """Run warmup_all off the event loop and return updated model health."""
         loop = asyncio.get_running_loop()
-        await loop.run_in_executor(self._executor, self.warmup_all)
-        return await self.get_models_health()
+        await loop.run_in_executor(
+            self._executor,
+            lambda: self.warmup_all(include_embeddings=include_embeddings),
+        )
+        return await self.get_models_health(ingestion_manager=ingestion_manager)
 
     def preload_startup_models(self) -> None:
         """Optionally preload and warm up models when PRELOAD_MODELS_ON_STARTUP is enabled."""
@@ -485,8 +532,12 @@ class ModelManager:
                 "loaded": False,
             }
 
-    async def get_models_health(self) -> dict[str, Any]:
-        """Inspect actual Ollama connectivity and managed STT/TTS states without loading."""
+    async def get_models_health(
+        self,
+        *,
+        ingestion_manager: Any | None = None,
+    ) -> dict[str, Any]:
+        """Inspect actual Ollama connectivity and managed STT/TTS/Embedding states without loading."""
         loop = asyncio.get_running_loop()
         ollama_info = await loop.run_in_executor(self._executor, self._check_ollama_sync)
 
@@ -499,11 +550,28 @@ class ModelManager:
         else:
             llm_state = "not_loaded"
 
+        if self._embedding is not None:
+            emb_health = self._embedding.health()
+        else:
+            emb_health = {
+                "model_id": self._settings.EMBEDDING_MODEL,
+                "revision": self._settings.EMBEDDING_MODEL_REVISION or "main",
+                "device": self._settings.EMBEDDING_DEVICE,
+                "dimension": 384 if self._settings.EMBEDDING_MODEL == "BAAI/bge-small-en-v1.5" else None,
+                "multilingual": False,
+                "status": "not_loaded",
+                "warmed_up": False,
+                "load_time_seconds": None,
+                "warmup_time_seconds": None,
+                "error": None,
+            }
+
         if self._stt_state == "ready" and self._tts_state == "ready" and llm_state == "ready":
             overall_status = "ready"
         elif (
             self._stt_state == "failed"
             or self._tts_state == "failed"
+            or emb_health["status"] == "failed"
             or llm_state == "unavailable"
         ):
             overall_status = "degraded"
@@ -520,14 +588,23 @@ class ModelManager:
                 self._tts_load_seconds,
                 self._tts_warmup_seconds,
                 self._llm_warmup_seconds,
+                emb_health.get("load_time_seconds"),
+                emb_health.get("warmup_time_seconds"),
             )
             if t is not None
         ]
         cold_init_total = round(sum(cold_parts), 4) if cold_parts else None
 
+        queue_status = (
+            ingestion_manager.status_summary()
+            if ingestion_manager is not None and hasattr(ingestion_manager, "status_summary")
+            else None
+        )
+
         return {
             "overall_status": overall_status,
             "cold_init_total_seconds": cold_init_total,
+            "ingestion_queue": queue_status,
             "ollama": {
                 "reachable": ollama_info["reachable"],
                 "configured_model": ollama_info["configured_model"],
@@ -549,7 +626,7 @@ class ModelManager:
                 "stt": {
                     "model_id": self._stt_model_id or self._settings.STT_MODEL,
                     "provider": "Faster Whisper",
-                    "device": self._settings.STT_DEVICE,
+                    "device": getattr(self._stt, "device", self._settings.STT_DEVICE),
                     "status": self._stt_state,
                     "warmed_up": self._stt_warmed,
                     "load_time_seconds": self._stt_load_seconds,
@@ -579,6 +656,19 @@ class ModelManager:
                     "load_time_seconds": self._vad_load_seconds,
                     "warmup_time_seconds": self._vad_warmup_seconds,
                     "error": self._vad_error,
+                },
+                "embedding": {
+                    "model_id": emb_health["model_id"],
+                    "provider": "SentenceTransformers",
+                    "device": emb_health["device"],
+                    "status": emb_health["status"],
+                    "warmed_up": emb_health["warmed_up"],
+                    "dimension": emb_health["dimension"],
+                    "revision": emb_health["revision"],
+                    "multilingual": emb_health["multilingual"],
+                    "load_time_seconds": emb_health["load_time_seconds"],
+                    "warmup_time_seconds": emb_health["warmup_time_seconds"],
+                    "error": emb_health["error"],
                 },
             },
         }
@@ -620,6 +710,11 @@ class ModelManager:
             self._vad_load_seconds = None
             self._vad_warmup_seconds = None
             self._vad_warmed = False
+
+        with self._embedding_lock:
+            if self._embedding is not None:
+                self._embedding.shutdown()
+                self._embedding = None
 
         self._executor.shutdown(wait=False, cancel_futures=True)
         logger.info("ModelManager resources released.")

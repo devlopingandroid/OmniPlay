@@ -116,6 +116,46 @@ def create_agent(
         vocabulary_hints=payload.vocabulary_hints,
         temperature=payload.temperature,
         max_tokens=payload.max_tokens,
+        rag_enabled=(
+            payload.rag_enabled
+            if "rag_enabled" in provided
+            else active_settings.RAG_DEFAULT_ENABLED
+        ),
+        retrieval_top_k=(
+            payload.retrieval_top_k
+            if "retrieval_top_k" in provided
+            else active_settings.RETRIEVAL_TOP_K_DEFAULT
+        ),
+        retrieval_min_similarity=(
+            payload.retrieval_min_similarity
+            if "retrieval_min_similarity" in provided
+            else active_settings.RETRIEVAL_SIMILARITY_THRESHOLD
+        ),
+        rag_context_token_budget=(
+            payload.rag_context_token_budget
+            if "rag_context_token_budget" in provided
+            else active_settings.RETRIEVAL_CONTEXT_TOKEN_BUDGET
+        ),
+        knowledge_response_policy=(
+            payload.knowledge_response_policy
+            if "knowledge_response_policy" in provided
+            else active_settings.RAG_DEFAULT_POLICY
+        ),
+        tools_enabled=(
+            payload.tools_enabled
+            if "tools_enabled" in provided
+            else active_settings.TOOLS_DEFAULT_ENABLED
+        ),
+        max_tool_calls_per_turn=(
+            payload.max_tool_calls_per_turn
+            if "max_tool_calls_per_turn" in provided
+            else active_settings.TOOLS_MAX_CALLS_PER_TURN
+        ),
+        tool_execution_policy=(
+            payload.tool_execution_policy
+            if "tool_execution_policy" in provided
+            else "confirm_side_effects"
+        ),
         is_active=payload.is_active,
     )
 

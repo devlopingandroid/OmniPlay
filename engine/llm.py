@@ -310,6 +310,65 @@ class LLMProvider:
                 metrics = event["metrics"]
         return response_text, metrics
 
+    def generate_with_tools(
+        self,
+        *,
+        messages: list[dict],
+        tools: list[dict],
+        model: str | None = None,
+        temperature: float = 0.2,
+        max_tokens: int = 160,
+        context_size: int | None = None,
+        timeout: float | None = None,
+    ) -> tuple[dict, dict]:
+        """Run a non-streaming Ollama chat completion supporting native structured tool calls.
+
+        Returns:
+            Tuple of (raw_assistant_message_dict, latency_metrics_dict).
+        """
+        if not messages:
+            raise ValueError("messages must not be empty.")
+        target_model = model or self.model
+        target_ctx = context_size or self.context_size
+
+        payload: dict = {
+            "model": target_model,
+            "messages": list(messages),
+            "stream": False,
+            "think": False,
+            "keep_alive": "15m",
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens,
+                "num_ctx": target_ctx,
+            },
+        }
+        if tools:
+            payload["tools"] = tools
+
+        request_kwargs: dict = {"json": payload}
+        if timeout is not None:
+            request_kwargs["timeout"] = timeout
+
+        start = time.perf_counter()
+        response = self.client.post(self.url, **request_kwargs)
+        response.raise_for_status()
+        data = response.json()
+        if data.get("error"):
+            raise RuntimeError(data["error"])
+
+        total_latency = round(time.perf_counter() - start, 4)
+        message = data.get("message")
+        if not isinstance(message, dict):
+            raise RuntimeError("Malformed Ollama response: missing 'message' object.")
+
+        metrics = {
+            "ttft_seconds": total_latency,
+            "total_latency_seconds": total_latency,
+            "tokens": data.get("eval_count", 0),
+        }
+        return message, metrics
+
     def check_health(
         self,
         *,

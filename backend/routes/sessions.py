@@ -37,8 +37,10 @@ from backend.services.context_manager import ContextOverflowError
 from backend.services.conversation_service import (
     execute_session_chat_turn,
     execute_session_voice_turn,
-    start_session_chat_stream,
+    start_session_chat_stream_async,
 )
+from backend.services.agent_orchestrator import tool_http_headers_from_metrics
+from backend.services.rag_service import rag_http_headers_from_metrics
 from backend.services.llm_service import InactiveAgentError, UnsupportedAgentConfigError
 from backend.services.model_manager import (
     InferenceCapacityError,
@@ -528,7 +530,7 @@ async def session_chat_stream_endpoint(
 ) -> StreamingResponse:
     """Stream a persistent chat turn incrementally over SSE."""
     try:
-        stream_iterator = start_session_chat_stream(
+        stream_iterator = await start_session_chat_stream_async(
             db=db,
             model_manager=model_manager,
             lock_manager=lock_manager,
@@ -716,5 +718,7 @@ async def session_voice_endpoint(
         "X-Audio-Input-Duration-Seconds": f"{metrics['input_duration_seconds']:.4f}",
         "X-Audio-Output-Duration-Seconds": f"{metrics['output_duration_seconds']:.4f}",
         "X-Audio-Sample-Rate": str(metrics["sample_rate"]),
+        **rag_http_headers_from_metrics(metrics),
+        **tool_http_headers_from_metrics(metrics),
     }
     return Response(content=wav_bytes, media_type="audio/wav", headers=headers)

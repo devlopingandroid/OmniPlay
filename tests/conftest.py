@@ -17,9 +17,12 @@ os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+import pytest
 from sqlalchemy.orm import sessionmaker
 
 from backend.core.config import Settings, get_settings
+from backend.core.database import create_db_engine, get_db
+from backend.main import app
 from backend.services.auth_service import issue_token_pair, register_user
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -78,3 +81,73 @@ def get_ws_ticket(client: TestClient, session_id: str, headers: dict[str, str] |
     resp = client.post(f"/api/v1/sessions/{session_id}/token", headers=headers)
     assert resp.status_code == 200, resp.text
     return resp.json()["ticket"]
+
+
+@pytest.fixture()
+def kb_env(tmp_path: Path):
+    """Isolated migrated DB + temp private storage + authenticated primary & secondary users."""
+    db_file = tmp_path / "test_kb.db"
+    database_url = f"sqlite:///{db_file}"
+    storage_dir = tmp_path / "kb_storage"
+
+    cfg = Config(str(ALEMBIC_INI_PATH))
+    cfg.set_main_option("sqlalchemy.url", database_url)
+    command.upgrade(cfg, "head")
+
+    engine = create_db_engine(database_url)
+    testing_session_local = sessionmaker(
+        bind=engine,
+        autocommit=False,
+        autoflush=False,
+        expire_on_commit=False,
+    )
+
+    test_settings = Settings(
+        DATABASE_URL=database_url,
+        KNOWLEDGE_STORAGE_DIR=str(storage_dir),
+        KNOWLEDGE_AUTO_PROCESS_ON_UPLOAD=False,
+        RATE_LIMIT_ENABLED=False,
+    )
+
+    def override_get_db():
+        db = testing_session_local()
+        try:
+            yield db
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_settings] = lambda: test_settings
+
+    try:
+        with TestClient(app) as client:
+            alice = authenticate_client(
+                client,
+                testing_session_local,
+                email="alice@example.com",
+                display_name="Alice",
+                settings=test_settings,
+            )
+            bob = authenticate_client(
+                client,
+                testing_session_local,
+                email="bob@example.com",
+                display_name="Bob",
+                attach_to_client=False,
+                settings=test_settings,
+            )
+            yield {
+                "client": client,
+                "session_factory": testing_session_local,
+                "alice": alice,
+                "bob": bob,
+                "settings": test_settings,
+                "storage_dir": storage_dir,
+                "database_url": database_url,
+            }
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()

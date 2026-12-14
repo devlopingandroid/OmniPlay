@@ -65,6 +65,7 @@ async def chat_endpoint(
 ) -> ChatResponse:
     """Execute stateless single-turn chat using a database-configured agent."""
     try:
+        db_bind = db.get_bind()
         agent = load_active_agent_snapshot(
             db,
             payload.agent_id,
@@ -75,6 +76,8 @@ async def chat_endpoint(
             model_manager,
             agent,
             payload.message,
+            db_bind=db_bind,
+            owner_id=principal.user_id,
         )
     except AgentNotFoundError as exc:
         raise HTTPException(
@@ -152,17 +155,34 @@ async def chat_stream_endpoint(
 ) -> StreamingResponse:
     """Stream agent-configured Ollama tokens incrementally over SSE."""
     try:
+        from backend.services.rag_service import prepare_rag_turn_async
+
+        db_bind = db.get_bind()
         agent = load_active_agent_snapshot(
             db,
             payload.agent_id,
             model_manager.settings,
             owner_id=principal.user_id,
         )
+        prepared_rag = None
+        if agent.rag_enabled and not agent.tools_enabled:
+            prepared_rag = await prepare_rag_turn_async(
+                db_bind=db_bind,
+                owner_id=principal.user_id,
+                agent=agent,
+                current_user_message=payload.message,
+                history_messages=[],
+                model_manager=model_manager,
+                settings=model_manager.settings,
+            )
         stream_iterator = start_agent_chat_stream(
             model_manager,
             agent,
             payload.message,
             is_disconnected=request.is_disconnected,
+            prepared_rag=prepared_rag,
+            db_bind=db_bind,
+            owner_id=principal.user_id,
         )
     except AgentNotFoundError as exc:
         raise HTTPException(
