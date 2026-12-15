@@ -1,6 +1,6 @@
 # OmniPlay — Self-Hosted Voice AI Platform
 
-An open-source, local-first voice AI platform designed as a self-hosted alternative to platforms such as OmniDimension and Vapi. Developers can run speech-to-text, LLM reasoning, voice activity detection, and text-to-speech entirely on local hardware without mandatory paid cloud APIs.
+An open-source, local-first voice AI platform designed as a self-hosted alternative to platforms such as OmniDimension and Vapi. Developers can run speech-to-text, LLM reasoning, voice activity detection, and text-to-speech entirely on local hardware without mandatory paid cloud API's.
 
 ---
 
