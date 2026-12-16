@@ -784,7 +784,15 @@ Authenticated Turn (Chat / SSE / Voice REST / WS /ws/voice/{session_id})
 - **`qwen3:1.7b` Tool Limitations:** Compact 1.7B weights skip tool calls on trivial mental arithmetic (`18% of 500`, `144 / 12`) or unit constants (`32F -> C`), may emit spoken LaTeX around numbers unless stripped, and—when fed adversarial HTML comments verbatim in a chunk—can echo untrusted text verbally even when blocked from executing side-effecting tools.
 - **Voice ASR Sensitivity:** Whisper `base.en` can mishear hyphenated alphanumeric order IDs (`NS-101` -> `NS 101`) or synthetic TTS acoustics without agent `vocabulary_hints`.
 
-
-
-
-
+### Latest Phase 5.8 Optimization & Verification Update
+- **Hardware & Runtime Tunings Applied:** `STT_DEVICE="auto"` (CTranslate2 CUDA `int8_float16` with automatic CPU `int8` fallback), `RETRIEVAL_SIMILARITY_THRESHOLD=0.45` with lexical exact-term hybrid scoring, `TTS_ONNX_INTRA_OP_THREADS=4` paired with sentence-level `ONNXTTSProvider.stream_pcm` splitting and `SentenceBuffer(min_chars=6, max_chars=110, first_chunk_max_chars=60)`, schema-guided numeric coercion + unit aliases, recursive secret redaction in `http_tool_service.py`, and `turn_id`-correlated non-negative WebSocket telemetry.
+- **Verified Outcomes (`129 passed`, `ruff` & `pip check` clean, Alembic `834461ffc6ef`):**
+  - 5-turn warm E2E WebSocket voice median speech-end → first audio sent: **`2.9653s`** (from `5.5412s` baseline), LLM TTFT `0.0588s`, TTS first chunk `1.5329s`, zero negative metrics.
+  - 15-case RAG evaluation: `Recall@1 = 1.000`, `Recall@3 = 1.000`, `MRR = 1.000`, `unknown_rejection_rate = 1.000`, uncached retrieval `17.1 ms` median.
+  - 70-case `qwen3:1.7b` orchestration evaluation (50 dev / 20 held-out): `90.0–92.0%` dev pass (`92.0–94.0%` tool selection) and `80.0%` held-out pass (`90.0%` tool selection) with `0` unconfirmed side effects.
+- **Reproduce Lint, Tests & Benchmarks:**
+  ```powershell
+  .\.venv\Scripts\python.exe -m ruff check backend engine alembic tests load_tests
+  .\.venv\Scripts\python.exe -m pytest tests -v
+  .\.venv\Scripts\python.exe experiments\phase58_benchmark.py --stage e2e-ws --tag final
+  ```
