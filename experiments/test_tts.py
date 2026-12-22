@@ -47,7 +47,7 @@ while True:
         speed=1.0
     )
 
-    for graphemes, phonemes, audio in generator:
+    for _graphemes, _phonemes, audio in generator:
 
         if audio is None:
             continue

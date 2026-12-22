@@ -7,7 +7,7 @@ are strictly apples-to-apples on the exact same inputs.
 from __future__ import annotations
 
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.metadata as md
 import json
 import os
 from pathlib import Path
@@ -16,10 +16,12 @@ import statistics
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 from typing import Any
-import uuid
+
+import numpy as np
+import psutil
+import soundfile as sf
 
 os.environ.setdefault("JWT_SECRET_KEY", "k9X2mP8qR4vT7wZ1yB5nL3jF6hD0cA9sE2uG4vK7xN1p")
 os.environ.setdefault("COOKIE_SECURE", "false")
@@ -28,11 +30,6 @@ os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-
-import importlib.metadata as md
-import numpy as np
-import psutil
-import soundfile as sf
 
 DEFAULT_AUDIO_DIR = Path(
     r"C:\Users\hp\.gemini\antigravity\brain\6e65f738-06b7-4b47-86e5-4e06575dd020\scratch\bench_audio"
@@ -328,7 +325,6 @@ def run_baseline_suite(audio_dir: Path, out_dir: Path, *, stt_llm_tts_runs: int 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     from backend.core.config import Settings
-    from backend.services.model_manager import ModelManager
     from engine.stt import STTProvider
     from engine.tts_onnx import ONNXTTSProvider
     from engine.llm import LLMProvider
@@ -1052,8 +1048,6 @@ RAG_EVAL_CASES = [
 def run_rag_eval(out_dir: Path, *, runs: int = 30, tag: str = "baseline") -> dict[str, Any]:
     """Benchmark retrieval latency (30 warm runs) and 15 labelled RAG QA/retrieval cases."""
     from uuid import UUID
-    from backend.services.rag_service import prepare_rag_turn_sync
-    from backend.services.llm_service import AgentSnapshot
     from backend.services.retrieval_service import retrieve_for_agent_sync
 
     out_dir.mkdir(parents=True, exist_ok=True)
