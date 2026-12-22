@@ -7,7 +7,7 @@ An open-source, local-first voice AI platform designed as a self-hosted alternat
 ## Completed Milestones (Phases 1–3)
 
 - **Phase 1 — Local AI Component Validation (`experiments/`):**
-  - Validated local Ollama inference (`qwen3:1.7b`), streaming TTFT/throughput benchmarking, Faster Whisper Small (`cpu`, `int8`), Kokoro 82M (`af_heart`, `24 kHz`), and SoundDevice audio I/O.
+  - Validated local Ollama inference (`qwen3:1.7b`),streaming TTFT/throughput benchmarking, Faster Whisper Small (`cpu`, `int8`), Kokoro 82M (`af_heart`, `24 kHz`), and SoundDevice audio I/O.
 - **Phase 2 — Modular Voice Engine (`engine/`):**
   - Extracted reusable components:
     - `engine/audio.py` — `AudioEngine` with Silero VAD speech start/end detection and playback.
