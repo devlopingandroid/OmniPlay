@@ -790,9 +790,11 @@ Authenticated Turn (Chat / SSE / Voice REST / WS /ws/voice/{session_id})
   - 5-turn warm E2E WebSocket voice median speech-end → first audio sent: **`2.9653s`** (from `5.5412s` baseline), LLM TTFT `0.0588s`, TTS first chunk `1.5329s`, zero negative metrics.
   - 15-case RAG evaluation: `Recall@1 = 1.000`, `Recall@3 = 1.000`, `MRR = 1.000`, `unknown_rejection_rate = 1.000`, uncached retrieval `17.1 ms` median.
   - 70-case `qwen3:1.7b` orchestration evaluation (50 dev / 20 held-out): `90.0–92.0%` dev pass (`92.0–94.0%` tool selection) and `80.0%` held-out pass (`90.0%` tool selection) with `0` unconfirmed side effects.
-- **Reproduce Lint, Tests & Benchmarks:**
+- **Reproduce Lint, Environment Checks, Tests & Benchmarks:**
   ```powershell
-  .\.venv\Scripts\python.exe -m ruff check backend engine alembic tests load_tests
+  .\.venv\Scripts\python.exe -m pip check
+  .\.venv\Scripts\python.exe -m alembic current
+  .\.venv\Scripts\python.exe -m ruff check backend engine alembic tests load_tests experiments
   .\.venv\Scripts\python.exe -m pytest tests -v
   .\.venv\Scripts\python.exe experiments\phase58_benchmark.py --stage e2e-ws --tag final
   ```
