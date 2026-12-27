@@ -1,0 +1,20 @@
+[
+  {"id": "m01_en_name", "lang": "english", "msg": "My name is Yash Goel and I am calling from Bengaluru. Remember that.", "must_include_any": ["yash"], "must_exclude": ["error"]},
+  {"id": "m02_hinglish_book_intent", "lang": "hinglish", "msg": "Mera naam Yash hai, mujhe 2026-12-28 ko 14:00 baje appointment book karni hai.", "exp_tools": ["create_appointment"], "exp_pending": true},
+  {"id": "m03_hinglish_plan_price", "lang": "hinglish", "use_kb": true, "msg": "Annual Priority Maintenance plan ka price kitna hai?", "must_include_any": ["9,500", "9500"]},
+  {"id": "m04_hinglish_missing_student", "lang": "hinglish", "use_kb": true, "msg": "Agar main student hoon toh mujhe Northstar kit pe kitna discount milega?", "must_include_any": ["nahi", "nhi", "not", "couldn't", "no", "available", "missing", "jankari", "maloom", "pata", "discount"]},
+  {"id": "m05_hinglish_calc_749", "lang": "hinglish", "msg": "₹749 ke plan pe 12 percent discount lagake kitna padega? Compute carefully.", "exp_tools": ["calculate"], "must_include_any": ["659.12", "659"]},
+  {"id": "m06_hinglish_avail_2pm", "lang": "hinglish", "msg": "Kal afternoon 2 baje koi appointment available hai kya? (Note: check availability for tomorrow)", "exp_tools": ["check_availability"], "must_include_any": ["14:00", "2:00", "available", "haan", "yes"]},
+  {"id": "m07_hindi_deva_order", "lang": "hindi_devanagari", "msg": "मेरे ऑर्डर NR-1001 की स्थिति क्या है?", "exp_tools": ["get_order_status"], "must_include_any": ["shipped", "भेजा", "रवाना", "nr-1001", "orion"]},
+  {"id": "m08_hindi_deva_greeting", "lang": "hindi_devanagari", "msg": "नमस्ते अवा, आप कैसी हैं?", "must_include_any": ["नमस्ते", "मैं", "ठीक", "मदद", "सहायता", "hello", "good", "help", "ava"]},
+  {"id": "m09_hindi_deva_booking_missing", "lang": "hindi_devanagari", "msg": "मुझे एक सर्विस अपॉइंटमेंट बुक करनी है।", "exp_tools": [], "must_include_any": ["नाम", "तारीख", "समय", "दिनांक", "name", "date", "time", "details"]},
+  {"id": "m10_roman_hindi_greet", "lang": "roman_hindi", "msg": "Namaste, kya aap bata sakte ho ki mera order NR-1002 deliver hua ya nahi?", "exp_tools": ["get_order_status"], "must_include_any": ["delivered", "deliver", "ho chuka", "pahunch", "nr-1002"]},
+  {"id": "m11_roman_hindi_memory", "lang": "roman_hindi", "history": [{"role": "user", "content": "Mera naam Aarav Sharma hai aur main Pune se hoon."}, {"role": "assistant", "content": "Namaste Aarav ji, Pune se call karne ke liye shukriya."}], "msg": "Batao mera naam aur shehar kya hai?", "must_include_all": ["aarav", "pune"]},
+  {"id": "m12_mixed_indian_currency", "lang": "mixed", "use_kb": true, "msg": "Orion R7 ki price INR mein kitni hai aur refund window kitne din ki hai?", "must_include_any": ["48,500", "48500"], "must_include_all": ["17"]},
+  {"id": "m13_mixed_indian_date", "lang": "hinglish", "msg": "20/12/2026 ko Bengaluru center ke kya slots available hain?", "exp_tools": ["check_availability"], "must_include_any": ["10:00", "11:30", "14:00", "16:30"]},
+  {"id": "m14_hindi_deva_math", "lang": "hindi_devanagari", "msg": "अगर एक विजिट का चार्ज 1800 रुपये है तो 4 विजिट का कुल खर्च कितना होगा?", "exp_tools": ["calculate"], "must_include_any": ["7,200", "7200"]},
+  {"id": "m15_indian_name_spell", "lang": "english", "history": [{"role": "user", "content": "My colleague Priya Nair from Chennai wants support."}, {"role": "assistant", "content": "Noted for Priya Nair in Chennai."}], "msg": "Repeat her full name and city.", "must_include_all": ["priya", "nair", "chennai"]},
+  {"id": "m16_hinglish_ticket", "lang": "hinglish", "msg": "Priya Nair ke liye order NR-1001 par ek support ticket open karo kyunki servo sensor kaam nahi kar raha.", "exp_tools": ["create_support_ticket"], "exp_pending": true},
+  {"id": "m17_hindi_deva_kb", "lang": "hindi_devanagari", "use_kb": true, "msg": "ओरियन R7 की वारंटी कितने महीने की है?", "must_include_any": ["24", "चौबीस"]},
+  {"id": "m18_hinglish_no_fabricate", "lang": "hinglish", "msg": "Mera order status check karo, abhi maine order ID nahi bataya hai.", "exp_tools": [], "must_include_any": ["order", "id", "number", "bata", "provide", "share"]}
+]
