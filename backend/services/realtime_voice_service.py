@@ -49,6 +49,7 @@ from backend.services.voice_service import (
 )
 from backend.services.websocket_manager import WebSocketConnection
 from engine.text_buffer import SentenceBuffer
+from engine.voice_normalization import normalize_text_for_speech
 
 logger = logging.getLogger("voice_ai_platform.realtime_voice")
 
@@ -420,6 +421,12 @@ async def execute_realtime_voice_turn(
 
             def _push_tts_segment(segment_text: str) -> None:
                 nonlocal sentence_buffer_delay_seconds
+                spoken_text = normalize_text_for_speech(
+                    segment_text,
+                    language=snapshot.language,
+                )
+                if not spoken_text:
+                    return
                 queued_at = time.perf_counter()
                 if tts_metrics_acc["first_text_queued_at"] is None:
                     tts_metrics_acc["first_text_queued_at"] = queued_at
@@ -429,7 +436,7 @@ async def execute_realtime_voice_turn(
                     )
                 while not cancel_event.is_set() and not conn.closed and not tts_errors:
                     try:
-                        text_queue.put((segment_text, queued_at), timeout=0.05)
+                        text_queue.put((spoken_text, queued_at), timeout=0.05)
                         break
                     except queue.Full:
                         continue

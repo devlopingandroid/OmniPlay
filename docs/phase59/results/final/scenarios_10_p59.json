@@ -1,0 +1,42 @@
+[
+  {
+    "run": 1,
+    "s1_normal": true,
+    "s2_memory": true,
+    "s3_rag": true,
+    "s4_builtin": true,
+    "s5_ext_read": true,
+    "s6_confirm_flow": true,
+    "s7_rag_plus_tool": false,
+    "s8_multi_intent": true,
+    "s9_ssrf_blocked": true,
+    "s9_unk_ord_safe": false,
+    "s10_concurrent_statuses": [
+      200,
+      429
+    ],
+    "s10_cross_session_isolated": true,
+    "assertions_passed": 9,
+    "assertions_total": 11
+  },
+  {
+    "run": 2,
+    "s1_normal": true,
+    "s2_memory": true,
+    "s3_rag": true,
+    "s4_builtin": true,
+    "s5_ext_read": true,
+    "s6_confirm_flow": true,
+    "s7_rag_plus_tool": false,
+    "s8_multi_intent": true,
+    "s9_ssrf_blocked": true,
+    "s9_unk_ord_safe": false,
+    "s10_concurrent_statuses": [
+      200,
+      429
+    ],
+    "s10_cross_session_isolated": true,
+    "assertions_passed": 9,
+    "assertions_total": 11
+  }
+]

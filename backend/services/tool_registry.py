@@ -182,12 +182,18 @@ _UNIT_ALIASES: dict[str, str] = {
     "lbs": "lb",
     "celsius": "c",
     "centigrade": "c",
+    "degree celsius": "c",
+    "degrees celsius": "c",
     "degc": "c",
     "°c": "c",
     "fahrenheit": "f",
+    "degree fahrenheit": "f",
+    "degrees fahrenheit": "f",
     "degf": "f",
     "°f": "f",
     "kelvin": "k",
+    "degree kelvin": "k",
+    "degrees kelvin": "k",
     "degk": "k",
 }
 
@@ -352,9 +358,22 @@ BUILTIN_TOOL_REGISTRY: dict[str, BuiltinToolSpec] = {
         parameters_schema={
             "type": "object",
             "properties": {
-                "value": {"type": "number"},
-                "from_unit": {"type": "string", "minLength": 1, "maxLength": 24},
-                "to_unit": {"type": "string", "minLength": 1, "maxLength": 24},
+                "value": {
+                    "type": "number",
+                    "description": "Numeric quantity to convert (for example 10 or 25.5).",
+                },
+                "from_unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "description": "Source unit code such as mi, km, m, cm, mm, ft, in, kg, g, lb, oz, c, f, or k.",
+                },
+                "to_unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24,
+                    "description": "Target unit code such as km, mi, m, cm, mm, ft, in, kg, g, lb, oz, c, f, or k.",
+                },
             },
             "required": ["value", "from_unit", "to_unit"],
             "additionalProperties": False,
@@ -371,7 +390,12 @@ BUILTIN_TOOL_REGISTRY: dict[str, BuiltinToolSpec] = {
         parameters_schema={
             "type": "object",
             "properties": {
-                "query": {"type": "string", "minLength": 1, "maxLength": 400},
+                "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400,
+                    "description": "Concise search query matching what the user asked about.",
+                },
                 "top_k": {"type": "integer", "minimum": 1, "maximum": 5, "default": 3},
             },
             "required": ["query"],
@@ -383,19 +407,25 @@ BUILTIN_TOOL_REGISTRY: dict[str, BuiltinToolSpec] = {
         handler_name="demo_check_appointment_slots",
         default_name="demo_check_appointment_slots",
         display_name="Demo Appointment Availability Check",
-        description="Check synthetic demonstration appointment slots for a YYYY-MM-DD date.",
+        description="Check synthetic demonstration appointment slots for an explicit YYYY-MM-DD date provided by the user.",
         risk_classification="read_only",
         requires_confirmation=False,
         is_synthetic_demo=True,
         parameters_schema={
             "type": "object",
             "properties": {
-                "date": {"type": "string", "minLength": 10, "maxLength": 10},
+                "date": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 10,
+                    "description": "Appointment date in YYYY-MM-DD format specified by the user (or resolved from today/tomorrow). Never invent default past dates.",
+                },
                 "service_type": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 32,
                     "default": "support",
+                    "description": "Optional service category ('support' or 'onboarding').",
                 },
             },
             "required": ["date"],

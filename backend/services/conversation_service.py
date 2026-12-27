@@ -46,6 +46,7 @@ from backend.services.voice_service import (
 )
 from engine.stt import decode_wav_bytes
 from engine.tts import encode_wav_bytes
+from engine.voice_normalization import normalize_text_for_speech
 
 logger = logging.getLogger("voice_ai_platform.conversation_service")
 
@@ -1093,11 +1094,12 @@ def _execute_voice_turn_sync(
                 if not answer_text:
                     raise ModelUnavailableError("Local LLM returned an empty response.")
 
-        # 4. Kokoro TTS synthesis
+        # 4. Kokoro TTS synthesis (normalize spoken output, keep raw answer_text in DB)
+        spoken_text = normalize_text_for_speech(answer_text, language=snapshot.language) or answer_text
         tts = model_manager.get_tts(runtime=snapshot.tts_runtime)
         with model_manager.tts_infer_lock:
             speech_audio, tts_metrics = tts.synthesize_pcm(
-                answer_text,
+                spoken_text,
                 voice=snapshot.voice,
                 speed=1.0,
             )

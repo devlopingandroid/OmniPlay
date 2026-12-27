@@ -1,0 +1,12 @@
+{
+  "scenario_A_avail_tomorrow": true,
+  "scenario_B_missing_params_no_booking": false,
+  "scenario_C_complete_pending_no_side_effect": true,
+  "scenario_D_reject_no_side_effect": true,
+  "scenario_E_same_session_after_reject": false,
+  "scenario_E_confirm_once": true,
+  "scenario_F_duplicate_confirm_409": true,
+  "scenario_G_expired_confirm_409": true,
+  "scenario_H_unknown_order_safe": true,
+  "cross_tenant_kb_404": true
+}

@@ -456,9 +456,9 @@ Runs on pushes and pull requests to `main`/`master`: installs Python 3.12 depend
 ### Supported Model Profiles (`GET /api/v1/models`)
 | Profile | Default | STT Model (`int8`, CPU `t=4`) | Beam | LLM (`Ollama`, `think=false`) | TTS Runtime | Language Support & Notes |
 | :--- | :---: | :--- | :---: | :--- | :--- | :--- |
-| **`fast`** | Yes (English) | `base.en` (`workers=1`) | `1` | `qwen3:1.7b` (`ctx=2048`) | **Kokoro ONNX** (`CPUExecutionProvider`, `intra_op=8`) | Lowest latency & memory footprint; English-only STT (`en` required). |
+| **`fast`** | Yes (English) | `base.en` (`workers=1`) | `1` | `qwen3:1.7b` (`ctx=2048`) | **Kokoro ONNX** (`CPUExecutionProvider`, `intra_op=4`) | Lowest latency & memory footprint; English-only STT (`en` required). |
 | **`balanced`** | No | `base.en` (`workers=1`) | `1` | `qwen3:1.7b` (`ctx=2048`) | **Kokoro PyTorch** (`torch_threads=8`) | Fast English STT with PyTorch Kokoro runtime fallback; English-only STT. |
-| **`high_accuracy`** | No | `small` (`workers=1`) | `3` | `qwen3:1.7b` (`ctx=2048`) | **Kokoro ONNX** (`CPUExecutionProvider`, `intra_op=8`) | Multilingual STT (`en`, `es`, `fr`, `de`, `it`, `pt`, `hi`, `ja`, `ko`, `zh`); Kokoro-82M supports English/select languages and does **not** support complete Hindi voice synthesis. |
+| **`high_accuracy`** | No | `small` (`workers=1`) | `3` | `qwen3:1.7b` (`ctx=2048`) | **Kokoro ONNX** (`CPUExecutionProvider`, `intra_op=4`) | Multilingual STT (`en`, `es`, `fr`, `de`, `it`, `pt`, `hi`, `ja`, `ko`, `zh`); Kokoro-82M supports English/select languages and does **not** support complete Hindi voice synthesis. |
 
 - English-only Whisper models (`tiny.en`, `base.en`, `small.en`, `medium.en`) and English-only profiles (`fast`, `balanced`) reject non-English languages (`422 Unprocessable Content`).
 - Agents accept optional `vocabulary_hints` (up to `STT_MAX_VOCABULARY_CHARS=240`) passed through Faster Whisper `hotwords` without hardcoding names or altering silence/hallucination filtering.
@@ -656,7 +656,7 @@ Agents (`/api/v1/agents`) and session snapshots (`sessions`) support:
 | `RETRIEVAL_TOP_K_DEFAULT` | `3` | Default Top-K selected passages |
 | `RETRIEVAL_TOP_K_MAX` | `10` | Maximum API/agent `top_k` |
 | `RETRIEVAL_CANDIDATE_K` | `10` | Initial candidate pool before deduplication/budgeting |
-| `RETRIEVAL_SIMILARITY_THRESHOLD` | `0.50` | Calibrated minimum cosine score (`0.45 -> 0.50` sweep) |
+| `RETRIEVAL_SIMILARITY_THRESHOLD` | `0.45` | Minimum cosine + hybrid score threshold (`0.45` Phase 5.8 tuned default; `.env.example` synced) |
 | `RETRIEVAL_CONTEXT_TOKEN_BUDGET` | `700` | Default Qwen token cap for retrieved knowledge block |
 | `RETRIEVAL_MAX_QUERY_CHARS` | `1000` | Max normalized search query length |
 | `RETRIEVAL_MAX_EXACT_SEARCH_CHUNKS` | `25000` | Maximum exact NumPy candidate chunks |
@@ -790,7 +790,24 @@ Authenticated Turn (Chat / SSE / Voice REST / WS /ws/voice/{session_id})
   - 5-turn warm E2E WebSocket voice median speech-end → first audio sent: **`2.9653s`** (from `5.5412s` baseline), LLM TTFT `0.0588s`, TTS first chunk `1.5329s`, zero negative metrics.
   - 15-case RAG evaluation: `Recall@1 = 1.000`, `Recall@3 = 1.000`, `MRR = 1.000`, `unknown_rejection_rate = 1.000`, uncached retrieval `17.1 ms` median.
   - 70-case `qwen3:1.7b` orchestration evaluation (50 dev / 20 held-out): `90.0–92.0%` dev pass (`92.0–94.0%` tool selection) and `80.0%` held-out pass (`90.0%` tool selection) with `0` unconfirmed side effects.
-- **Reproduce Lint, Environment Checks, Tests & Benchmarks:**
+
+---
+
+## Phase 5.9 — Repository Stabilization, Orchestration Reliability & Voice Normalization
+
+- **CI Pipeline & Dependency Sync (`.github/workflows/ci.yml`, `requirements.txt`):** Added PEP-508 `; sys_platform == "win32"` markers to Windows-only `pywin32` and `win32_setctime`, updated GitHub Actions CI to install CPU PyTorch + pinned `requirements.txt` cleanly with pip caching, system audio/eSpeak libraries, least-privilege `contents: read`, full Ruff scope (`backend engine alembic tests load_tests experiments`), and offline HuggingFace test guards. *(Remote GitHub Actions execution remains unverified locally.)*
+- **Configuration Consistency (`.env.example`, `backend/core/config.py`):** Added all 7 previously missing settings fields (`REFRESH_COOKIE_NAME`, `TRUST_PROXY_HEADERS`, `RATE_LIMIT_MAX_BUCKETS`, `VAD_MIN_SPEECH_MS`, `KNOWLEDGE_MIN_MEANINGFUL_CHARS`, `EMBEDDING_MODEL_REVISION`, `EMBEDDING_QUERY_INSTRUCTION`) and aligned `STT_DEVICE=auto`, `TTS_ONNX_INTRA_OP_THREADS=4`, and `RETRIEVAL_SIMILARITY_THRESHOLD=0.45`. Verified via `tests/test_phase59_config_consistency.py`.
+- **Third-Party License Inventory (`docs/licensing/THIRD_PARTY_LICENSE_INVENTORY.md`):** Catalogued verified `.venv` package metadata and model weight licenses (`Apache-2.0`, `MIT`, `BSD-3-Clause`, `MPL-2.0`), flagging `phonemizer` / `eSpeak NG` (`GPL-3.0-or-later`) copyleft review items while leaving root `LICENSE` selection pending owner decision.
+- **Orchestration Reliability & Voice-Friendly Normalization (`agent_orchestrator.py`, `context_manager.py`, `tool_registry.py`, `engine/voice_normalization.py`):**
+  - Added ungrounded placeholder argument interception (blocking fabricated pre-2025/unmentioned dates, fake names, and unmentioned order IDs before execution), clarified user-supplied ID lookup vs missing-parameter prompting, tightened assistant identity self-introduction, and expanded degree unit aliases.
+  - Added `normalize_text_for_speech()` applied strictly prior to TTS synthesis across WebSocket and REST voice pipelines (unwrapping LaTeX `$90$` vs currency `$90` / `₹749/month`, converting `%`, stripping Markdown/code blocks/URLs/raw tool syntax) while preserving original response text in DB history and JSON responses, paired with `$...$` math awareness in `SentenceBuffer`.
+- **Verified Phase 5.9 Results (`139 passed` tests, `ruff` & `pip check` clean, Alembic `834461ffc6ef`):**
+  - **70-Case Real `qwen3:1.7b` Evaluation:** `48/50` (**96.0%**) Dev pass (`96.0%` tool selection) and `18–19/20` (**90.0–95.0%**) Held-out pass (`95.0%` tool selection), with **0** unconfirmed side effects.
+  - **End-to-End Fast Profile WS Voice (AC power, CUDA `base.en` `auto` + `qwen3:1.7b` + `kokoro-onnx`):** `0.9870s` median (`1.0049s` P95) speech-end to first audio sent across 5 warm turns, `0` negative metrics.
+  - **RAG Evaluation (20 runs, 15 queries):** `Recall@1 = 1.000`, `Recall@3 = 1.000`, `MRR = 1.000`, `unknown_rejection_rate = 1.000`, uncached retrieval `14.1 ms` median.
+  - **Remaining `qwen3:1.7b` Model Limitations:** Multi-turn RAG+tool/order lookups (`s7_rag_plus_tool`, `s9_unk_ord_safe` inside accumulated multi-turn RAG history) and sequential same-session bookings right after a rejected booking still exhibit intermittent 1.7B instruction-following drops (`experiments/phase59_benchmark.py`, `docs/phase59/results/final/`).
+
+- **Reproduce Lint, Environment Checks, Tests & Phase 5.9 Benchmarks:**
   ```powershell
   .\.venv\Scripts\python.exe -m pip check
   .\.venv\Scripts\python.exe -m alembic current

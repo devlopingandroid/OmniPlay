@@ -87,6 +87,9 @@ class SentenceBuffer:
                 else self.max_chars
             )
             if len(self.buffer) > active_limit:
+                # Avoid splitting inside an unclosed inline math $...$ span if near completion.
+                if self.buffer.count("$") % 2 == 1 and len(self.buffer) < self.max_chars + 24:
+                    break
 
                 split_index = self.buffer.rfind(
                     " ",
@@ -96,6 +99,12 @@ class SentenceBuffer:
 
                 if split_index <= 0:
                     split_index = active_limit
+
+                # Keep inline math $...$ atomic when possible by splitting just before '$'.
+                if self.buffer[:split_index].count("$") % 2 == 1:
+                    dollar_idx = self.buffer.rfind("$", 0, split_index)
+                    if dollar_idx >= self.min_chars:
+                        split_index = dollar_idx
 
                 sentence = self.buffer[:split_index].strip()
 

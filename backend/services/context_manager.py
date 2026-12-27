@@ -15,7 +15,9 @@ class ContextOverflowError(ValueError):
 
 
 _IDENTITY_RULE_SUFFIX = (
-    " Your name belongs only to you as the assistant, never to the user. "
+    " When greeted or asked who the user is speaking with or what your name is, "
+    "clearly introduce yourself using your configured assistant name (not the company or platform name alone). "
+    "Your name belongs only to you as the assistant, never to the user. "
     "Always recall the user's name and details if the user shared them earlier in this conversation; "
     "if the user has not provided their name in this conversation, say you do not know the user's name. "
     "If a spoken name or technical term seems unclear, ask for clarification or spelling instead of guessing."

@@ -23,6 +23,7 @@ from backend.services.model_manager import ModelManager, ModelUnavailableError
 from backend.services.stt_service import call_stt_transcribe, normalize_stt_language
 from engine.stt import decode_wav_bytes, normalize_vocabulary_hints
 from engine.tts import encode_wav_bytes
+from engine.voice_normalization import normalize_text_for_speech
 
 logger = logging.getLogger("voice_ai_platform.voice_service")
 
@@ -193,11 +194,12 @@ def _run_voice_pipeline_sync(
             if not answer_text:
                 raise ModelUnavailableError("Local LLM returned an empty response.")
 
-    # 3. Text-to-Speech synthesis
+    # 3. Text-to-Speech synthesis (normalize spoken text while keeping metadata intact)
+    spoken_text = normalize_text_for_speech(answer_text, language=agent.language) or answer_text
     tts = model_manager.get_tts(runtime=agent.tts_runtime)
     with model_manager.tts_infer_lock:
         speech_audio, tts_metrics = tts.synthesize_pcm(
-            answer_text,
+            spoken_text,
             voice=agent.voice,
             speed=1.0,
         )

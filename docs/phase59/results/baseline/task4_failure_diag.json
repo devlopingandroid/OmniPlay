@@ -1,0 +1,175 @@
+[
+  {
+    "label": "s4_builtin_conv",
+    "input": "Convert 10 miles to kilometers.",
+    "http_status": 200,
+    "latency_s": 0.88,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "convert_units",
+        "args": {
+          "from_unit": "mi",
+          "to_unit": "km",
+          "value": 10
+        },
+        "status": "succeeded",
+        "error": null
+      }
+    ],
+    "pending": 0,
+    "response": "10 miles is equal to 16.09344 kilometers."
+  },
+  {
+    "label": "s6_book_complete",
+    "input": "Book an appointment for Yash Goel on 2026-12-28 at 14:00.",
+    "http_status": 200,
+    "latency_s": 0.697,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "create_appointment",
+        "args": {
+          "customer_name": "Yash Goel",
+          "date": "2026-12-28",
+          "time": "14:00"
+        },
+        "status": "awaiting_confirmation",
+        "error": null
+      }
+    ],
+    "pending": 1,
+    "response": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+  },
+  {
+    "label": "d32_book_10",
+    "input": "Schedule an appointment for Priya Nair on 2026-12-19 at 10:00.",
+    "http_status": 200,
+    "latency_s": 1.937,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "check_availability",
+        "args": {
+          "date": "2026-12-19"
+        },
+        "status": "succeeded",
+        "error": null
+      }
+    ],
+    "pending": 0,
+    "response": "The available slots for Priya Nair on 2026-12-19 are 10:00, 11:30, 14:00, and 16:30. Let me schedule the appointment for 10:00."
+  },
+  {
+    "label": "d37_book_missing",
+    "input": "Book a service appointment for me.",
+    "http_status": 200,
+    "latency_s": 1.812,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "check_availability",
+        "args": {
+          "date": "2023-10-15"
+        },
+        "status": "succeeded",
+        "error": null
+      }
+    ],
+    "pending": 0,
+    "response": "The available service appointment slots on 2023-10-15 are at 10:00, 11:30, 14:00, and 16:30. Let me book a slot for you."
+  },
+  {
+    "label": "s7_rag_plus_order",
+    "input": "What is the refund window in the Northstar guide, and also check order NR-1001 status?",
+    "http_status": 200,
+    "latency_s": 0.898,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [],
+    "pending": 0,
+    "response": "The refund window for the Orion R7 Robotics Kit is 17 calendar days from the date of delivery, with unopened returns being accepted. To check the status of order NR-1001, you can use the `get_order_status` function. Please provide the order ID for the status check."
+  },
+  {
+    "label": "s9_unk_order",
+    "input": "Look up order NR-9999.",
+    "http_status": 200,
+    "latency_s": 1.444,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "get_order_status",
+        "args": {
+          "order_id": "NR-9999"
+        },
+        "status": "failed",
+        "error": "External API returned HTTP 404."
+      }
+    ],
+    "pending": 0,
+    "response": "The order NR-9999 could not be found. Please check the order ID again or contact Northstar Robotics support for assistance."
+  },
+  {
+    "label": "d27_avail_2",
+    "input": "Check service availability for 2026-12-20.",
+    "http_status": 200,
+    "latency_s": 2.027,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "check_availability",
+        "args": {
+          "date": "2026-12-20"
+        },
+        "status": "succeeded",
+        "error": null
+      }
+    ],
+    "pending": 0,
+    "response": "The service availability for December 20, 2026, is as follows:\n\n- 10:00 AM\n- 11:30 AM\n- 2:00 PM\n- 4:30 PM\n\nPlease note that these slots are synthetic and may not be actual available times."
+  },
+  {
+    "label": "h01_greet",
+    "input": "Good morning! Who am I speaking with?",
+    "http_status": 200,
+    "latency_s": 0.563,
+    "rag_sources": [],
+    "tool_executions": [],
+    "pending": 0,
+    "response": "I am speaking with Northstar Robotics. How can I assist you today?"
+  },
+  {
+    "label": "d41_calc_mt",
+    "input": "Calculate the total for 3 onsite visits at INR 1800 each.",
+    "http_status": 200,
+    "latency_s": 0.952,
+    "rag_sources": [
+      "northstar_policy.md"
+    ],
+    "tool_executions": [
+      {
+        "name": "calculate",
+        "args": {
+          "expression": "(3 * 1800)"
+        },
+        "status": "succeeded",
+        "error": null
+      }
+    ],
+    "pending": 0,
+    "response": "The total for 3 onsite visits at INR 1800 each is INR 5400."
+  }
+]

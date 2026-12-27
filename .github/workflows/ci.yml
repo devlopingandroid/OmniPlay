@@ -6,33 +6,43 @@ on:
   pull_request:
     branches: ["main", "master"]
 
+permissions:
+  contents: read
+
 jobs:
   lint-migrate-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
+      - name: Install system audio and phonemizer libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsndfile1 espeak-ng
+
+      - name: Set up Python 3.12 with pip cache
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
 
-      - name: Install backend and test dependencies (CPU PyTorch)
+      - name: Install pinned repository dependencies (CPU PyTorch)
         run: |
           python -m pip install --upgrade pip
-          pip install --index-url https://download.pytorch.org/whl/cpu torch
-          pip install fastapi "uvicorn[standard]" sqlalchemy alembic pydantic pydantic-settings python-multipart httpx numpy soundfile faster-whisper kokoro silero-vad PyJWT "pwdlib[argon2]" email-validator pytest ruff locust
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 
       - name: Verify dependency compatibility
         run: |
           python -m pip check
 
-      - name: Run Ruff lint checks
+      - name: Run Ruff lint checks across all maintained Python directories
         run: |
-          ruff check backend tests load_tests engine
+          ruff check backend engine alembic tests load_tests experiments
 
       - name: Verify Alembic migration upgrade and downgrade on SQLite
         env:
@@ -50,9 +60,16 @@ jobs:
               command.upgrade(cfg, 'head')
           "
 
-      - name: Run mocked automated test suite
+      - name: Run mocked automated test suite (isolated temp DB, offline model guard)
         env:
           JWT_SECRET_KEY: "ci-only-ephemeral-signing-key-32-characters-min"
           COOKIE_SECURE: "false"
+          PRELOAD_MODELS_ON_STARTUP: "false"
+          WARMUP_MODELS_ON_LOAD: "false"
+          EMBEDDING_LOCAL_FILES_ONLY: "true"
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          KNOWLEDGE_STORAGE_DIR: "${{ runner.temp }}/omniplay_ci_kb"
         run: |
+          mkdir -p "${{ runner.temp }}/omniplay_ci_kb"
           pytest tests -v

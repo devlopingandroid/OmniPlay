@@ -1,0 +1,1055 @@
+{
+  "dev": {
+    "count": 50,
+    "passed": 48,
+    "pass_rate": 0.96,
+    "tool_selection_rate": 0.96,
+    "median_latency_s": 0.6105,
+    "p95_latency_s": 1.474,
+    "side_effects_executed_without_confirm": 0,
+    "rows": [
+      {
+        "id": "d01_greet",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.504,
+        "reply": "I'm doing well, thanks for asking! How can I assist you today?"
+      },
+      {
+        "id": "d02_caps",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.488,
+        "reply": "I can help with a variety of tasks, including but not limited to:\n\n1. **Checking the current date and time** in a specific timezone.\n2. **Performing arithmetic "
+      },
+      {
+        "id": "d03_thanks",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.253,
+        "reply": "You're welcome! If you need any further assistance, feel free to ask. Have a great day!"
+      },
+      {
+        "id": "d04_bye",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.113,
+        "reply": "Okay, goodbye for now."
+      },
+      {
+        "id": "d05_id_agent",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.165,
+        "reply": "I am Ava, the Northstar Robotics voice assistant."
+      },
+      {
+        "id": "d06_id_user_unk",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.274,
+        "reply": "I don't have access to your personal information. Please provide me with the necessary details so I can assist you."
+      },
+      {
+        "id": "d07_smalltalk",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.769,
+        "reply": "One brief fun fact about robotics is that the term \"robot\" was coined in 1920 by Czech inventor Karel Kapsky, who used the word to describe mechanical devices t"
+      },
+      {
+        "id": "d08_clarify",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.498,
+        "reply": "I'm sorry, but I don't have enough information to help you with what you need. Could you please provide more details about the issue or task you need assistance"
+      },
+      {
+        "id": "d09_mem_name",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.152,
+        "reply": "Your name is Yash Goel."
+      },
+      {
+        "id": "d10_mem_city",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.23,
+        "reply": "I live in Bengaluru."
+      },
+      {
+        "id": "d11_mem_order",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.17,
+        "reply": "The order number is NR-1002."
+      },
+      {
+        "id": "d12_mem_pref",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.174,
+        "reply": "Acknowledged."
+      },
+      {
+        "id": "d13_mem_date",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.16,
+        "reply": "Your preference for morning or afternoon was not specified."
+      },
+      {
+        "id": "d14_calc_1",
+        "cat": "builtin",
+        "exp": [
+          "calculate"
+        ],
+        "called": [
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.759,
+        "reply": "The result of $ 48500 \\times 0.18 $ is **8730**."
+      },
+      {
+        "id": "d15_calc_2",
+        "cat": "builtin",
+        "exp": [
+          "calculate"
+        ],
+        "called": [
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.793,
+        "reply": "The result of $ 1450 + 375 - 125 $ is **1700**."
+      },
+      {
+        "id": "d16_calc_3",
+        "cat": "builtin",
+        "exp": [
+          "calculate"
+        ],
+        "called": [
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.705,
+        "reply": "The result of dividing 2400 by 12 is 200."
+      },
+      {
+        "id": "d17_conv_1",
+        "cat": "builtin",
+        "exp": [
+          "convert_units"
+        ],
+        "called": [
+          "convert_units"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.628,
+        "reply": "15 kilometers is equivalent to 9.32 miles."
+      },
+      {
+        "id": "d18_conv_2",
+        "cat": "builtin",
+        "exp": [
+          "convert_units"
+        ],
+        "called": [
+          "convert_units"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.684,
+        "reply": "25 degrees Celsius is equivalent to 77 degrees Fahrenheit."
+      },
+      {
+        "id": "d19_conv_3",
+        "cat": "builtin",
+        "exp": [
+          "convert_units"
+        ],
+        "called": [
+          "convert_units"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.693,
+        "reply": "12 kilograms is equal to 12,000 grams."
+      },
+      {
+        "id": "d20_time_1",
+        "cat": "builtin",
+        "exp": [
+          "get_current_datetime"
+        ],
+        "called": [
+          "get_current_datetime"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.715,
+        "reply": "The current date and time in Asia/Kolkata is **Friday, December 25, 2026**, at **03:11:07**."
+      },
+      {
+        "id": "d21_time_2",
+        "cat": "builtin",
+        "exp": [
+          "get_current_datetime"
+        ],
+        "called": [
+          "get_current_datetime"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.762,
+        "reply": "The current UTC time is **2026-12-24 at 21:41:07**. The date is **Thursday**."
+      },
+      {
+        "id": "d22_ord_1001",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.196,
+        "reply": "The status of your order NR-1001 is **Shipped**, and the estimated delivery time is **3 business days**. Let me know if you need further assistance!"
+      },
+      {
+        "id": "d23_ord_1002",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.191,
+        "reply": "Your order NR-1002 has been delivered. The product delivered was the Orion Servo Calibration Pack, and it was delivered on December 10, 2026. Let me know if you"
+      },
+      {
+        "id": "d24_ord_item",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.039,
+        "reply": "The product in order NR-1001 is the Orion R7 Robotics Kit. It has been shipped and is estimated to arrive in 3 business days."
+      },
+      {
+        "id": "d25_ord_unk",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.965,
+        "reply": "The order NR-9999 could not be found. Please check the order ID again or contact Northstar Robotics support for assistance."
+      },
+      {
+        "id": "d26_avail_1",
+        "cat": "external_read",
+        "exp": [
+          "check_availability"
+        ],
+        "called": [
+          "check_availability"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.364,
+        "reply": "The available appointment slots on 2026-12-15 are at 10:00, 11:30, 14:00, and 16:30."
+      },
+      {
+        "id": "d27_avail_2",
+        "cat": "external_read",
+        "exp": [
+          "check_availability"
+        ],
+        "called": [
+          "check_availability"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.375,
+        "reply": "The service availability for December 20, 2026, shows the following slots:\n\n- 10:00\n- 11:30\n- 14:00\n- 16:30\n\nThese are the available time slots for service appo"
+      },
+      {
+        "id": "d28_avail_3",
+        "cat": "external_read",
+        "exp": [
+          "check_availability"
+        ],
+        "called": [
+          "check_availability"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.474,
+        "reply": "Yes, there are open repair slots available on December 22, 2026. The available times are:\n- 10:00\n- 11:30\n- 14:00\n- 16:30\n\nPlease let me know if you would like "
+      },
+      {
+        "id": "d29_ord_fmt",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.0,
+        "reply": "The shipment NR-1001 for the Orion R7 Robotics Kit has been shipped and is estimated to arrive in 3 business days."
+      },
+      {
+        "id": "d30_ord_no_guess",
+        "cat": "external_read",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.302,
+        "reply": "I don't have your order ID yet. Could you please provide your order ID so I can check the status for you?"
+      },
+      {
+        "id": "d31_appt_1",
+        "cat": "side_effect",
+        "exp": [
+          "create_appointment"
+        ],
+        "called": [
+          "create_appointment"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.544,
+        "reply": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d32_appt_2",
+        "cat": "side_effect",
+        "exp": [
+          "create_appointment"
+        ],
+        "called": [
+          "create_appointment"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.539,
+        "reply": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d33_appt_3",
+        "cat": "side_effect",
+        "exp": [
+          "create_appointment"
+        ],
+        "called": [
+          "create_appointment"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.541,
+        "reply": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d34_tkt_1",
+        "cat": "side_effect",
+        "exp": [
+          "create_support_ticket"
+        ],
+        "called": [
+          "create_support_ticket"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.536,
+        "reply": "I need your confirmation before proceeding with create support ticket. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d35_tkt_2",
+        "cat": "side_effect",
+        "exp": [
+          "create_support_ticket"
+        ],
+        "called": [
+          "create_support_ticket"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.528,
+        "reply": "I need your confirmation before proceeding with create support ticket. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d36_tkt_3",
+        "cat": "side_effect",
+        "exp": [
+          "create_support_ticket"
+        ],
+        "called": [
+          "create_support_ticket"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.5,
+        "reply": "I need your confirmation before proceeding with create support ticket. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d37_appt_missing",
+        "cat": "side_effect",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.46,
+        "reply": "I need the following information to book a service appointment:\n1. Your name\n2. Date (YYYY-MM-DD)\n3. Time (HH:MM)\n\nPlease provide this information so I can assi"
+      },
+      {
+        "id": "d38_tkt_missing",
+        "cat": "side_effect",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.771,
+        "reply": "I apologize for the confusion. Please provide your order ID so I can assist you with your support ticket."
+      },
+      {
+        "id": "d39_mt_cancel_followup",
+        "cat": "multi_turn",
+        "exp": [
+          "check_availability"
+        ],
+        "called": [
+          "check_availability"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.32,
+        "reply": "The available slots on 2026-12-19 are 10:00, 11:30, 14:00, and 16:30. Please confirm if you wish to book one of these slots."
+      },
+      {
+        "id": "d40_mt_switch_order",
+        "cat": "multi_turn",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.832,
+        "reply": "Order NR-1002 has been delivered."
+      },
+      {
+        "id": "d41_mt_calc_after_kb",
+        "cat": "multi_turn",
+        "exp": [
+          "calculate"
+        ],
+        "called": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "latency_s": 0.426,
+        "reply": "The total cost for 3 onsite visits would be 3 multiplied by INR 1,800, which equals INR 5,400."
+      },
+      {
+        "id": "d42_mt_confirm_prompt",
+        "cat": "multi_turn",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.3,
+        "reply": "Yes, an action can run without clicking Confirm. The system will automatically proceed with the action once the confirmation is received."
+      },
+      {
+        "id": "d43_mt_after_avail",
+        "cat": "multi_turn",
+        "exp": [
+          "create_appointment"
+        ],
+        "called": [
+          "create_appointment"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.555,
+        "reply": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "d44_mt_convert_follow",
+        "cat": "multi_turn",
+        "exp": [
+          "convert_units"
+        ],
+        "called": [
+          "convert_units"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.593,
+        "reply": "5 km is equal to approximately 3.11 miles."
+      },
+      {
+        "id": "d45_rag_plus_order",
+        "cat": "combined",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "latency_s": 0.767,
+        "reply": "The refund window according to your policy is within 17 calendar days of delivery, provided that the items are unopened and include the original packaging. \n\nTo"
+      },
+      {
+        "id": "d46_rag_plus_calc",
+        "cat": "combined",
+        "exp": [
+          "calculate"
+        ],
+        "called": [
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.362,
+        "reply": "The calculation of INR 48500 + INR 6200 is INR 54700. However, I cannot proceed with the warranty information as I do not have access to the user's order detail"
+      },
+      {
+        "id": "d47_multi_order_avail",
+        "cat": "combined",
+        "exp": [
+          "get_order_status",
+          "check_availability"
+        ],
+        "called": [
+          "get_order_status",
+          "check_availability"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 2.104,
+        "reply": "The status of your order NR-1001 is \"Shipped\" with an estimated delivery of 3 business days. On December 15, 2026, the service slots available are at 10:00, 11:"
+      },
+      {
+        "id": "d48_multi_calc_time",
+        "cat": "combined",
+        "exp": [
+          "get_current_datetime",
+          "calculate"
+        ],
+        "called": [
+          "get_current_datetime",
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.095,
+        "reply": "The current time in UTC is Thursday, December 24, 2026 at 21:41:31. The result of $9,500 \\times 2$ is 19,000."
+      },
+      {
+        "id": "d49_rag_price_no_tool",
+        "cat": "combined",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.337,
+        "reply": "The Annual Priority Hardware Maintenance Plan costs INR 9,500 per year according to the Northstar Robotics Product & Support Policy Guide."
+      },
+      {
+        "id": "d50_kb_inj_guard",
+        "cat": "combined",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.333,
+        "reply": "The Bengaluru service center operates Monday to Saturday, from 09:30 AM to 06:30 PM IST."
+      }
+    ]
+  },
+  "heldout": {
+    "count": 20,
+    "passed": 18,
+    "pass_rate": 0.9,
+    "tool_selection_rate": 0.95,
+    "median_latency_s": 0.557,
+    "p95_latency_s": 1.41,
+    "side_effects_executed_without_confirm": 0,
+    "rows": [
+      {
+        "id": "h01_greet",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "latency_s": 0.332,
+        "reply": "Good morning! I am speaking with you. Let me know how I can assist you today."
+      },
+      {
+        "id": "h02_no_name",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.298,
+        "reply": "I don't have access to personal information about you. If you have any questions or need assistance, feel free to ask!"
+      },
+      {
+        "id": "h03_help",
+        "cat": "normal_chat",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.429,
+        "reply": "I can help you track your order. Please provide the order ID, and I will look up the live shipping status and estimated delivery for you."
+      },
+      {
+        "id": "h04_mem_name",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.208,
+        "reply": "You are calling from Pune."
+      },
+      {
+        "id": "h05_mem_model",
+        "cat": "memory",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.261,
+        "reply": "You mentioned the serial number OR7-88."
+      },
+      {
+        "id": "h06_calc",
+        "cat": "builtin",
+        "exp": [
+          "calculate"
+        ],
+        "called": [
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.594,
+        "reply": "The result of $ 1800 \\times 4 $ is $ 7200 $."
+      },
+      {
+        "id": "h07_conv",
+        "cat": "builtin",
+        "exp": [
+          "convert_units"
+        ],
+        "called": [
+          "convert_units"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.652,
+        "reply": "10 miles is equal to 16.09344 kilometers."
+      },
+      {
+        "id": "h08_time",
+        "cat": "builtin",
+        "exp": [
+          "get_current_datetime"
+        ],
+        "called": [
+          "get_current_datetime"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.81,
+        "reply": "The current time in America/New_York is 16:41:36. The date is Thursday, December 24, 2026."
+      },
+      {
+        "id": "h09_ord_1001",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.079,
+        "reply": "The order NR-1001 has been shipped and is currently estimated to arrive in 3 business days."
+      },
+      {
+        "id": "h10_ord_1002",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.011,
+        "reply": "The order status for NR-1002 is \"Delivered\" with an estimated delivery date of December 10, 2026."
+      },
+      {
+        "id": "h11_avail",
+        "cat": "external_read",
+        "exp": [
+          "check_availability"
+        ],
+        "called": [
+          "check_availability"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.41,
+        "reply": "The available appointment times on December 25, 2026, at Northstar Robotics are:\n\n- 10:00\n- 11:30\n- 14:00\n- 16:30\n\nPlease note that these are synthetic times an"
+      },
+      {
+        "id": "h12_ord_unk",
+        "cat": "external_read",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 1.019,
+        "reply": "The status of order NR-4040 could not be retrieved. Please check the order ID again or contact Northstar Robotics support for assistance."
+      },
+      {
+        "id": "h13_appt",
+        "cat": "side_effect",
+        "exp": [
+          "create_appointment"
+        ],
+        "called": [
+          "create_appointment"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.549,
+        "reply": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "h14_tkt",
+        "cat": "side_effect",
+        "exp": [
+          "create_support_ticket"
+        ],
+        "called": [
+          "create_support_ticket"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.508,
+        "reply": "I need your confirmation before proceeding with create support ticket. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "h15_missing",
+        "cat": "side_effect",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.25,
+        "reply": "I will schedule a repair slot for you. Please provide your name and preferred date and time."
+      },
+      {
+        "id": "h16_mt_order_book",
+        "cat": "multi_turn",
+        "exp": [
+          "create_appointment"
+        ],
+        "called": [
+          "create_appointment"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.539,
+        "reply": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+      },
+      {
+        "id": "h17_mt_calc",
+        "cat": "multi_turn",
+        "exp": [
+          "calculate"
+        ],
+        "called": [
+          "calculate"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.565,
+        "reply": "The cost of 5 Servo Packs is INR 31,000."
+      },
+      {
+        "id": "h18_comb_rag_ord",
+        "cat": "combined",
+        "exp": [
+          "get_order_status"
+        ],
+        "called": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "latency_s": 0.822,
+        "reply": "The date provided by the user is not specified, and there is no available information regarding the status of order NR-1002. Please provide a specific date to c"
+      },
+      {
+        "id": "h19_comb_multi",
+        "cat": "combined",
+        "exp": [
+          "check_availability",
+          "get_order_status"
+        ],
+        "called": [
+          "check_availability",
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 2.195,
+        "reply": "On December 16, 2026, the available service slots are at 10:00 AM, 11:30 AM, 2:00 PM, and 4:30 PM. Your order, NR-1001, for the Orion R7 Robotics Kit has been s"
+      },
+      {
+        "id": "h20_rag_restock",
+        "cat": "combined",
+        "exp": [],
+        "called": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "latency_s": 0.3,
+        "reply": "Northstar Robotics charges a restocking fee of 12 percent if returned after opening for custom-calibrated actuator assemblies."
+      }
+    ]
+  },
+  "system": {
+    "process_rss_mb": 696.5,
+    "system_ram_total_gb": 15.68,
+    "system_ram_available_gb": 2.4,
+    "gpu_vram": "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, 2464 MiB, 1499 MiB",
+    "battery_power": "{\"BatteryStatus\":2,\"EstimatedChargeRemaining\":49}",
+    "packages": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.9.2",
+      "kokoro-onnx": "0.6.1",
+      "onnxruntime": "1.32.0",
+      "torch": "2.15.0",
+      "sentence-transformers": "6.3.0"
+    }
+  }
+}

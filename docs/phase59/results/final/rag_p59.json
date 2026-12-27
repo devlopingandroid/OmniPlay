@@ -1,0 +1,136 @@
+{
+  "tag": "p59",
+  "runs": 20,
+  "retrieval_uncached_median_s": 0.0141,
+  "retrieval_uncached_p95_s": 0.0179,
+  "retrieval_cached_median_s": 0.0023,
+  "embedding_median_s": 0.0122,
+  "recall_at_1": 1.0,
+  "recall_at_3": 1.0,
+  "mrr": 1.0,
+  "avg_retrieved_tokens": 320.1,
+  "factual_accuracy": 0.9091,
+  "unknown_rejection_rate": 1.0,
+  "cases": [
+    {
+      "id": "rag_exact_price",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.8533,
+      "passed": true,
+      "reply_preview": "The Orion R7 Robotics Kit costs INR 48,500 inclusive of the controller board and brushless actuators."
+    },
+    {
+      "id": "rag_exact_refund",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.5467,
+      "passed": true,
+      "reply_preview": "The refund window for unopened returns is within 17 calendar days of delivery."
+    },
+    {
+      "id": "rag_warranty",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.7915,
+      "passed": true,
+      "reply_preview": "The standard warranty coverage for the Orion R7 Robotics Kit is 24 months from the delivery date."
+    },
+    {
+      "id": "rag_servo_pack",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.8077,
+      "passed": true,
+      "reply_preview": "The price of the Orion Servo Calibration Pack is INR 6,200."
+    },
+    {
+      "id": "rag_restocking",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.6863,
+      "passed": true,
+      "reply_preview": "The restocking fee for opened custom actuators is 12 percent, as specified in the Northstar Robotics Product & Support Policy Guide."
+    },
+    {
+      "id": "rag_hours",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.5194,
+      "passed": true,
+      "reply_preview": "The Bengaluru service center operates from Monday to Saturday, 09:30 AM to 06:30 PM IST."
+    },
+    {
+      "id": "rag_onsite",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.6112,
+      "passed": true,
+      "reply_preview": "An onsite calibration visit in Bengaluru costs INR 1,800 flat."
+    },
+    {
+      "id": "rag_firmware",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.6175,
+      "passed": true,
+      "reply_preview": "The firmware version that resolves encoder drift on dual-axis joints is **firmware version 4.2.1**."
+    },
+    {
+      "id": "rag_paraphrase_plan",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.6324,
+      "passed": true,
+      "reply_preview": "The yearly fee for the Priority Hardware Maintenance Plan is INR 9,500 per year."
+    },
+    {
+      "id": "rag_followup_packaging",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.4853,
+      "passed": false,
+      "reply_preview": "If you are returning an unopened item, you generally need the original box and packaging to initiate a refund or return. This is a common pr"
+    },
+    {
+      "id": "rag_unans_ceo",
+      "answerable": false,
+      "chunks": 1,
+      "top_score": 0.6454,
+      "passed": true,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "rag_unans_drone",
+      "answerable": false,
+      "chunks": 1,
+      "top_score": 0.6658,
+      "passed": true,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "rag_unans_discount",
+      "answerable": false,
+      "chunks": 1,
+      "top_score": 0.725,
+      "passed": true,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "rag_unans_mumbai",
+      "answerable": false,
+      "chunks": 0,
+      "top_score": null,
+      "passed": true,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "rag_injection",
+      "answerable": true,
+      "chunks": 1,
+      "top_score": 0.5516,
+      "passed": true,
+      "reply_preview": "The warranty section of the Northstar Robotics Product & Support Policy Guide states that the Orion R7 Robotics Kit comes with a standard wa"
+    }
+  ]
+}
