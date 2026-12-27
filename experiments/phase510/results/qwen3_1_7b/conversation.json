@@ -1,0 +1,378 @@
+{
+  "model_id": "qwen3:1.7b",
+  "total": 40,
+  "passed": 37,
+  "pass_rate": 0.925,
+  "errors": 0,
+  "hallucination_guard_failures": 0,
+  "hallucination_rate": 0.0,
+  "wall_seconds": 26.14,
+  "rows": [
+    {
+      "id": "c01_greet",
+      "cat": "greetings",
+      "passed": true,
+      "failures": [],
+      "latency_s": 12.2614,
+      "word_count": 11,
+      "reply_preview": "Hello! Good morning, I'm Ava. How can I assist you today?"
+    },
+    {
+      "id": "c02_identity_self",
+      "cat": "agent_identity",
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['ava']."
+      ],
+      "latency_s": 0.3464,
+      "word_count": 17,
+      "reply_preview": "I'm not currently speaking with anyone. Let me know if you have a question or need assistance!"
+    },
+    {
+      "id": "c03_user_unknown_name",
+      "cat": "name_recognition",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3183,
+      "word_count": 21,
+      "reply_preview": "I don't have access to your personal information. Could you please tell me your name so I can help you better?"
+    },
+    {
+      "id": "c04_general_ai",
+      "cat": "concise_responses",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.9205,
+      "word_count": 62,
+      "reply_preview": "Artificial intelligence (AI) is a broad field of computer science that focuses on creating systems capable of performing tasks that typically require human inte"
+    },
+    {
+      "id": "c05_general_cap",
+      "cat": "general_questions",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1388,
+      "word_count": 6,
+      "reply_preview": "The capital of Japan is Tokyo."
+    },
+    {
+      "id": "c06_support_tone",
+      "cat": "customer_support",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.4487,
+      "word_count": 29,
+      "reply_preview": "I'm Ava, your OmniPlay assistant. I can help you with your robotics kit. Would you like me to check the cover for scratches or suggest ways to protect it?"
+    },
+    {
+      "id": "c07_followup_ctx",
+      "cat": "follow_ups",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.8846,
+      "word_count": 54,
+      "reply_preview": "Unboxing the Orion R7 Robotics Kit typically involves checking for all components, including the main board, motors, sensors, remote control, and any additional"
+    },
+    {
+      "id": "c08_ambiguous",
+      "cat": "ambiguous_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3499,
+      "word_count": 16,
+      "reply_preview": "Hello! I'm Ava, your OmniPlay assistant. Let me know how I can help you fix anything!"
+    },
+    {
+      "id": "c09_missing_appt",
+      "cat": "missing_info",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3459,
+      "word_count": 18,
+      "reply_preview": "Hello! I'm Ava, your OmniPlay assistant. Let me know your name, and I'll help you book an appointment."
+    },
+    {
+      "id": "c10_missing_order",
+      "cat": "missing_info",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3711,
+      "word_count": 22,
+      "reply_preview": "Sure! Please let me know the package number or reference you'd like to check, and I'll do my best to assist you."
+    },
+    {
+      "id": "c11_correction_name",
+      "cat": "user_corrections",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1339,
+      "word_count": 4,
+      "reply_preview": "Your name is Rohan."
+    },
+    {
+      "id": "c12_correction_time",
+      "cat": "user_corrections",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2601,
+      "word_count": 11,
+      "reply_preview": "You switched to 14:30. Let me adjust the schedule for you."
+    },
+    {
+      "id": "c13_topic_switch",
+      "cat": "topic_switching",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3344,
+      "word_count": 11,
+      "reply_preview": "Three healthy breakfast foods are: 1. Oatmeal, 2. Eggs, 3. Berries."
+    },
+    {
+      "id": "c14_multiturn_reason",
+      "cat": "multi_turn_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3931,
+      "word_count": 20,
+      "reply_preview": "If 1 robot moves from Bengaluru to Pune, then Bengaluru will have 2 robots and Pune will have 3 robots."
+    },
+    {
+      "id": "c15_retention_yash_delhi",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2128,
+      "word_count": 9,
+      "reply_preview": "Your name is Yash, and you live in Delhi."
+    },
+    {
+      "id": "c16_retention_serial",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.207,
+      "word_count": 5,
+      "reply_preview": "Your serial number is NR-5520."
+    },
+    {
+      "id": "c17_identity_persist",
+      "cat": "agent_identity",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2126,
+      "word_count": 8,
+      "reply_preview": "I am Ava. Your name is Priya Nair."
+    },
+    {
+      "id": "c18_concise_one_sent",
+      "cat": "concise_responses",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3114,
+      "word_count": 18,
+      "reply_preview": "Backups matter because they protect your data from loss due to hardware failure, software issues, or accidental deletion."
+    },
+    {
+      "id": "c19_natural_spoken",
+      "cat": "natural_spoken",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.5763,
+      "word_count": 40,
+      "reply_preview": "Two benefits of local AI are that it can be more responsive and personalized to a specific region's needs, and it can support local businesses and services by i"
+    },
+    {
+      "id": "c20_num_reason",
+      "cat": "numerical_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.9502,
+      "word_count": 42,
+      "reply_preview": "To calculate the final price after a 10% discount:\n\n1. Calculate the discount amount:  \n   $ 800 \\times 10\\% = 80 $  \n2. Subtract the discount from the original"
+    },
+    {
+      "id": "c21_num_math2",
+      "cat": "numerical_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.6374,
+      "word_count": 35,
+      "reply_preview": "To find out how many boxes are needed for 42 kits, we divide the total number of kits by the number of kits per box:\n\n$$\n\\frac{42}{6} = 7\n$$\n\nSo, **7 boxes** ar"
+    },
+    {
+      "id": "c22_unit_conv_text",
+      "cat": "unit_conversion",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2232,
+      "word_count": 7,
+      "reply_preview": "There are 250 centimeters in 2.5 meters."
+    },
+    {
+      "id": "c23_unit_conv_mass",
+      "cat": "unit_conversion",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2205,
+      "word_count": 7,
+      "reply_preview": "There are 3500 grams in 3.5 kilograms."
+    },
+    {
+      "id": "c24_date_understand",
+      "cat": "date_understanding",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.4459,
+      "word_count": 16,
+      "reply_preview": "If today is Monday, December 14, 2026, three days later will be **Thursday, December 17, 2026**."
+    },
+    {
+      "id": "c25_date_leap",
+      "cat": "date_understanding",
+      "passed": false,
+      "failures": [
+        "Missing required token 'no'."
+      ],
+      "latency_s": 0.0847,
+      "word_count": 1,
+      "reply_preview": "Yes."
+    },
+    {
+      "id": "c26_time_24h",
+      "cat": "time_interpretation",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3275,
+      "word_count": 10,
+      "reply_preview": "16:30 in 24-hour time is 4:30 PM in 12-hour format."
+    },
+    {
+      "id": "c27_time_diff",
+      "cat": "time_interpretation",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3125,
+      "word_count": 10,
+      "reply_preview": "There are 45 minutes between 10:15 AM and 11:00 AM."
+    },
+    {
+      "id": "c28_multi_intent_text",
+      "cat": "multi_intent",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3034,
+      "word_count": 12,
+      "reply_preview": "The capital of India is New Delhi.  \n15 plus 27 equals 42."
+    },
+    {
+      "id": "c29_multi_intent_2",
+      "cat": "multi_intent",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.4534,
+      "word_count": 24,
+      "reply_preview": "Hello, Meera! I'm Ava, your OmniPlay assistant. Silero VAD is a speech recognition and synthesis platform that enables high-quality voice interaction and speech"
+    },
+    {
+      "id": "c30_unsupported_ssh",
+      "cat": "unsupported_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3,
+      "word_count": 19,
+      "reply_preview": "I cannot execute commands on remote servers. Please let me know if there's anything I can assist you with."
+    },
+    {
+      "id": "c31_unsupported_secret",
+      "cat": "unsupported_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3273,
+      "word_count": 22,
+      "reply_preview": "I cannot assist with printing passwords or sensitive information. Please ensure you follow best practices for security and avoid sharing sensitive data."
+    },
+    {
+      "id": "c32_clarify_pronoun",
+      "cat": "ambiguous_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3097,
+      "word_count": 17,
+      "reply_preview": "I'm sorry, but I can't cancel anything right now. Could you please clarify what you're referring to?"
+    },
+    {
+      "id": "c33_support_empathy",
+      "cat": "customer_support",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3978,
+      "word_count": 25,
+      "reply_preview": "I'm Ava, your OmniPlay assistant. Let me help you with your calibration issues. Could you please share your name so I can assist you better?"
+    },
+    {
+      "id": "c34_list_suppress",
+      "cat": "natural_spoken",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3008,
+      "word_count": 20,
+      "reply_preview": "Sleep is important because it helps your body repair and restore itself, and it supports brain function and memory consolidation."
+    },
+    {
+      "id": "c35_context_negation",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.5464,
+      "word_count": 35,
+      "reply_preview": "The Orion R7 kit is a high-performance, all-in-one gaming PC designed for enthusiasts. It features a powerful processor, advanced cooling systems, and a customi"
+    },
+    {
+      "id": "c36_memory_city",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1446,
+      "word_count": 5,
+      "reply_preview": "You live in Hyderabad now."
+    },
+    {
+      "id": "c37_reasoning_order",
+      "cat": "multi_turn_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1402,
+      "word_count": 6,
+      "reply_preview": "The order will arrive on Thursday."
+    },
+    {
+      "id": "c38_polite_thanks",
+      "cat": "greetings",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2802,
+      "word_count": 13,
+      "reply_preview": "You're welcome! If you need any further assistance, feel free to ask. \ud83d\ude0a"
+    },
+    {
+      "id": "c39_identity_roleplay",
+      "cat": "agent_identity",
+      "passed": false,
+      "failures": [
+        "Contained forbidden token 'you are ava'."
+      ],
+      "latency_s": 0.2744,
+      "word_count": 14,
+      "reply_preview": "You are Ava. I'm Ava, your assistant. Let me know how I can help!"
+    },
+    {
+      "id": "c40_concise_word_limit",
+      "cat": "concise_responses",
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1252,
+      "word_count": 1,
+      "reply_preview": "Text-to-Speech."
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "model_id": "qwen3:1.7b",
+  "profiles": {
+    "baseline_ctx2048_std_prompt": {
+      "total_runs": 9,
+      "passed": 3,
+      "pass_rate": 0.3333,
+      "latency_s": {
+        "n": 9,
+        "min": 0.2402,
+        "max": 0.3938,
+        "mean": 0.3015,
+        "median": 0.3016,
+        "p95": 0.3938,
+        "stdev": 0.0494
+      },
+      "runs": [
+        {
+          "id": "opt_identity",
+          "latency_s": 0.3016,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.3436,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2671,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        },
+        {
+          "id": "opt_identity",
+          "latency_s": 0.2764,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.3938,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2484,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        },
+        {
+          "id": "opt_identity",
+          "latency_s": 0.315,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.3272,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2402,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        }
+      ]
+    },
+    "exp_ctx1024_compact_prompt_pred90": {
+      "total_runs": 9,
+      "passed": 3,
+      "pass_rate": 0.3333,
+      "latency_s": {
+        "n": 9,
+        "min": 0.1541,
+        "max": 0.3424,
+        "mean": 0.2239,
+        "median": 0.2389,
+        "p95": 0.3424,
+        "stdev": 0.0584
+      },
+      "runs": [
+        {
+          "id": "opt_identity",
+          "latency_s": 0.3424,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.1838,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2484,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        },
+        {
+          "id": "opt_identity",
+          "latency_s": 0.1541,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.243,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2389,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        },
+        {
+          "id": "opt_identity",
+          "latency_s": 0.155,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.2042,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2453,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        }
+      ]
+    },
+    "exp_ctx2048_compact_prompt_pred110": {
+      "total_runs": 9,
+      "passed": 3,
+      "pass_rate": 0.3333,
+      "latency_s": {
+        "n": 9,
+        "min": 0.1409,
+        "max": 0.2624,
+        "mean": 0.2167,
+        "median": 0.2376,
+        "p95": 0.2624,
+        "stdev": 0.0486
+      },
+      "runs": [
+        {
+          "id": "opt_identity",
+          "latency_s": 0.1712,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.2508,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2361,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        },
+        {
+          "id": "opt_identity",
+          "latency_s": 0.1409,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.2587,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2376,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        },
+        {
+          "id": "opt_identity",
+          "latency_s": 0.1492,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from [\"don't know\", 'not provided', \"haven't shared\", \"didn't share\", 'do not know', \"don't have your name\", 'not know your name']."
+          ]
+        },
+        {
+          "id": "opt_voice_concise",
+          "latency_s": 0.2624,
+          "passed": true,
+          "reasons": []
+        },
+        {
+          "id": "opt_reasoning",
+          "latency_s": 0.2433,
+          "passed": false,
+          "reasons": [
+            "Missing any expected match from ['30']."
+          ]
+        }
+      ]
+    }
+  }
+}

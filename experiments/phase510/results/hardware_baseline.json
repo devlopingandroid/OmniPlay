@@ -1,0 +1,17 @@
+{
+  "process_rss_mb": 473.2,
+  "system_cpu_pct": 0.0,
+  "system_ram_total_gb": 15.68,
+  "system_ram_available_gb": 2.93,
+  "disk_free_gb": 21.67,
+  "battery_pct": 62,
+  "ac_plugged": false,
+  "gpu": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_total_mib": 4096,
+    "vram_used_mib": 0,
+    "vram_free_mib": 3962,
+    "gpu_util_pct": 0
+  },
+  "ollama_ps": []
+}

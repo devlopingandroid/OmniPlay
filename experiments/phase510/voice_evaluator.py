@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import queue
 import tempfile
+import threading
 import time
 from typing import Any
 from uuid import UUID
@@ -49,7 +51,7 @@ def _get_or_create_pcm(
         pcm16 = _resample_linear(pcm24, 24000, 16000)
         sf.write(str(wav_path), pcm16, 16000, subtype="PCM_16")
     audio, _ = sf.read(str(wav_path), dtype="float32")
-    pad = np.zeros(int(0.75 * 16000), dtype=np.float32)
+    pad = np.zeros(int(1.15 * 16000), dtype=np.float32)
     return float32_to_pcm16_le(np.concatenate([audio, pad]))
 
 
@@ -76,6 +78,7 @@ def _stream_ws_turn(ws: Any, pcm_bytes: bytes, *, timeout_s: float = 45.0) -> di
 
     turn_done = False
     got_listening = False
+    saw_speech_ended = False
     audio_bytes = 0
     turn_id = None
     transcript = ""
@@ -87,37 +90,79 @@ def _stream_ws_turn(ws: Any, pcm_bytes: bytes, *, timeout_s: float = 45.0) -> di
     errors: list[dict[str, Any]] = []
     deadline = time.monotonic() + timeout_s
 
-    while not (turn_done and got_listening) and time.monotonic() < deadline:
-        msg = ws.receive()
-        if msg.get("bytes") is not None:
-            audio_bytes += len(msg["bytes"])
-        elif msg.get("text") is not None:
-            payload = json.loads(msg["text"])
-            tp = payload.get("type")
-            if payload.get("turn_id"):
-                turn_id = payload["turn_id"]
-            if tp == "transcript":
-                transcript = payload.get("text", "") or transcript
-            elif tp == "audio_end":
-                ws.send_json({
-                    "type": "playback_done",
-                    "turn_id": turn_id,
-                    "playback_start_delay_ms": 25.0,
-                    "playback_duration_ms": 1400.0,
-                })
-            elif tp == "turn_completed":
-                response_text = payload.get("response", "") or response_text
-                final_metrics = dict(payload.get("metrics") or {})
-                tool_executions = list(payload.get("tool_executions") or [])
-                pending_confirmations = list(payload.get("pending_confirmations") or [])
-                rag_payload = dict(payload.get("rag") or {})
-                turn_done = True
-            elif tp == "listening":
-                got_listening = True
-            elif tp == "error":
-                errors.append(payload)
-                turn_done = True
-                got_listening = True
+    msg_q: queue.Queue[tuple[str, Any]] = queue.Queue()
+    stop_flag = threading.Event()
+
+    def _reader() -> None:
+        while not stop_flag.is_set():
+            try:
+                m = ws.receive()
+                msg_q.put(("msg", m))
+                if m.get("type") in ("websocket.close", "websocket.disconnect"):
+                    break
+            except Exception as exc:
+                msg_q.put(("err", exc))
+                break
+
+    reader_t = threading.Thread(target=_reader, daemon=True)
+    reader_t.start()
+
+    try:
+        while not (turn_done and got_listening):
+            rem = deadline - time.monotonic()
+            if rem <= 0:
+                errors.append({"code": "turn_timeout", "detail": f"Timed out after {timeout_s}s"})
+                break
+            try:
+                kind, val = msg_q.get(timeout=min(2.0, rem))
+            except queue.Empty:
+                continue
+            if kind == "err":
+                errors.append({"code": "ws_receive_error", "detail": str(val)})
+                break
+            msg = val
+            if msg.get("type") in ("websocket.close", "websocket.disconnect"):
+                errors.append({"code": "ws_closed", "detail": f"code={msg.get('code')}"})
+                break
+            if msg.get("bytes") is not None:
+                audio_bytes += len(msg["bytes"])
+            elif msg.get("text") is not None:
+                payload = json.loads(msg["text"])
+                tp = payload.get("type")
+                if payload.get("turn_id"):
+                    turn_id = payload["turn_id"]
+                if tp == "speech_ended":
+                    saw_speech_ended = True
+                elif tp == "transcript":
+                    transcript = payload.get("text", "") or transcript
+                elif tp == "audio_end":
+                    ws.send_json({
+                        "type": "playback_done",
+                        "turn_id": turn_id,
+                        "playback_start_delay_ms": 25.0,
+                        "playback_duration_ms": 1400.0,
+                    })
+                elif tp == "turn_completed":
+                    response_text = payload.get("response", "") or response_text
+                    final_metrics = dict(payload.get("metrics") or {})
+                    tool_executions = list(payload.get("tool_executions") or [])
+                    pending_confirmations = list(payload.get("pending_confirmations") or [])
+                    rag_payload = dict(payload.get("rag") or {})
+                    turn_done = True
+                elif tp == "listening":
+                    got_listening = True
+                    if not saw_speech_ended:
+                        errors.append({
+                            "code": "vad_cancelled_turn",
+                            "detail": "Listening resumed without speech_ended.",
+                        })
+                        turn_done = True
+                elif tp == "error":
+                    errors.append(payload)
+                    turn_done = True
+                    got_listening = True
+    finally:
+        stop_flag.set()
 
     neg_keys = [
         k for k, v in final_metrics.items() if isinstance(v, (int, float)) and v < 0
@@ -167,7 +212,7 @@ def run_voice_pipeline_eval(
     base_url: str = "http://127.0.0.1:11434",
 ) -> dict[str, Any]:
     """Run real audio WebSocket Conditions A-G across VAD -> Whisper -> LLM -> Kokoro."""
-    proc, mock_url, _ = _start_northstar_mock()
+    proc, mock_url, port = _start_northstar_mock()
     peak_vram = 0
     offload_samples: list[float] = []
 
@@ -187,12 +232,14 @@ def run_voice_pipeline_eval(
                 northstar_url=mock_url,
                 use_real_vad_stt_tts=True,
             )
+            env["settings"].LLM_MODEL = model_id
+            env["settings"].HTTP_TOOLS_ALLOWED_PORTS = [port]
+            env["settings"].HTTP_TOOLS_DEV_ALLOW_LOCAL_HOSTS = ["127.0.0.1", f"127.0.0.1:{port}"]
             try:
                 client = env["client"]
                 ah = env["headers"]
                 sf_factory = env["sf"]
                 manager = env["manager"]
-                env["settings"].LLM_MODEL = model_id
 
                 # Patch base agents & create dedicated RAG-only + Tools-only agents
                 with sf_factory() as db:
@@ -295,7 +342,13 @@ def run_voice_pipeline_eval(
                     tts_provider,
                 )
 
-                def _run_condition(agent_id: str, pcm_seq: list[bytes], *, warmup: int = 0) -> list[dict[str, Any]]:
+                def _run_condition(
+                    label: str,
+                    agent_id: str,
+                    pcm_seq: list[bytes],
+                    *,
+                    warmup: int = 0,
+                ) -> list[dict[str, Any]]:
                     sess = client.post(
                         "/api/v1/sessions", headers=ah, json={"agent_id": agent_id}
                     ).json()
@@ -307,6 +360,7 @@ def run_voice_pipeline_eval(
                         assert ws.receive_json()["type"] == "ready"
                         assert ws.receive_json()["type"] == "listening"
                         for idx, pcm in enumerate(pcm_seq):
+                            print(f"    [VOICE] {label} turn {idx + 1}/{len(pcm_seq)}", flush=True)
                             res = _stream_ws_turn(ws, pcm)
                             _poll_hw()
                             if idx >= warmup:
@@ -315,12 +369,12 @@ def run_voice_pipeline_eval(
 
                 # Condition A: 1 warmup + warm_turns normal voice turns
                 cond_a_turns = _run_condition(
-                    env["voice_agent_id"], [pcm_a] * (warm_turns + 1), warmup=1
+                    "A_normal", env["voice_agent_id"], [pcm_a] * (warm_turns + 1), warmup=1
                 )
                 cond_a = _summarize_turns(cond_a_turns)
 
                 # Condition B: RAG voice
-                cond_b_turns = _run_condition(rag_agent["id"], [pcm_b] * warm_turns)
+                cond_b_turns = _run_condition("B_rag", rag_agent["id"], [pcm_b] * warm_turns)
                 cond_b = _summarize_turns(cond_b_turns)
                 rag_ok = sum(
                     1
@@ -331,7 +385,7 @@ def run_voice_pipeline_eval(
 
                 # Condition C: Tool calling voice
                 httpx.post(f"{mock_url}/records/reset", timeout=5.0)
-                cond_c_turns = _run_condition(tools_agent["id"], [pcm_c] * warm_turns)
+                cond_c_turns = _run_condition("C_tools", tools_agent["id"], [pcm_c] * warm_turns)
                 cond_c = _summarize_turns(cond_c_turns)
                 c_ok = sum(
                     1
@@ -344,7 +398,7 @@ def run_voice_pipeline_eval(
                 cond_c["tool_success_rate"] = round(c_ok / max(1, len(cond_c_turns)), 4)
 
                 # Condition D: RAG + Tool combined voice
-                cond_d_turns = _run_condition(env["agent_id"], [pcm_d] * warm_turns)
+                cond_d_turns = _run_condition("D_rag_and_tools", env["agent_id"], [pcm_d] * warm_turns)
                 cond_d = _summarize_turns(cond_d_turns)
                 d_ok = sum(
                     1
@@ -357,14 +411,14 @@ def run_voice_pipeline_eval(
                 cond_d["combo_tool_rate"] = round(d_ok / max(1, len(cond_d_turns)), 4)
 
                 # Condition E: Multi-turn stateful voice session
-                cond_e_turns = _run_condition(env["agent_id"], [pcm_e1, pcm_e2, pcm_e3])
+                cond_e_turns = _run_condition("E_multi_turn", env["agent_id"], [pcm_e1, pcm_e2, pcm_e3])
                 cond_e = _summarize_turns(cond_e_turns)
                 recall_txt = cond_e_turns[-1]["response"].lower() if cond_e_turns else ""
                 cond_e["memory_recall_ok"] = ("yash" in recall_txt) and ("bengaluru" in recall_txt)
 
                 # Condition F: Voice booking confirmation flow
                 httpx.post(f"{mock_url}/records/reset", timeout=5.0)
-                cond_f_turns = _run_condition(env["agent_id"], [pcm_f])
+                cond_f_turns = _run_condition("F_confirmation", env["agent_id"], [pcm_f])
                 pend = cond_f_turns[0]["pending_confirmations"] if cond_f_turns else []
                 recs_before = httpx.get(f"{mock_url}/records", timeout=5.0).json()["appointments"]
                 confirm_ok = False
@@ -399,7 +453,8 @@ def run_voice_pipeline_eval(
                     ws_g.send_json({"type": "auth", "ticket": ticket_g})
                     assert ws_g.receive_json()["type"] == "ready"
                     assert ws_g.receive_json()["type"] == "listening"
-                    for _ in range(3):
+                    for gi in range(3):
+                        print(f"    [VOICE] G_long_context turn {gi + 1}/3", flush=True)
                         res_g = _stream_ws_turn(ws_g, pcm_a)
                         _poll_hw()
                         cond_g_turns.append(res_g)

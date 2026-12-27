@@ -1,0 +1,78 @@
+{
+  "ollama_version": "0.40.26",
+  "installed_tags": [
+    "qwen3:1.7b"
+  ],
+  "candidates": {
+    "qwen3:1.7b": {
+      "model_id": "qwen3:1.7b",
+      "slug": "qwen3_1_7b",
+      "display_name": "Qwen3 1.7B",
+      "parameters_label": "2.0B (Qwen3-1.7B)",
+      "expected_quantization": "Q4_K_M",
+      "estimated_download_gb": 1.4,
+      "native_tools_expected": true,
+      "supports_think_flag": true,
+      "default_context_length": 40960,
+      "license_id": "Apache-2.0",
+      "commercial_friendly": true,
+      "notes": "Current OmniPlay production default; supports native tools and think=false.",
+      "installed": true,
+      "status": "READY",
+      "disk_bytes": 1359293444,
+      "live_details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "2.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "live_capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ]
+    },
+    "qwen2.5:3b": {
+      "model_id": "qwen2.5:3b",
+      "slug": "qwen2_5_3b",
+      "display_name": "Qwen2.5 3B",
+      "parameters_label": "3.09B",
+      "expected_quantization": "Q4_K_M",
+      "estimated_download_gb": 1.9,
+      "native_tools_expected": true,
+      "supports_think_flag": false,
+      "default_context_length": 32768,
+      "license_id": "Qwen Research License Agreement (Non-Commercial)",
+      "commercial_friendly": false,
+      "notes": "3B Qwen2.5 variant carries Qwen Research non-commercial license.",
+      "installed": false,
+      "status": "UNAVAILABLE_NOT_INSTALLED",
+      "disk_bytes": null,
+      "live_details": null,
+      "live_capabilities": null
+    },
+    "qwen3:4b": {
+      "model_id": "qwen3:4b",
+      "slug": "qwen3_4b",
+      "display_name": "Qwen3 4B",
+      "parameters_label": "4.0B",
+      "expected_quantization": "Q4_K_M",
+      "estimated_download_gb": 2.5,
+      "native_tools_expected": true,
+      "supports_think_flag": true,
+      "default_context_length": 40960,
+      "license_id": "Apache-2.0",
+      "commercial_friendly": true,
+      "notes": "Higher-capacity Apache-2.0 model; tight fit alongside CUDA Whisper on 4 GB VRAM.",
+      "installed": false,
+      "status": "UNAVAILABLE_NOT_INSTALLED",
+      "disk_bytes": null,
+      "live_details": null,
+      "live_capabilities": null
+    }
+  }
+}
