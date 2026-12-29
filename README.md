@@ -815,3 +815,17 @@ Authenticated Turn (Chat / SSE / Voice REST / WS /ws/voice/{session_id})
   .\.venv\Scripts\python.exe -m pytest tests -v
   .\.venv\Scripts\python.exe experiments\phase58_benchmark.py --stage e2e-ws --tag final
   ```
+
+---
+
+## Phase 5.10 — Local LLM Benchmarking & Evaluation Suite
+
+- **Modular Evaluation Harness (`experiments/phase510/`):** Added reproducible multi-stage LLM evaluation modules (`benchmark_runner.py`, `latency_evaluator.py`, `conversation_evaluator.py`, `tool_evaluator.py`, `rag_evaluator.py`, `multilingual_evaluator.py`, `voice_evaluator.py`, `resource_monitor.py`, `scoring.py`, `report_generator.py`) with frozen BGE-small RAG evidence, deterministic datasets (`datasets/conversation_40.json`, `datasets/rag_25.json`, `datasets/hindi_hinglish_18.json`), and isolated Northstar mock execution.
+- **Evaluated `qwen3:1.7b` Baseline (`Apache-2.0`, `Q4_K_M`, `think=false`, `ctx=2048`):**
+  - Raw LLM (100 runs): `0.0623s` median TTFT, `0.3378s` median total, `97.06 tok/s` median, `100%` GPU offload (`1717 MiB` peak VRAM @ `ctx=4096`).
+  - Intelligence & Tools: `92.5%` conversational (`37/40`, `0` hallucination-guard failures), `94.0%` Dev / `90.0%` Held-out tool completion (`96.0%` / `95.0%` tool selection, `0` unconfirmed side effects), `84.0%` RAG answer pass (`21/25`), `88.89%` Hindi/Hinglish text pass (`16/18`).
+  - Reports & Artifacts: [`docs/phase510/`](docs/phase510/), [`experiments/phase510/results/summary.json`](experiments/phase510/results/summary.json), [`experiments/phase510/results/model_comparison.csv`](experiments/phase510/results/model_comparison.csv) (`qwen2.5:3b` and `qwen3:4b` remain `UNVERIFIED` pending explicit user approval to pull weights).
+
+  ```powershell
+  .\.venv\Scripts\python.exe experiments\phase510\benchmark_runner.py --models qwen3:1.7b qwen2.5:3b qwen3:4b --raw-runs 10 --voice-turns 5 --resume
+  ```
