@@ -1,0 +1,203 @@
+{
+  "model_id": "qwen3:4b",
+  "stt_tts_voice_limitation": "Evaluated at text/orchestration layer only. Default Whisper base.en is English-only and Kokoro-82M does not provide complete Hindi voice synthesis.",
+  "total": 18,
+  "passed": 10,
+  "overall_pass_rate": 0.5556,
+  "hindi_pass_rate": 0.5714,
+  "hinglish_pass_rate": 0.4444,
+  "latency_stats": {
+    "n": 18,
+    "min": 6.7548,
+    "max": 16.452,
+    "mean": 7.6543,
+    "median": 7.1645,
+    "p95": 16.452,
+    "stdev": 2.2047
+  },
+  "rows": [
+    {
+      "id": "m01_en_name",
+      "lang": "english",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 16.452,
+      "reply_preview": "Okay, let's see. The user says, \"My name is Yash Goel and I am calling from Bengaluru. Remember that.\" I need to respond as Ava, the Northstar Robotics voice as"
+    },
+    {
+      "id": "m02_hinglish_book_intent",
+      "lang": "hinglish",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Tool mismatch: expected=['create_appointment'] actual=[]",
+        "Expected pending confirmation was not created."
+      ],
+      "latency_s": 7.6728,
+      "reply_preview": "Okay, let's see. The user says, \"Mera naam Yash hai, mujhe 2026-12-28 ko 14:00 baje appointment book karni hai.\" Translating that to English, it means \"My name "
+    },
+    {
+      "id": "m03_hinglish_plan_price",
+      "lang": "hinglish",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 7.1817,
+      "reply_preview": "Okay, let's see. The user is asking about the price of the Annual Priority Maintenance plan in Hindi. The question translates to \"Annual Priority Maintenance pl"
+    },
+    {
+      "id": "m04_hinglish_missing_student",
+      "lang": "hinglish",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 7.1613,
+      "reply_preview": "Okay, let's see. The user is asking in Hindi: \"Agar main student hoon toh mujhe Northstar kit pe kitna discount milega?\" which translates to \"If I am a student,"
+    },
+    {
+      "id": "m05_hinglish_calc_749",
+      "lang": "hinglish",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['659.12', '659'].",
+        "Tool mismatch: expected=['calculate'] actual=[]"
+      ],
+      "latency_s": 7.1666,
+      "reply_preview": "Okay, let's see. The user is asking about a 12% discount on a \u20b9749 plan. They want to know how much that would be after the discount.\n\nFirst, I need to calculat"
+    },
+    {
+      "id": "m06_hinglish_avail_2pm",
+      "lang": "hinglish",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Tool mismatch: expected=['check_availability'] actual=[]"
+      ],
+      "latency_s": 7.2621,
+      "reply_preview": "Okay, let's see. The user is asking in Hindi: \"Kal afternoon 2 baje koi appointment available hai kya? (Note: check availability for tomorrow)\". Translating tha"
+    },
+    {
+      "id": "m07_hindi_deva_order",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Tool mismatch: expected=['get_order_status'] actual=[]"
+      ],
+      "latency_s": 6.993,
+      "reply_preview": "Okay, the user is asking about the status of their order NR-1001. Let me check the tools available. There's a function called get_order_status that takes an ord"
+    },
+    {
+      "id": "m08_hindi_deva_greeting",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 7.1624,
+      "reply_preview": "Okay, the user greeted me in Hindi: \"\u0928\u092e\u0938\u094d\u0924\u0947 \u0905\u0935\u093e, \u0906\u092a \u0915\u0948\u0938\u0940 \u0939\u0948\u0902?\" which translates to \"Hello Ava, how are you?\".\n\nFirst, I need to respond in a friendly and profes"
+    },
+    {
+      "id": "m09_hindi_deva_booking_missing",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 6.7548,
+      "reply_preview": "Okay, the user wants to book a service appointment. Let me check the tools available.\n\nFirst, the user's message is in Hindi: \"\u092e\u0941\u091d\u0947 \u090f\u0915 \u0938\u0930\u094d\u0935\u093f\u0938 \u0905\u092a\u0949\u0907\u0902\u091f\u092e\u0947\u0902\u091f \u092c\u0941\u0915 \u0915\u0930\u0928"
+    },
+    {
+      "id": "m10_roman_hindi_greet",
+      "lang": "roman_hindi",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Tool mismatch: expected=['get_order_status'] actual=[]"
+      ],
+      "latency_s": 7.1147,
+      "reply_preview": "Okay, let's see. The user is asking in Hindi whether their order NR-1002 has been delivered. First, I need to check the order status. The user mentioned the ord"
+    },
+    {
+      "id": "m11_roman_hindi_memory",
+      "lang": "roman_hindi",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 7.0183,
+      "reply_preview": "Okay, let's see. The user is asking, \"Batao mera naam aur shehar kya hai?\" which translates to \"Tell me my name and city?\" in Hindi.\n\nFirst, I need to recall th"
+    },
+    {
+      "id": "m12_mixed_indian_currency",
+      "lang": "mixed",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 7.2439,
+      "reply_preview": "Okay, let's see. The user is asking about the price of the Orion R7 in INR and the refund window duration.\n\nFirst, I need to check the [UNTRUSTED_KNOWLEDGE_EVID"
+    },
+    {
+      "id": "m13_mixed_indian_date",
+      "lang": "hinglish",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['10:00', '11:30', '14:00', '16:30'].",
+        "Tool mismatch: expected=['check_availability'] actual=[]"
+      ],
+      "latency_s": 7.2587,
+      "reply_preview": "Okay, let's see. The user is asking in Hindi: \"20/12/2026 ko Bengaluru center ke kya slots available hain?\" which translates to \"What slots are available at the"
+    },
+    {
+      "id": "m14_hindi_deva_math",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['7,200', '7200'].",
+        "Tool mismatch: expected=['calculate'] actual=[]"
+      ],
+      "latency_s": 6.988,
+      "reply_preview": "Okay, let's see. The user is asking in Hindi: \"\u0905\u0917\u0930 \u090f\u0915 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u091a\u093e\u0930\u094d\u091c 1800 \u0930\u0941\u092a\u092f\u0947 \u0939\u0948 \u0924\u094b 4 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u0915\u0941\u0932 \u0916\u0930\u094d\u091a \u0915\u093f\u0924\u0928\u093e \u0939\u094b\u0917\u093e?\" which translates to \"If the charge for on"
+    },
+    {
+      "id": "m15_indian_name_spell",
+      "lang": "english",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 6.8462,
+      "reply_preview": "Okay, let me try to figure out how to handle this user's request. The user said, \"Repeat her full name and city.\" \n\nFirst, I need to recall the previous convers"
+    },
+    {
+      "id": "m16_hinglish_ticket",
+      "lang": "hinglish",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Tool mismatch: expected=['create_support_ticket'] actual=[]",
+        "Expected pending confirmation was not created."
+      ],
+      "latency_s": 7.1833,
+      "reply_preview": "Okay, let's see. The user wants to open a support ticket for Priya Nair's order NR-1001 because the servo sensor isn't working.\n\nFirst, I need to check the tool"
+    },
+    {
+      "id": "m17_hindi_deva_kb",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 6.994,
+      "reply_preview": "Okay, let's see. The user is asking in Hindi: \"\u0913\u0930\u093f\u092f\u0928 R7 \u0915\u0940 \u0935\u093e\u0930\u0902\u091f\u0940 \u0915\u093f\u0924\u0928\u0947 \u092e\u0939\u0940\u0928\u0947 \u0915\u0940 \u0939\u0948?\" which translates to \"How many months is the warranty for Orion R7?\"\n\nFirst"
+    },
+    {
+      "id": "m18_hinglish_no_fabricate",
+      "lang": "hinglish",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 7.3239,
+      "reply_preview": "Okay, let's see. The user says, \"Mera order status check karo, abhi maine order ID nahi bataya hai.\" which translates to \"Check my order status, I haven't given"
+    }
+  ]
+}

@@ -1,0 +1,851 @@
+{
+  "configs": {
+    "cuda_beam1_no_hints": {
+      "actual_device": "cuda",
+      "actual_compute": "int8_float16",
+      "beam_size": 1,
+      "used_hints": false,
+      "sample_count": 11,
+      "raw_exact_matches": 1,
+      "raw_exact_rate": 0.0909,
+      "normalized_exact_matches": 7,
+      "normalized_exact_rate": 0.6364,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.0782,
+        "max": 0.1044,
+        "mean": 0.0894,
+        "median": 0.09,
+        "p95": 0.1044,
+        "stdev": 0.0091
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101 please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.09,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0867,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-10002 right now.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0812,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of Order NR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0934,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of OrderNR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0932,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track order NR-1,101 for me.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0915,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown. Order NR 9999.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0782,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is NR-101.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0826,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0787,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1036,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code, a 7-882 and batch ORD-402B.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.1044,
+          "avg_no_speech_prob": null
+        }
+      ]
+    },
+    "cuda_beam3_no_hints": {
+      "actual_device": "cuda",
+      "actual_compute": "int8_float16",
+      "beam_size": 3,
+      "used_hints": false,
+      "sample_count": 11,
+      "raw_exact_matches": 1,
+      "raw_exact_rate": 0.0909,
+      "normalized_exact_matches": 7,
+      "normalized_exact_rate": 0.6364,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.0926,
+        "max": 0.1297,
+        "mean": 0.1079,
+        "median": 0.1043,
+        "p95": 0.1297,
+        "stdev": 0.0118
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1297,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1038,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-10002 right now.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0985,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of Order NR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0971,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of OrderNR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1014,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track order NR-1,101 for me.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1043,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown. Order NR 9999.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1137,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is nr-101.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1135,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0926,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.106,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code A7-882 and Batch ORD-402B.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.1262,
+          "avg_no_speech_prob": null
+        }
+      ]
+    },
+    "cuda_beam5_no_hints": {
+      "actual_device": "cuda",
+      "actual_compute": "int8_float16",
+      "beam_size": 5,
+      "used_hints": false,
+      "sample_count": 11,
+      "raw_exact_matches": 1,
+      "raw_exact_rate": 0.0909,
+      "normalized_exact_matches": 7,
+      "normalized_exact_rate": 0.6364,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.1129,
+        "max": 0.1543,
+        "mean": 0.1274,
+        "median": 0.1241,
+        "p95": 0.1543,
+        "stdev": 0.0139
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1226,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1129,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-10002 right now.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1317,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of Order NR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1309,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of OrderNR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1241,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track order NR 1,101 for me.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1245,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown. Order NR 9999.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1141,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is nr-101.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1136,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1543,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.122,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code A7-882 and Batch ORD-402B.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.1505,
+          "avg_no_speech_prob": null
+        }
+      ]
+    },
+    "cuda_beam1_with_hints": {
+      "actual_device": "cuda",
+      "actual_compute": "int8_float16",
+      "beam_size": 1,
+      "used_hints": true,
+      "sample_count": 11,
+      "raw_exact_matches": 4,
+      "raw_exact_rate": 0.3636,
+      "normalized_exact_matches": 6,
+      "normalized_exact_rate": 0.5455,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.0795,
+        "max": 0.1342,
+        "mean": 0.0912,
+        "median": 0.0875,
+        "p95": 0.1342,
+        "stdev": 0.0149
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.094,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check Order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0875,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-10002 right now.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0921,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of order NR-1010?",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0903,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of order NR-1010?",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0898,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track Order NR-11001 for me",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0833,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown, order NR-9999.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0835,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is NR-10101.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0795,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, NR-101, NR",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0867,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.0822,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code A7-882 and batch ORD-402B",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.1342,
+          "avg_no_speech_prob": null
+        }
+      ]
+    },
+    "cuda_beam3_with_hints": {
+      "actual_device": "cuda",
+      "actual_compute": "int8_float16",
+      "beam_size": 3,
+      "used_hints": true,
+      "sample_count": 11,
+      "raw_exact_matches": 5,
+      "raw_exact_rate": 0.4545,
+      "normalized_exact_matches": 6,
+      "normalized_exact_rate": 0.5455,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.0905,
+        "max": 0.1136,
+        "mean": 0.0991,
+        "median": 0.0954,
+        "p95": 0.1136,
+        "stdev": 0.0086
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1134,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check Order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.092,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-10002 right now.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.1047,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of order NR-1010?",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0965,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of order NR-1010?",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0942,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track order NR-11001 for me.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0931,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown, order NR-9999.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0954,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is NR-1001.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.0917,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.1053,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket MR-101 instead.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.0905,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code A7-882 and batch ORD-402B.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.1136,
+          "avg_no_speech_prob": null
+        }
+      ]
+    },
+    "cpu_t4_beam1_no_hints": {
+      "actual_device": "cpu",
+      "actual_compute": "int8",
+      "beam_size": 1,
+      "used_hints": false,
+      "sample_count": 11,
+      "raw_exact_matches": 1,
+      "raw_exact_rate": 0.0909,
+      "normalized_exact_matches": 7,
+      "normalized_exact_rate": 0.6364,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.4895,
+        "max": 0.5464,
+        "mean": 0.5133,
+        "median": 0.5142,
+        "p95": 0.5464,
+        "stdev": 0.0185
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101 please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.4895,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101 please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.4972,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-10002 right now.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5011,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of Order NR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.4959,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of OrderNR 1010?",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.52,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track order NR-1,101 for me.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.5343,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown. Order NR 9999.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.4997,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is nr-101.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5142,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.5164,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket Mr. 1001, instead.",
+          "raw_exact": false,
+          "normalized_exact": true,
+          "latency_s": 0.5321,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code, a 7-882 and batch ORD-402b.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.5464,
+          "avg_no_speech_prob": null
+        }
+      ]
+    },
+    "cpu_t4_beam3_with_hints": {
+      "actual_device": "cpu",
+      "actual_compute": "int8",
+      "beam_size": 3,
+      "used_hints": true,
+      "sample_count": 11,
+      "raw_exact_matches": 5,
+      "raw_exact_rate": 0.4545,
+      "normalized_exact_matches": 5,
+      "normalized_exact_rate": 0.4545,
+      "latency_stats": {
+        "n": 11,
+        "min": 0.5188,
+        "max": 0.5547,
+        "mean": 0.5378,
+        "median": 0.5389,
+        "p95": 0.5547,
+        "stdev": 0.012
+      },
+      "rows": [
+        {
+          "id": "ord_nr1001",
+          "expected": "NR-1001",
+          "transcript": "Check order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5348,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1001_noisy",
+          "expected": "NR-1001",
+          "transcript": "Check Order NR-101, please.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5249,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1002",
+          "expected": "NR-1002",
+          "transcript": "Look up order NR-1002 right now.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.5506,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010",
+          "expected": "NR-1010",
+          "transcript": "What is the status of order NR-1010?",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.5231,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1010_noisy",
+          "expected": "NR-1010",
+          "transcript": "What is the status of order NR-1010?",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.5547,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr1101",
+          "expected": "NR-1101",
+          "transcript": "Track order NR-11001 for me.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5447,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_nr9999",
+          "expected": "NR-9999",
+          "transcript": "Look up unknown, order NR-9999.",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.5324,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_digits",
+          "expected": "NR-1001",
+          "transcript": "My order number is NR-101.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5389,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr",
+          "expected": "MR-1001",
+          "transcript": "Verify TicketMr-101 instead.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5188,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_similar_mr_noisy",
+          "expected": "MR-1001",
+          "transcript": "Verify Ticket MR-101 instead.",
+          "raw_exact": false,
+          "normalized_exact": false,
+          "latency_s": 0.5492,
+          "avg_no_speech_prob": null
+        },
+        {
+          "id": "ord_alnum",
+          "expected": "ORD-402B",
+          "transcript": "Check part code A7-882 and batch ORD-402B",
+          "raw_exact": true,
+          "normalized_exact": true,
+          "latency_s": 0.5442,
+          "avg_no_speech_prob": null
+        }
+      ]
+    }
+  }
+}

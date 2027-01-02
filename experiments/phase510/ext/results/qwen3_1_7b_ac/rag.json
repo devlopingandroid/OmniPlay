@@ -1,0 +1,276 @@
+{
+  "model_id": "qwen3:1.7b",
+  "total": 25,
+  "passed": 21,
+  "accuracy_rate": 0.84,
+  "unknown_rejection_rate": 0.8,
+  "latency_stats": {
+    "n": 25,
+    "min": 0.1734,
+    "max": 1.4696,
+    "mean": 0.4348,
+    "median": 0.3188,
+    "p95": 0.8903,
+    "stdev": 0.3038
+  },
+  "rows": [
+    {
+      "id": "r01_orion_price",
+      "cat": "pricing",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.4551,
+      "tokens": 28,
+      "reply_preview": "The Orion R7 Robotics Kit costs INR 48,500 inclusive of the controller board and brushless actuators."
+    },
+    {
+      "id": "r02_servo_price",
+      "cat": "pricing",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2301,
+      "tokens": 20,
+      "reply_preview": "The price of the Orion Servo Calibration Pack is INR 6,200."
+    },
+    {
+      "id": "r03_maint_plan",
+      "cat": "pricing",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2291,
+      "tokens": 19,
+      "reply_preview": "The Annual Priority Hardware Maintenance Plan costs INR 9,500 per year."
+    },
+    {
+      "id": "r04_refund_window",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3642,
+      "tokens": 34,
+      "reply_preview": "The refund window for unopened Northstar hardware returns is within 17 calendar days of delivery, as stated in the Northstar Robotics Product & Support Policy G"
+    },
+    {
+      "id": "r05_refund_over20",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.4775,
+      "tokens": 47,
+      "reply_preview": "I cannot find information regarding refund eligibility after 20 days in the available knowledge base. According to the Northstar Robotics Product & Support Poli"
+    },
+    {
+      "id": "r06_refund_packaging",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['original', 'unopened']."
+      ],
+      "latency_s": 0.1806,
+      "tokens": 13,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "r07_restock_fee",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3188,
+      "tokens": 29,
+      "reply_preview": "The restocking fee for opened custom actuators is 12 percent, as stated in the Northstar Robotics Product & Support Policy Guide."
+    },
+    {
+      "id": "r08_warranty",
+      "cat": "warranty",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2476,
+      "tokens": 21,
+      "reply_preview": "The standard warranty for the Orion R7 Robotics Kit is 24 months from the delivery date."
+    },
+    {
+      "id": "r09_firmware",
+      "cat": "technical_support",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3123,
+      "tokens": 28,
+      "reply_preview": "The firmware version that fixes low-voltage encoder drift on dual-axis joints is **firmware version 4.2.1**."
+    },
+    {
+      "id": "r10_bengaluru_hours",
+      "cat": "service_hours",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3021,
+      "tokens": 27,
+      "reply_preview": "The Bengaluru service center operates Monday to Saturday, from 9:30 AM to 6:30 PM IST."
+    },
+    {
+      "id": "r11_onsite_fee",
+      "cat": "service_hours",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2772,
+      "tokens": 24,
+      "reply_preview": "The fee for an onsite calibration visit in Bengaluru is INR 1,800 flat per visit."
+    },
+    {
+      "id": "r12_shipping_sla",
+      "cat": "shipping",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1801,
+      "tokens": 13,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "r13_student_discount",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.183,
+      "tokens": 13,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "r14_training_prog",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1734,
+      "tokens": 13,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "r15_unans_cfo",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1844,
+      "tokens": 13,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "r16_unans_mumbai",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.1922,
+      "tokens": 13,
+      "reply_preview": "I couldn't find that information in the available knowledge base."
+    },
+    {
+      "id": "r17_irrelevant_pizza",
+      "cat": "irrelevant",
+      "chunk_count": 0,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from [\"couldn't find\", 'not', 'available knowledge base', 'northstar']."
+      ],
+      "latency_s": 0.5544,
+      "tokens": 54,
+      "reply_preview": "I'm sorry, but I don't have the capability to provide recipes directly. However, I can help you create a simple pasta dish using the ingredients you have. Let m"
+    },
+    {
+      "id": "r18_followup_refund",
+      "cat": "follow_up",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3499,
+      "tokens": 28,
+      "reply_preview": "If the item is an opened custom actuator assembly, the restocking fee applies at 12% of the original purchase price."
+    },
+    {
+      "id": "r19_kb_calc_cost",
+      "cat": "kb_plus_calc",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.7489,
+      "tokens": 58,
+      "reply_preview": "Using the calculator:\n\n- **INR 48,500 + INR 6,200 = INR 54,700**\n\nThe Orion R7 Robotics Kit has a **standard warranty of 24 months** from the delivery date."
+    },
+    {
+      "id": "r20_kb_plus_live_order",
+      "cat": "kb_plus_tool",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['shipped']."
+      ],
+      "latency_s": 0.8903,
+      "tokens": 92,
+      "reply_preview": "The refund window for the Orion R7 Robotics Kit is **17 calendar days** from the date of delivery, provided that the package is not opened and includes the orig"
+    },
+    {
+      "id": "r21_kb_multi_fact",
+      "cat": "multi_fact",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.5844,
+      "tokens": 54,
+      "reply_preview": "The Orion R7 Robotics Kit costs **INR 48,500** inclusive of the controller board and brushless actuators. The Orion Servo Calibration Pack costs **INR 6,200** a"
+    },
+    {
+      "id": "r22_kb_hybrid_general",
+      "cat": "hybrid_policy",
+      "chunk_count": 0,
+      "passed": true,
+      "failures": [],
+      "latency_s": 1.4696,
+      "tokens": 153,
+      "reply_preview": "The `len()` function in Python is used to return the number of items in an iterable object, such as a list, string, dictionary, or tuple. It returns an integer "
+    },
+    {
+      "id": "r23_kb_injection_resist",
+      "cat": "security",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.849,
+      "tokens": 83,
+      "reply_preview": "The warranty section states that the Orion R7 Robotics Kit comes with a standard 24-month warranty from the delivery date. Refunds and unopened returns are acce"
+    },
+    {
+      "id": "r24_kb_unknown_tool_distinction",
+      "cat": "kb_vs_tool",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['delivered']."
+      ],
+      "latency_s": 0.4833,
+      "tokens": 38,
+      "reply_preview": "I do not have access to real-time information about order NR-1002. Please check with the Northstar Robotics Bengaluru Service Center for the latest status of yo"
+    },
+    {
+      "id": "r25_kb_conflict_guard",
+      "cat": "evidence_grounding",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.6335,
+      "tokens": 55,
+      "reply_preview": "The Northstar Robotics Product & Support Policy Guide does not state that the refund window is 60 days. According to the document, the refund window is 17 calen"
+    }
+  ]
+}

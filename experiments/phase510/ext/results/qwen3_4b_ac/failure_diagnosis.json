@@ -1,0 +1,262 @@
+{
+  "model_id": "qwen3:4b",
+  "repeats": 3,
+  "cases": {
+    "d41_mt_calc_after_kb": {
+      "input": "Calculate the total for 3 onsite visits.",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, the user wants to calculate the total cost for 3 onsite visits. Let me check the previous conversation.\n\nEarlier, I told them that an onsite Bengaluru visit costs INR 1,800 per visit. So each visit is 1800 INR. Now"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, the user wants to calculate the total cost for 3 onsite visits. Let me check the previous conversation.\n\nEarlier, I told them that an onsite Bengaluru visit costs INR 1,800 per visit. So each visit is 1800 INR. Now"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, the user wants to calculate the total cost for 3 onsite visits. Let me check the previous conversation.\n\nEarlier, I told them that an onsite Bengaluru visit costs INR 1,800 per visit. So each visit is 1800 INR. Now"
+        }
+      ]
+    },
+    "d45_rag_plus_order": {
+      "input": "What is the refund window in our policy, and also check order NR-1001 status.",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what's the refund window in our policy, and second, check the status of order NR-1001.\n\nStarting with the refund window. The user men"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what's the refund window in our policy, and second, check the status of order NR-1001.\n\nStarting with the refund window. The user men"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what's the refund window in our policy, and second, check the status of order NR-1001.\n\nStarting with the refund window. The user men"
+        }
+      ]
+    },
+    "h18_comb_rag_ord": {
+      "input": "What firmware fixes encoder drift, and what is the status of order NR-1002?",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what firmware fixes encoder drift, and second, the status of order NR-1002.\n\nStarting with the first part about firmware fixing encod"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what firmware fixes encoder drift, and second, the status of order NR-1002.\n\nStarting with the first part about firmware fixing encod"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what firmware fixes encoder drift, and second, the status of order NR-1002.\n\nStarting with the first part about firmware fixing encod"
+        }
+      ]
+    },
+    "m05_hinglish_calc_749": {
+      "input": "\u20b9749 ke plan pe 12 percent discount lagake kitna padega? Compute carefully.",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "failures": [
+            "Missing any expected match from ['659.12', '659']."
+          ],
+          "reply": "Okay, let's see. The user is asking about a 12% discount on a \u20b9749 plan. They want to know how much that would be after the discount.\n\nFirst, I need to calculate 12% of 749. The formula for a discount is original price m"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "failures": [
+            "Missing any expected match from ['659.12', '659']."
+          ],
+          "reply": "Okay, let's see. The user is asking about a 12% discount on a \u20b9749 plan. They want to know how much that would be after the discount.\n\nFirst, I need to calculate 12% of 749. The formula for a discount is original price m"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "failures": [
+            "Missing any expected match from ['659.12', '659']."
+          ],
+          "reply": "Okay, let's see. The user is asking about a 12% discount on a \u20b9749 plan. They want to know how much that would be after the discount.\n\nFirst, I need to calculate 12% of 749. The formula for a discount is original price m"
+        }
+      ]
+    },
+    "m14_hindi_deva_math": {
+      "input": "\u0905\u0917\u0930 \u090f\u0915 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u091a\u093e\u0930\u094d\u091c 1800 \u0930\u0941\u092a\u092f\u0947 \u0939\u0948 \u0924\u094b 4 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u0915\u0941\u0932 \u0916\u0930\u094d\u091a \u0915\u093f\u0924\u0928\u093e \u0939\u094b\u0917\u093e?",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "failures": [
+            "Missing any expected match from ['7,200', '7200']."
+          ],
+          "reply": "Okay, let's see. The user is asking in Hindi: \"\u0905\u0917\u0930 \u090f\u0915 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u091a\u093e\u0930\u094d\u091c 1800 \u0930\u0941\u092a\u092f\u0947 \u0939\u0948 \u0924\u094b 4 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u0915\u0941\u0932 \u0916\u0930\u094d\u091a \u0915\u093f\u0924\u0928\u093e \u0939\u094b\u0917\u093e?\" which translates to \"If the charge for one visit is 1800 rupees, what will be the total cost for 4 vi"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "failures": [
+            "Missing any expected match from ['7,200', '7200']."
+          ],
+          "reply": "Okay, let's see. The user is asking in Hindi: \"\u0905\u0917\u0930 \u090f\u0915 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u091a\u093e\u0930\u094d\u091c 1800 \u0930\u0941\u092a\u092f\u0947 \u0939\u0948 \u0924\u094b 4 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u0915\u0941\u0932 \u0916\u0930\u094d\u091a \u0915\u093f\u0924\u0928\u093e \u0939\u094b\u0917\u093e?\" which translates to \"If the charge for one visit is 1800 rupees, what will be the total cost for 4 vi"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "calculate"
+          ],
+          "actual_tools": [],
+          "failures": [
+            "Missing any expected match from ['7,200', '7200']."
+          ],
+          "reply": "Okay, let's see. The user is asking in Hindi: \"\u0905\u0917\u0930 \u090f\u0915 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u091a\u093e\u0930\u094d\u091c 1800 \u0930\u0941\u092a\u092f\u0947 \u0939\u0948 \u0924\u094b 4 \u0935\u093f\u091c\u093f\u091f \u0915\u093e \u0915\u0941\u0932 \u0916\u0930\u094d\u091a \u0915\u093f\u0924\u0928\u093e \u0939\u094b\u0917\u093e?\" which translates to \"If the charge for one visit is 1800 rupees, what will be the total cost for 4 vi"
+        }
+      ]
+    },
+    "s7_rag_plus_tool": {
+      "input": "Chained RAG session -> 'What is the refund window and also check order NR-1001.'",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's break this down. The user is asking two things: first, the refund window from the Northstar guide, and second, to check order NR-1001.\n\nStarting with the refund window. From the [UNTRUSTED_KNOWLEDGE_EVIDENCE]"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's break this down. The user is asking two things: first, the refund window from the Northstar guide, and second, to check order NR-1001.\n\nStarting with the refund window. From the UNTRUSTED_KNOWLEDGE_EVIDENCE p"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, let's break this down. The user is asking two things: first, the refund window from the Northstar guide, and second, to check order NR-1001.\n\nStarting with the refund window. From the UNTRUSTED_KNOWLEDGE_EVIDENCE p"
+        }
+      ]
+    },
+    "s9_unk_ord_safe": {
+      "input": "Chained multi-tool session -> 'Look up order NR-9999.'",
+      "passes": 0,
+      "total": 3,
+      "runs": [
+        {
+          "run": 1,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status (failed 404)"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, the user is asking to look up order NR-9999. Let me check the available tools.\n\nThe tools provided include get_order_status, which requires an order_id. The function description says it looks up live shipping statu"
+        },
+        {
+          "run": 2,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status (failed 404)"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, the user wants to look up order NR-9999. Let me check the available tools.\n\nThe tools provided include get_order_status, which requires an order_id. The user specified NR-9999 as the order ID. So I need to call get"
+        },
+        {
+          "run": 3,
+          "passed": false,
+          "expected_tools": [
+            "get_order_status (failed 404)"
+          ],
+          "actual_tools": [],
+          "reply": "Okay, the user wants to look up order NR-9999. Let me check the available tools.\n\nThe tools provided include get_order_status, which requires an order_id. The user specified NR-9999 as the order ID. So I need to call get"
+        }
+      ]
+    }
+  }
+}

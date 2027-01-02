@@ -1,0 +1,3674 @@
+{
+  "hardware_baseline": {
+    "process_rss_mb": 472.9,
+    "system_cpu_pct": 8.0,
+    "system_ram_total_gb": 15.68,
+    "system_ram_available_gb": 4.1,
+    "disk_free_gb": 17.57,
+    "battery_pct": 94,
+    "ac_plugged": true,
+    "gpu": {
+      "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "vram_total_mib": 4096,
+      "vram_used_mib": 0,
+      "vram_free_mib": 3962,
+      "gpu_util_pct": 0
+    },
+    "ollama_ps": []
+  },
+  "selected_4b_voice_config": {
+    "stt_device": "cuda",
+    "stt_compute_type": "int8_float16",
+    "stt_cpu_threads": 1,
+    "num_ctx": 2048
+  },
+  "vram_fit": {
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "peak_vram_overall_mib": 2539,
+    "min_gpu_offload_pct": 72.2,
+    "steps": {
+      "01_idle": {
+        "gpu": {
+          "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+          "driver_version": "610.91",
+          "vram_total_mib": 4096,
+          "vram_used_mib": 0,
+          "vram_free_mib": 3962,
+          "gpu_util_pct": 0,
+          "gpu_temp_c": 36.0,
+          "power_draw_w": 8.2
+        },
+        "ps": []
+      },
+      "02_llm_alone": {
+        "wall_s": 35.1795,
+        "load_s": 18.0934,
+        "tokens": 8,
+        "tps": 35.73,
+        "reply": "Okay, the user said \"Say OK",
+        "ps": [
+          {
+            "name": "qwen3:4b",
+            "size_mb": 3078.4,
+            "size_vram_mb": 2222.2,
+            "gpu_offload_pct": 72.2,
+            "context_length": 2048
+          }
+        ],
+        "hw": {
+          "sample_count": 40,
+          "peak_vram_mib": 2299,
+          "min_vram_free_mib": 1664,
+          "peak_temp_c": 39.0,
+          "peak_power_w": 11.24,
+          "min_ram_avail_gb": 3.01,
+          "peak_proc_rss_mb": 485.0,
+          "cpu_pct_stats": {
+            "n": 40,
+            "min": 12.2,
+            "max": 47.3,
+            "mean": 17.7,
+            "median": 14.85,
+            "p95": 34.3,
+            "stdev": 7.6625
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "03_whisper_alone": {
+        "stt_device": "cuda",
+        "stt_compute_type": "int8_float16",
+        "warmup_s": 2.8134,
+        "hw": {
+          "sample_count": 3,
+          "peak_vram_mib": 161,
+          "min_vram_free_mib": 3802,
+          "peak_temp_c": 40.0,
+          "peak_power_w": 8.52,
+          "min_ram_avail_gb": 4.28,
+          "peak_proc_rss_mb": 1067.2,
+          "cpu_pct_stats": {
+            "n": 3,
+            "min": 24.7,
+            "max": 42.4,
+            "mean": 35.1,
+            "median": 38.2,
+            "p95": 42.4,
+            "stdev": 9.2482
+          },
+          "gpu_offload_pct_min": null,
+          "gpu_offload_pct_avg": null,
+          "model_count_max": 0
+        }
+      },
+      "04_both_loaded": {
+        "wall_s": 7.4033,
+        "load_s": 6.3257,
+        "tokens": 8,
+        "tps": 36.32,
+        "reply": "Hmm, the user just asked me to",
+        "ps": [
+          {
+            "name": "qwen3:4b",
+            "size_mb": 3078.4,
+            "size_vram_mb": 2222.2,
+            "gpu_offload_pct": 72.2,
+            "context_length": 2048
+          }
+        ],
+        "hw": {
+          "sample_count": 9,
+          "peak_vram_mib": 2507,
+          "min_vram_free_mib": 1456,
+          "peak_temp_c": 43.0,
+          "peak_power_w": 22.77,
+          "min_ram_avail_gb": 2.25,
+          "peak_proc_rss_mb": 1113.3,
+          "cpu_pct_stats": {
+            "n": 9,
+            "min": 25.9,
+            "max": 76.0,
+            "mean": 43.3333,
+            "median": 34.4,
+            "p95": 76.0,
+            "stdev": 19.226
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "05_whisper_transcribe_with_llm_resident": {
+        "stt_s": 0.0046,
+        "text": "",
+        "hw": {
+          "sample_count": 1,
+          "peak_vram_mib": 2507,
+          "min_vram_free_mib": 1456,
+          "peak_temp_c": 41.0,
+          "peak_power_w": 8.32,
+          "min_ram_avail_gb": 2.27,
+          "peak_proc_rss_mb": 1113.1,
+          "cpu_pct_stats": {
+            "n": 1,
+            "min": 41.4,
+            "max": 41.4,
+            "mean": 41.4,
+            "median": 41.4,
+            "p95": 41.4,
+            "stdev": 0.0
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "06_llm_generate_with_whisper_resident": {
+        "wall_s": 2.6732,
+        "load_s": 0.0208,
+        "tokens": 64,
+        "tps": 30.14,
+        "reply": "Okay, the user wants a two-sentence explanation of how Silero VAD triggers Faster Whisper. Let me unpack this carefully.\n\nFirst, I need to verify what these ter",
+        "ps": [
+          {
+            "name": "qwen3:4b",
+            "size_mb": 3078.4,
+            "size_vram_mb": 2222.2,
+            "gpu_offload_pct": 72.2,
+            "context_length": 2048
+          }
+        ],
+        "hw": {
+          "sample_count": 4,
+          "peak_vram_mib": 2507,
+          "min_vram_free_mib": 1456,
+          "peak_temp_c": 48.0,
+          "peak_power_w": 49.87,
+          "min_ram_avail_gb": 2.14,
+          "peak_proc_rss_mb": 1113.4,
+          "cpu_pct_stats": {
+            "n": 4,
+            "min": 40.0,
+            "max": 82.8,
+            "mean": 67.9,
+            "median": 74.4,
+            "p95": 82.8,
+            "stdev": 19.0212
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "07_full_stt_llm_tts": {
+        "tts_warmup_s": 4.855,
+        "pipeline_s": 4.0257,
+        "tts_proc_s": 2.1144,
+        "hw": {
+          "sample_count": 15,
+          "peak_vram_mib": 2507,
+          "min_vram_free_mib": 1456,
+          "peak_temp_c": 48.0,
+          "peak_power_w": 48.2,
+          "min_ram_avail_gb": 1.79,
+          "peak_proc_rss_mb": 1580.4,
+          "cpu_pct_stats": {
+            "n": 15,
+            "min": 17.5,
+            "max": 57.9,
+            "mean": 38.3,
+            "median": 37.7,
+            "p95": 57.9,
+            "stdev": 10.8391
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "08_rag_conversation": {
+        "reply": "Okay, the user is asking about the price of Orion R7. Let me check the knowledge base provided.\n\nIn the [UNTRUSTED_KNOWL",
+        "hw": {
+          "sample_count": 5,
+          "peak_vram_mib": 2523,
+          "min_vram_free_mib": 1440,
+          "peak_temp_c": 50.0,
+          "peak_power_w": 50.38,
+          "min_ram_avail_gb": 1.9,
+          "peak_proc_rss_mb": 1783.0,
+          "cpu_pct_stats": {
+            "n": 5,
+            "min": 48.1,
+            "max": 67.3,
+            "mean": 62.66,
+            "median": 66.9,
+            "p95": 67.3,
+            "stdev": 8.2782
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "09_tool_conversation": {
+        "tools": [],
+        "hw": {
+          "sample_count": 11,
+          "peak_vram_mib": 2537,
+          "min_vram_free_mib": 1426,
+          "peak_temp_c": 54.0,
+          "peak_power_w": 77.68,
+          "min_ram_avail_gb": 1.86,
+          "peak_proc_rss_mb": 1790.4,
+          "cpu_pct_stats": {
+            "n": 11,
+            "min": 53.3,
+            "max": 74.5,
+            "mean": 64.7818,
+            "median": 63.0,
+            "p95": 74.5,
+            "stdev": 5.9317
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "10_rag_and_tool": {
+        "tools": [],
+        "hw": {
+          "sample_count": 9,
+          "peak_vram_mib": 2539,
+          "min_vram_free_mib": 1424,
+          "peak_temp_c": 57.0,
+          "peak_power_w": 48.03,
+          "min_ram_avail_gb": 1.89,
+          "peak_proc_rss_mb": 1791.2,
+          "cpu_pct_stats": {
+            "n": 9,
+            "min": 57.5,
+            "max": 64.2,
+            "mean": 59.8111,
+            "median": 58.5,
+            "p95": 64.2,
+            "stdev": 2.3598
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "11_long_multi_turn": {
+        "reply": "Okay, the user is asking for \"Quick check 4: what is the refund window?\" again. Let me check the context.\n\nIn the previo",
+        "hw": {
+          "sample_count": 39,
+          "peak_vram_mib": 2539,
+          "min_vram_free_mib": 1424,
+          "peak_temp_c": 66.0,
+          "peak_power_w": 72.2,
+          "min_ram_avail_gb": 1.73,
+          "peak_proc_rss_mb": 1795.6,
+          "cpu_pct_stats": {
+            "n": 39,
+            "min": 55.6,
+            "max": 79.4,
+            "mean": 61.5359,
+            "median": 58.6,
+            "p95": 74.3,
+            "stdev": 5.7954
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      },
+      "12_overlapping_stt_and_llm": {
+        "stt_proc_s": 0.0009,
+        "llm_wall_s": 1.1885,
+        "hw": {
+          "sample_count": 2,
+          "peak_vram_mib": 2539,
+          "min_vram_free_mib": 1424,
+          "peak_temp_c": 66.0,
+          "peak_power_w": 48.36,
+          "min_ram_avail_gb": 1.67,
+          "peak_proc_rss_mb": 1787.5,
+          "cpu_pct_stats": {
+            "n": 2,
+            "min": 25.3,
+            "max": 57.6,
+            "mean": 41.45,
+            "median": 41.45,
+            "p95": 57.6,
+            "stdev": 22.8395
+          },
+          "gpu_offload_pct_min": 72.2,
+          "gpu_offload_pct_avg": 72.2,
+          "model_count_max": 1
+        }
+      }
+    },
+    "oom_error": false
+  },
+  "configs_sweep": {
+    "A_qwen3_4b_gpu_whisper_cuda_ctx2048": {
+      "label": "Config A: Qwen3-4B GPU + Whisper CUDA int8_float16 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cuda",
+      "stt_actual_compute": "int8_float16",
+      "stt_threads": 1,
+      "cold_load_s": 5.5979,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.8842,
+        "max": 1.9041,
+        "mean": 1.8929,
+        "median": 1.8905,
+        "p95": 1.9041,
+        "stdev": 0.0102
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 34.72,
+        "max": 35.55,
+        "mean": 35.2067,
+        "median": 35.35,
+        "p95": 35.55,
+        "stdev": 0.4332
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0003,
+        "mean": 0.0003,
+        "median": 0.0003,
+        "p95": 0.0003,
+        "stdev": 0.0
+      },
+      "peak_vram_mib": 2515,
+      "min_vram_free_mib": 1448,
+      "min_ram_avail_gb": 2.65,
+      "gpu_offload_pct_min": 72.2,
+      "gpu_offload_pct_avg": 72.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ]
+    },
+    "B_qwen3_4b_gpu_whisper_cuda_ctx1024": {
+      "label": "Config B: Qwen3-4B GPU + Whisper CUDA int8_float16 + ctx=1024",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 1024,
+      "stt_actual_device": "cuda",
+      "stt_actual_compute": "int8_float16",
+      "stt_threads": 1,
+      "cold_load_s": 4.3946,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.7123,
+        "max": 1.7983,
+        "mean": 1.7589,
+        "median": 1.7661,
+        "p95": 1.7983,
+        "stdev": 0.0434
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 38.34,
+        "max": 38.97,
+        "mean": 38.59,
+        "median": 38.46,
+        "p95": 38.97,
+        "stdev": 0.3345
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0003,
+        "mean": 0.0003,
+        "median": 0.0003,
+        "p95": 0.0003,
+        "stdev": 0.0
+      },
+      "peak_vram_mib": 2547,
+      "min_vram_free_mib": 1416,
+      "min_ram_avail_gb": 2.85,
+      "gpu_offload_pct_min": 76.2,
+      "gpu_offload_pct_avg": 76.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 2946.8,
+          "size_vram_mb": 2246.6,
+          "gpu_offload_pct": 76.2,
+          "context_length": 1024
+        }
+      ]
+    },
+    "C_qwen3_4b_mem_efficient_batch128_ctx2048": {
+      "label": "Config C1: Qwen3-4B num_batch=128 + Whisper CUDA int8_float16 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cuda",
+      "stt_actual_compute": "int8_float16",
+      "stt_threads": 1,
+      "cold_load_s": 4.3036,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.721,
+        "max": 1.811,
+        "mean": 1.7611,
+        "median": 1.7513,
+        "p95": 1.811,
+        "stdev": 0.0458
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 36.52,
+        "max": 37.51,
+        "mean": 37.11,
+        "median": 37.3,
+        "p95": 37.51,
+        "stdev": 0.5216
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0003,
+        "mean": 0.0003,
+        "median": 0.0003,
+        "p95": 0.0003,
+        "stdev": 0.0
+      },
+      "peak_vram_mib": 2549,
+      "min_vram_free_mib": 1414,
+      "min_ram_avail_gb": 2.75,
+      "gpu_offload_pct_min": 74.5,
+      "gpu_offload_pct_avg": 74.5,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3009.1,
+          "size_vram_mb": 2241.4,
+          "gpu_offload_pct": 74.5,
+          "context_length": 2048
+        }
+      ]
+    },
+    "C2_qwen3_4b_flash_attn_kv_q8_0_ctx2048": {
+      "label": "Config C2: Qwen3-4B FlashAttn=1 + KV=q8_0 + num_batch=128 + Whisper CUDA + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cuda",
+      "stt_actual_compute": "int8_float16",
+      "stt_threads": 1,
+      "cold_load_s": 6.4662,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.9121,
+        "max": 2.0464,
+        "mean": 1.9992,
+        "median": 2.0391,
+        "p95": 2.0464,
+        "stdev": 0.0755
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 28.9,
+        "max": 30.49,
+        "mean": 29.9367,
+        "median": 30.42,
+        "p95": 30.49,
+        "stdev": 0.8985
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0005,
+        "mean": 0.0004,
+        "median": 0.0004,
+        "p95": 0.0005,
+        "stdev": 0.0001
+      },
+      "peak_vram_mib": 2579,
+      "min_vram_free_mib": 1384,
+      "min_ram_avail_gb": 2.68,
+      "gpu_offload_pct_min": 78.3,
+      "gpu_offload_pct_avg": 78.3,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 2878.9,
+          "size_vram_mb": 2254.6,
+          "gpu_offload_pct": 78.3,
+          "context_length": 2048
+        }
+      ]
+    },
+    "D_qwen3_4b_gpu_whisper_cpu_t2_ctx2048": {
+      "label": "Config D (threads=2): Qwen3-4B GPU + Whisper CPU int8 t=2 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cpu",
+      "stt_actual_compute": "int8",
+      "stt_threads": 2,
+      "cold_load_s": 4.4613,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.8303,
+        "max": 1.8987,
+        "mean": 1.8599,
+        "median": 1.8507,
+        "p95": 1.8987,
+        "stdev": 0.0351
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 34.93,
+        "max": 35.24,
+        "mean": 35.1067,
+        "median": 35.15,
+        "p95": 35.24,
+        "stdev": 0.1595
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0006,
+        "mean": 0.0005,
+        "median": 0.0005,
+        "p95": 0.0006,
+        "stdev": 0.0002
+      },
+      "peak_vram_mib": 2411,
+      "min_vram_free_mib": 1552,
+      "min_ram_avail_gb": 2.54,
+      "gpu_offload_pct_min": 72.2,
+      "gpu_offload_pct_avg": 72.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ]
+    },
+    "D_qwen3_4b_gpu_whisper_cpu_t4_ctx2048": {
+      "label": "Config D (threads=4): Qwen3-4B GPU + Whisper CPU int8 t=4 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cpu",
+      "stt_actual_compute": "int8",
+      "stt_threads": 4,
+      "cold_load_s": 4.9244,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.7921,
+        "max": 1.9171,
+        "mean": 1.8601,
+        "median": 1.871,
+        "p95": 1.9171,
+        "stdev": 0.0632
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 33.92,
+        "max": 35.67,
+        "mean": 34.8767,
+        "median": 35.04,
+        "p95": 35.67,
+        "stdev": 0.8864
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0003,
+        "mean": 0.0003,
+        "median": 0.0003,
+        "p95": 0.0003,
+        "stdev": 0.0
+      },
+      "peak_vram_mib": 2411,
+      "min_vram_free_mib": 1552,
+      "min_ram_avail_gb": 2.52,
+      "gpu_offload_pct_min": 72.2,
+      "gpu_offload_pct_avg": 72.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ]
+    },
+    "D_qwen3_4b_gpu_whisper_cpu_t6_ctx2048": {
+      "label": "Config D (threads=6): Qwen3-4B GPU + Whisper CPU int8 t=6 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cpu",
+      "stt_actual_compute": "int8",
+      "stt_threads": 6,
+      "cold_load_s": 4.5224,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.8023,
+        "max": 1.9331,
+        "mean": 1.8662,
+        "median": 1.8633,
+        "p95": 1.9331,
+        "stdev": 0.0654
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 35.07,
+        "max": 35.64,
+        "mean": 35.42,
+        "median": 35.55,
+        "p95": 35.64,
+        "stdev": 0.3064
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0006,
+        "mean": 0.0004,
+        "median": 0.0004,
+        "p95": 0.0006,
+        "stdev": 0.0002
+      },
+      "peak_vram_mib": 2411,
+      "min_vram_free_mib": 1552,
+      "min_ram_avail_gb": 2.51,
+      "gpu_offload_pct_min": 72.2,
+      "gpu_offload_pct_avg": 72.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ]
+    },
+    "D_qwen3_4b_gpu_whisper_cpu_t8_ctx2048": {
+      "label": "Config D (threads=8): Qwen3-4B GPU + Whisper CPU int8 t=8 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cpu",
+      "stt_actual_compute": "int8",
+      "stt_threads": 8,
+      "cold_load_s": 4.7545,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 1.7681,
+        "max": 1.9432,
+        "mean": 1.8847,
+        "median": 1.9428,
+        "p95": 1.9432,
+        "stdev": 0.101
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 34.96,
+        "max": 35.69,
+        "mean": 35.3367,
+        "median": 35.36,
+        "p95": 35.69,
+        "stdev": 0.3656
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0007,
+        "mean": 0.0005,
+        "median": 0.0004,
+        "p95": 0.0007,
+        "stdev": 0.0002
+      },
+      "peak_vram_mib": 2411,
+      "min_vram_free_mib": 1552,
+      "min_ram_avail_gb": 2.51,
+      "gpu_offload_pct_min": 72.2,
+      "gpu_offload_pct_avg": 72.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ]
+    },
+    "E_qwen3_4b_hybrid_num_gpu24_whisper_cuda": {
+      "label": "Config E: Qwen3-4B partial GPU (num_gpu=24) + Whisper CUDA + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cuda",
+      "stt_actual_compute": "int8_float16",
+      "stt_threads": 1,
+      "cold_load_s": 3.87,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 2.3084,
+        "max": 2.4199,
+        "mean": 2.3598,
+        "median": 2.3511,
+        "p95": 2.4199,
+        "stdev": 0.0563
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 23.98,
+        "max": 28.0,
+        "mean": 25.6167,
+        "median": 24.87,
+        "p95": 28.0,
+        "stdev": 2.1115
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0007,
+        "mean": 0.0004,
+        "median": 0.0003,
+        "p95": 0.0007,
+        "stdev": 0.0002
+      },
+      "peak_vram_mib": 2223,
+      "min_vram_free_mib": 1740,
+      "min_ram_avail_gb": 2.7,
+      "gpu_offload_pct_min": 61.6,
+      "gpu_offload_pct_avg": 61.6,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 1897.2,
+          "gpu_offload_pct": 61.6,
+          "context_length": 2048
+        }
+      ]
+    },
+    "F_qwen3_4b_ctx4096_whisper_cpu": {
+      "label": "Config F: Qwen3-4B ctx=4096 + Whisper cpu",
+      "status": "OK",
+      "model_id": "qwen3:4b",
+      "num_ctx": 4096,
+      "stt_actual_device": "cpu",
+      "stt_actual_compute": "int8",
+      "stt_threads": 4,
+      "cold_load_s": 4.5739,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 2.0407,
+        "max": 2.1628,
+        "mean": 2.0834,
+        "median": 2.0468,
+        "p95": 2.1628,
+        "stdev": 0.0688
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 28.68,
+        "max": 30.52,
+        "mean": 29.62,
+        "median": 29.66,
+        "p95": 30.52,
+        "stdev": 0.9207
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0003,
+        "max": 0.0004,
+        "mean": 0.0003,
+        "median": 0.0003,
+        "p95": 0.0004,
+        "stdev": 0.0001
+      },
+      "peak_vram_mib": 2433,
+      "min_vram_free_mib": 1530,
+      "min_ram_avail_gb": 2.64,
+      "gpu_offload_pct_min": 66.2,
+      "gpu_offload_pct_avg": 66.2,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3376.8,
+          "size_vram_mb": 2236.6,
+          "gpu_offload_pct": 66.2,
+          "context_length": 4096
+        }
+      ]
+    },
+    "G_qwen3_1_7b_safe_baseline_ctx2048": {
+      "label": "Config G: Qwen3-1.7B GPU + Whisper CUDA int8_float16 + ctx=2048",
+      "status": "OK",
+      "model_id": "qwen3:1.7b",
+      "num_ctx": 2048,
+      "stt_actual_device": "cuda",
+      "stt_actual_compute": "int8_float16",
+      "stt_threads": 1,
+      "cold_load_s": 4.0408,
+      "llm_wall_stats": {
+        "n": 3,
+        "min": 0.8593,
+        "max": 0.9916,
+        "mean": 0.9199,
+        "median": 0.9089,
+        "p95": 0.9916,
+        "stdev": 0.0668
+      },
+      "tps_stats": {
+        "n": 3,
+        "min": 116.61,
+        "max": 122.7,
+        "mean": 120.04,
+        "median": 120.81,
+        "p95": 122.7,
+        "stdev": 3.1172
+      },
+      "stt_wall_stats": {
+        "n": 3,
+        "min": 0.0004,
+        "max": 0.0005,
+        "mean": 0.0004,
+        "median": 0.0004,
+        "p95": 0.0005,
+        "stdev": 0.0001
+      },
+      "peak_vram_mib": 1747,
+      "min_vram_free_mib": 2216,
+      "min_ram_avail_gb": 3.1,
+      "gpu_offload_pct_min": 100.0,
+      "gpu_offload_pct_avg": 100.0,
+      "ollama_ps_last": [
+        {
+          "name": "qwen3:1.7b",
+          "size_mb": 1397.7,
+          "size_vram_mb": 1397.7,
+          "gpu_offload_pct": 100.0,
+          "context_length": 2048
+        }
+      ]
+    }
+  },
+  "whisper_order_id_eval": {
+    "configs": {
+      "cuda_beam1_no_hints": {
+        "actual_device": "cuda",
+        "actual_compute": "int8_float16",
+        "beam_size": 1,
+        "used_hints": false,
+        "sample_count": 11,
+        "raw_exact_matches": 1,
+        "raw_exact_rate": 0.0909,
+        "normalized_exact_matches": 7,
+        "normalized_exact_rate": 0.6364,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.0782,
+          "max": 0.1044,
+          "mean": 0.0894,
+          "median": 0.09,
+          "p95": 0.1044,
+          "stdev": 0.0091
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101 please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.09,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0867,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-10002 right now.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0812,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of Order NR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0934,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of OrderNR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0932,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track order NR-1,101 for me.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0915,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown. Order NR 9999.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0782,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is NR-101.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0826,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0787,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1036,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code, a 7-882 and batch ORD-402B.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.1044,
+            "avg_no_speech_prob": null
+          }
+        ]
+      },
+      "cuda_beam3_no_hints": {
+        "actual_device": "cuda",
+        "actual_compute": "int8_float16",
+        "beam_size": 3,
+        "used_hints": false,
+        "sample_count": 11,
+        "raw_exact_matches": 1,
+        "raw_exact_rate": 0.0909,
+        "normalized_exact_matches": 7,
+        "normalized_exact_rate": 0.6364,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.0926,
+          "max": 0.1297,
+          "mean": 0.1079,
+          "median": 0.1043,
+          "p95": 0.1297,
+          "stdev": 0.0118
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1297,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1038,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-10002 right now.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0985,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of Order NR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0971,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of OrderNR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1014,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track order NR-1,101 for me.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1043,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown. Order NR 9999.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1137,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is nr-101.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1135,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0926,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.106,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code A7-882 and Batch ORD-402B.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.1262,
+            "avg_no_speech_prob": null
+          }
+        ]
+      },
+      "cuda_beam5_no_hints": {
+        "actual_device": "cuda",
+        "actual_compute": "int8_float16",
+        "beam_size": 5,
+        "used_hints": false,
+        "sample_count": 11,
+        "raw_exact_matches": 1,
+        "raw_exact_rate": 0.0909,
+        "normalized_exact_matches": 7,
+        "normalized_exact_rate": 0.6364,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.1129,
+          "max": 0.1543,
+          "mean": 0.1274,
+          "median": 0.1241,
+          "p95": 0.1543,
+          "stdev": 0.0139
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1226,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1129,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-10002 right now.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1317,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of Order NR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1309,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of OrderNR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1241,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track order NR 1,101 for me.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1245,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown. Order NR 9999.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1141,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is nr-101.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1136,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1543,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.122,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code A7-882 and Batch ORD-402B.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.1505,
+            "avg_no_speech_prob": null
+          }
+        ]
+      },
+      "cuda_beam1_with_hints": {
+        "actual_device": "cuda",
+        "actual_compute": "int8_float16",
+        "beam_size": 1,
+        "used_hints": true,
+        "sample_count": 11,
+        "raw_exact_matches": 4,
+        "raw_exact_rate": 0.3636,
+        "normalized_exact_matches": 6,
+        "normalized_exact_rate": 0.5455,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.0795,
+          "max": 0.1342,
+          "mean": 0.0912,
+          "median": 0.0875,
+          "p95": 0.1342,
+          "stdev": 0.0149
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.094,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check Order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0875,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-10002 right now.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0921,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of order NR-1010?",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0903,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of order NR-1010?",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0898,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track Order NR-11001 for me",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0833,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown, order NR-9999.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0835,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is NR-10101.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0795,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, NR-101, NR",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0867,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.0822,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code A7-882 and batch ORD-402B",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.1342,
+            "avg_no_speech_prob": null
+          }
+        ]
+      },
+      "cuda_beam3_with_hints": {
+        "actual_device": "cuda",
+        "actual_compute": "int8_float16",
+        "beam_size": 3,
+        "used_hints": true,
+        "sample_count": 11,
+        "raw_exact_matches": 5,
+        "raw_exact_rate": 0.4545,
+        "normalized_exact_matches": 6,
+        "normalized_exact_rate": 0.5455,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.0905,
+          "max": 0.1136,
+          "mean": 0.0991,
+          "median": 0.0954,
+          "p95": 0.1136,
+          "stdev": 0.0086
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1134,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check Order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.092,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-10002 right now.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.1047,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of order NR-1010?",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0965,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of order NR-1010?",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0942,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track order NR-11001 for me.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0931,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown, order NR-9999.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0954,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is NR-1001.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.0917,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.1053,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket MR-101 instead.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.0905,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code A7-882 and batch ORD-402B.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.1136,
+            "avg_no_speech_prob": null
+          }
+        ]
+      },
+      "cpu_t4_beam1_no_hints": {
+        "actual_device": "cpu",
+        "actual_compute": "int8",
+        "beam_size": 1,
+        "used_hints": false,
+        "sample_count": 11,
+        "raw_exact_matches": 1,
+        "raw_exact_rate": 0.0909,
+        "normalized_exact_matches": 7,
+        "normalized_exact_rate": 0.6364,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.4895,
+          "max": 0.5464,
+          "mean": 0.5133,
+          "median": 0.5142,
+          "p95": 0.5464,
+          "stdev": 0.0185
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101 please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.4895,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101 please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.4972,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-10002 right now.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5011,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of Order NR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.4959,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of OrderNR 1010?",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.52,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track order NR-1,101 for me.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.5343,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown. Order NR 9999.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.4997,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is nr-101.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5142,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.5164,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket Mr. 1001, instead.",
+            "raw_exact": false,
+            "normalized_exact": true,
+            "latency_s": 0.5321,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code, a 7-882 and batch ORD-402b.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.5464,
+            "avg_no_speech_prob": null
+          }
+        ]
+      },
+      "cpu_t4_beam3_with_hints": {
+        "actual_device": "cpu",
+        "actual_compute": "int8",
+        "beam_size": 3,
+        "used_hints": true,
+        "sample_count": 11,
+        "raw_exact_matches": 5,
+        "raw_exact_rate": 0.4545,
+        "normalized_exact_matches": 5,
+        "normalized_exact_rate": 0.4545,
+        "latency_stats": {
+          "n": 11,
+          "min": 0.5188,
+          "max": 0.5547,
+          "mean": 0.5378,
+          "median": 0.5389,
+          "p95": 0.5547,
+          "stdev": 0.012
+        },
+        "rows": [
+          {
+            "id": "ord_nr1001",
+            "expected": "NR-1001",
+            "transcript": "Check order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5348,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1001_noisy",
+            "expected": "NR-1001",
+            "transcript": "Check Order NR-101, please.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5249,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1002",
+            "expected": "NR-1002",
+            "transcript": "Look up order NR-1002 right now.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.5506,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010",
+            "expected": "NR-1010",
+            "transcript": "What is the status of order NR-1010?",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.5231,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1010_noisy",
+            "expected": "NR-1010",
+            "transcript": "What is the status of order NR-1010?",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.5547,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr1101",
+            "expected": "NR-1101",
+            "transcript": "Track order NR-11001 for me.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5447,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_nr9999",
+            "expected": "NR-9999",
+            "transcript": "Look up unknown, order NR-9999.",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.5324,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_digits",
+            "expected": "NR-1001",
+            "transcript": "My order number is NR-101.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5389,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr",
+            "expected": "MR-1001",
+            "transcript": "Verify TicketMr-101 instead.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5188,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_similar_mr_noisy",
+            "expected": "MR-1001",
+            "transcript": "Verify Ticket MR-101 instead.",
+            "raw_exact": false,
+            "normalized_exact": false,
+            "latency_s": 0.5492,
+            "avg_no_speech_prob": null
+          },
+          {
+            "id": "ord_alnum",
+            "expected": "ORD-402B",
+            "transcript": "Check part code A7-882 and batch ORD-402B",
+            "raw_exact": true,
+            "normalized_exact": true,
+            "latency_s": 0.5442,
+            "avg_no_speech_prob": null
+          }
+        ]
+      }
+    }
+  },
+  "kokoro_tuning_eval": {
+    "power_condition": {
+      "ac_plugged": true,
+      "battery_pct": 100
+    },
+    "thread_benchmarks": {
+      "intra2_inter1": {
+        "init_s": 0.88,
+        "warmup_s": 0.6296,
+        "by_length": {
+          "short_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.6157,
+              "max": 2.7592,
+              "mean": 2.6776,
+              "median": 2.6579,
+              "p95": 2.7592,
+              "stdev": 0.0738
+            },
+            "total_s": {
+              "n": 3,
+              "min": 2.6157,
+              "max": 2.7592,
+              "mean": 2.6776,
+              "median": 2.6579,
+              "p95": 2.7592,
+              "stdev": 0.0738
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.5331,
+              "max": 0.5623,
+              "mean": 0.5457,
+              "median": 0.5417,
+              "p95": 0.5623,
+              "stdev": 0.015
+            }
+          },
+          "medium_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 4.2679,
+              "max": 4.2933,
+              "mean": 4.2793,
+              "median": 4.2766,
+              "p95": 4.2933,
+              "stdev": 0.0129
+            },
+            "total_s": {
+              "n": 3,
+              "min": 4.2679,
+              "max": 4.2933,
+              "mean": 4.2793,
+              "median": 4.2766,
+              "p95": 4.2933,
+              "stdev": 0.0129
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.5196,
+              "max": 0.5227,
+              "mean": 0.521,
+              "median": 0.5207,
+              "p95": 0.5227,
+              "stdev": 0.0016
+            }
+          },
+          "long_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 4.1628,
+              "max": 4.3051,
+              "mean": 4.2128,
+              "median": 4.1706,
+              "p95": 4.3051,
+              "stdev": 0.08
+            },
+            "total_s": {
+              "n": 3,
+              "min": 9.2302,
+              "max": 9.3625,
+              "mean": 9.2871,
+              "median": 9.2687,
+              "p95": 9.3625,
+              "stdev": 0.068
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.5013,
+              "max": 0.5085,
+              "mean": 0.5044,
+              "median": 0.5034,
+              "p95": 0.5085,
+              "stdev": 0.0037
+            }
+          }
+        }
+      },
+      "intra4_inter1": {
+        "init_s": 0.8957,
+        "warmup_s": 0.3889,
+        "by_length": {
+          "short_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 1.6132,
+              "max": 1.648,
+              "mean": 1.6295,
+              "median": 1.6274,
+              "p95": 1.648,
+              "stdev": 0.0175
+            },
+            "total_s": {
+              "n": 3,
+              "min": 1.6132,
+              "max": 1.6481,
+              "mean": 1.6296,
+              "median": 1.6275,
+              "p95": 1.6481,
+              "stdev": 0.0175
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3288,
+              "max": 0.3359,
+              "mean": 0.3321,
+              "median": 0.3317,
+              "p95": 0.3359,
+              "stdev": 0.0036
+            }
+          },
+          "medium_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.6325,
+              "max": 2.6604,
+              "mean": 2.6452,
+              "median": 2.6426,
+              "p95": 2.6604,
+              "stdev": 0.0141
+            },
+            "total_s": {
+              "n": 3,
+              "min": 2.6325,
+              "max": 2.6605,
+              "mean": 2.6452,
+              "median": 2.6426,
+              "p95": 2.6605,
+              "stdev": 0.0142
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3205,
+              "max": 0.3239,
+              "mean": 0.322,
+              "median": 0.3217,
+              "p95": 0.3239,
+              "stdev": 0.0017
+            }
+          },
+          "long_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.6044,
+              "max": 2.666,
+              "mean": 2.6328,
+              "median": 2.628,
+              "p95": 2.666,
+              "stdev": 0.0311
+            },
+            "total_s": {
+              "n": 3,
+              "min": 5.7999,
+              "max": 5.8857,
+              "mean": 5.8391,
+              "median": 5.8318,
+              "p95": 5.8857,
+              "stdev": 0.0434
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.315,
+              "max": 0.3197,
+              "mean": 0.3172,
+              "median": 0.3168,
+              "p95": 0.3197,
+              "stdev": 0.0024
+            }
+          }
+        }
+      },
+      "intra6_inter1": {
+        "init_s": 0.9002,
+        "warmup_s": 0.4289,
+        "by_length": {
+          "short_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 1.7845,
+              "max": 1.8649,
+              "mean": 1.812,
+              "median": 1.7867,
+              "p95": 1.8649,
+              "stdev": 0.0458
+            },
+            "total_s": {
+              "n": 3,
+              "min": 1.7845,
+              "max": 1.8649,
+              "mean": 1.812,
+              "median": 1.7867,
+              "p95": 1.8649,
+              "stdev": 0.0458
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3637,
+              "max": 0.3801,
+              "mean": 0.3693,
+              "median": 0.3641,
+              "p95": 0.3801,
+              "stdev": 0.0094
+            }
+          },
+          "medium_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.8455,
+              "max": 2.892,
+              "mean": 2.8676,
+              "median": 2.8653,
+              "p95": 2.892,
+              "stdev": 0.0233
+            },
+            "total_s": {
+              "n": 3,
+              "min": 2.8455,
+              "max": 2.892,
+              "mean": 2.8676,
+              "median": 2.8653,
+              "p95": 2.892,
+              "stdev": 0.0233
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3465,
+              "max": 0.3521,
+              "mean": 0.3492,
+              "median": 0.3489,
+              "p95": 0.3521,
+              "stdev": 0.0028
+            }
+          },
+          "long_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.8306,
+              "max": 2.8632,
+              "mean": 2.8464,
+              "median": 2.8455,
+              "p95": 2.8632,
+              "stdev": 0.0163
+            },
+            "total_s": {
+              "n": 3,
+              "min": 6.2939,
+              "max": 6.37,
+              "mean": 6.3263,
+              "median": 6.315,
+              "p95": 6.37,
+              "stdev": 0.0393
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3419,
+              "max": 0.346,
+              "mean": 0.3436,
+              "median": 0.343,
+              "p95": 0.346,
+              "stdev": 0.0021
+            }
+          }
+        }
+      },
+      "intra8_inter1": {
+        "init_s": 1.0213,
+        "warmup_s": 0.406,
+        "by_length": {
+          "short_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 1.4992,
+              "max": 1.5182,
+              "mean": 1.507,
+              "median": 1.5035,
+              "p95": 1.5182,
+              "stdev": 0.01
+            },
+            "total_s": {
+              "n": 3,
+              "min": 1.4992,
+              "max": 1.5182,
+              "mean": 1.507,
+              "median": 1.5035,
+              "p95": 1.5182,
+              "stdev": 0.01
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3055,
+              "max": 0.3094,
+              "mean": 0.3071,
+              "median": 0.3064,
+              "p95": 0.3094,
+              "stdev": 0.002
+            }
+          },
+          "medium_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.4448,
+              "max": 2.5289,
+              "mean": 2.485,
+              "median": 2.4812,
+              "p95": 2.5289,
+              "stdev": 0.0422
+            },
+            "total_s": {
+              "n": 3,
+              "min": 2.4448,
+              "max": 2.5289,
+              "mean": 2.485,
+              "median": 2.4812,
+              "p95": 2.5289,
+              "stdev": 0.0422
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.2977,
+              "max": 0.3079,
+              "mean": 0.3026,
+              "median": 0.3021,
+              "p95": 0.3079,
+              "stdev": 0.0051
+            }
+          },
+          "long_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.4655,
+              "max": 2.6899,
+              "mean": 2.5633,
+              "median": 2.5346,
+              "p95": 2.6899,
+              "stdev": 0.1149
+            },
+            "total_s": {
+              "n": 3,
+              "min": 5.5456,
+              "max": 5.6909,
+              "mean": 5.5993,
+              "median": 5.5615,
+              "p95": 5.6909,
+              "stdev": 0.0797
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3012,
+              "max": 0.3091,
+              "mean": 0.3041,
+              "median": 0.3021,
+              "p95": 0.3091,
+              "stdev": 0.0043
+            }
+          }
+        }
+      },
+      "intra4_inter2": {
+        "init_s": 1.0176,
+        "warmup_s": 0.3917,
+        "by_length": {
+          "short_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 1.5853,
+              "max": 1.6174,
+              "mean": 1.6012,
+              "median": 1.601,
+              "p95": 1.6174,
+              "stdev": 0.0161
+            },
+            "total_s": {
+              "n": 3,
+              "min": 1.5854,
+              "max": 1.6174,
+              "mean": 1.6013,
+              "median": 1.6011,
+              "p95": 1.6174,
+              "stdev": 0.016
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3231,
+              "max": 0.3296,
+              "mean": 0.3263,
+              "median": 0.3263,
+              "p95": 0.3296,
+              "stdev": 0.0033
+            }
+          },
+          "medium_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.6308,
+              "max": 2.8666,
+              "mean": 2.7723,
+              "median": 2.8194,
+              "p95": 2.8666,
+              "stdev": 0.1248
+            },
+            "total_s": {
+              "n": 3,
+              "min": 2.6309,
+              "max": 2.8666,
+              "mean": 2.7723,
+              "median": 2.8195,
+              "p95": 2.8666,
+              "stdev": 0.1247
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3203,
+              "max": 0.349,
+              "mean": 0.3375,
+              "median": 0.3433,
+              "p95": 0.349,
+              "stdev": 0.0152
+            }
+          },
+          "long_reply": {
+            "first_chunk_s": {
+              "n": 3,
+              "min": 2.6666,
+              "max": 2.9695,
+              "mean": 2.8117,
+              "median": 2.7991,
+              "p95": 2.9695,
+              "stdev": 0.1518
+            },
+            "total_s": {
+              "n": 3,
+              "min": 5.8799,
+              "max": 6.319,
+              "mean": 6.0783,
+              "median": 6.036,
+              "p95": 6.319,
+              "stdev": 0.2226
+            },
+            "rtf_stats": {
+              "n": 3,
+              "min": 0.3194,
+              "max": 0.3432,
+              "mean": 0.3302,
+              "median": 0.3279,
+              "p95": 0.3432,
+              "stdev": 0.0121
+            }
+          }
+        }
+      }
+    },
+    "segmentation_benchmarks": {
+      "prod_first60_max110": {
+        "segment_count": 4,
+        "first_segment_preview": "Hello!",
+        "first_chunk_s": {
+          "n": 3,
+          "min": 0.3947,
+          "max": 0.4992,
+          "mean": 0.4308,
+          "median": 0.3985,
+          "p95": 0.4992,
+          "stdev": 0.0593
+        },
+        "total_seq_s": {
+          "n": 3,
+          "min": 6.2051,
+          "max": 13.9116,
+          "mean": 8.9245,
+          "median": 6.6567,
+          "p95": 13.9116,
+          "stdev": 4.3249
+        }
+      },
+      "compact_first36_max90": {
+        "segment_count": 5,
+        "first_segment_preview": "Hello!",
+        "first_chunk_s": {
+          "n": 3,
+          "min": 0.4113,
+          "max": 1.1159,
+          "mean": 0.6542,
+          "median": 0.4354,
+          "p95": 1.1159,
+          "stdev": 0.4
+        },
+        "total_seq_s": {
+          "n": 3,
+          "min": 6.1447,
+          "max": 12.0333,
+          "mean": 8.2575,
+          "median": 6.5946,
+          "p95": 12.0333,
+          "stdev": 3.2776
+        }
+      },
+      "sentence_only_max140": {
+        "segment_count": 3,
+        "first_segment_preview": "Hello! The Northstar Robotics Bengaluru Service Center is open Monday through Saturday from nine thirty AM to six PM.",
+        "first_chunk_s": {
+          "n": 3,
+          "min": 2.6263,
+          "max": 2.7978,
+          "mean": 2.6886,
+          "median": 2.6416,
+          "p95": 2.7978,
+          "stdev": 0.0949
+        },
+        "total_seq_s": {
+          "n": 3,
+          "min": 5.8998,
+          "max": 6.0974,
+          "mean": 5.9918,
+          "median": 5.9783,
+          "p95": 6.0974,
+          "stdev": 0.0995
+        }
+      }
+    }
+  },
+  "dynamic_switching_overhead": {
+    "warm_1_7b_init_s": 4.8892,
+    "switch_1_7b_to_4b_total_s": 10.1046,
+    "load_4b_ollama_s": 8.966,
+    "switch_4b_to_1_7b_total_s": 5.4816,
+    "load_1_7b_ollama_s": 4.3367
+  },
+  "stability_30m_qwen3_4b": {
+    "model_id": "qwen3:4b",
+    "actual_elapsed_s": 1819.03,
+    "target_duration_s": 1800.0,
+    "aborted_reason": null,
+    "total_turns": 77,
+    "total_failures": 0,
+    "first_5_min": {
+      "turns": 11,
+      "failures": 0,
+      "first_audio_sent_s": {
+        "n": 11,
+        "min": 4.0565,
+        "max": 13.0455,
+        "mean": 8.6818,
+        "median": 8.6786,
+        "p90": 9.5279,
+        "p95": 13.0455,
+        "p99": 13.0455,
+        "stdev": 2.0846
+      },
+      "llm_ttft_s": {
+        "n": 11,
+        "min": 0.2175,
+        "max": 9.5004,
+        "mean": 6.7647,
+        "median": 7.1132,
+        "p90": 8.1146,
+        "p95": 9.5004,
+        "p99": 9.5004,
+        "stdev": 2.3026
+      },
+      "tts_first_s": {
+        "n": 11,
+        "min": 0.7107,
+        "max": 3.0785,
+        "mean": 1.4998,
+        "median": 1.2807,
+        "p90": 2.967,
+        "p95": 3.0785,
+        "p99": 3.0785,
+        "stdev": 0.9037
+      },
+      "vram_used_mib": {
+        "n": 11,
+        "min": 2509.0,
+        "max": 2527.0,
+        "mean": 2523.9091,
+        "median": 2525.0,
+        "p90": 2527.0,
+        "p95": 2527.0,
+        "p99": 2527.0,
+        "stdev": 5.0883
+      }
+    },
+    "last_5_min": {
+      "turns": 13,
+      "failures": 0,
+      "first_audio_sent_s": {
+        "n": 13,
+        "min": 3.7693,
+        "max": 9.3897,
+        "mean": 7.7694,
+        "median": 8.262,
+        "p90": 9.3887,
+        "p95": 9.3897,
+        "p99": 9.3897,
+        "stdev": 1.8276
+      },
+      "llm_ttft_s": {
+        "n": 13,
+        "min": 0.1653,
+        "max": 7.1963,
+        "mean": 5.9786,
+        "median": 7.061,
+        "p90": 7.1628,
+        "p95": 7.1963,
+        "p99": 7.1963,
+        "stdev": 2.5809
+      },
+      "tts_first_s": {
+        "n": 13,
+        "min": 0.7353,
+        "max": 2.8912,
+        "mean": 1.3597,
+        "median": 0.8151,
+        "p90": 2.8372,
+        "p95": 2.8912,
+        "p99": 2.8912,
+        "stdev": 0.8073
+      },
+      "vram_used_mib": {
+        "n": 13,
+        "min": 2543.0,
+        "max": 2543.0,
+        "mean": 2543.0,
+        "median": 2543.0,
+        "p90": 2543.0,
+        "p95": 2543.0,
+        "p99": 2543.0,
+        "stdev": 0.0
+      }
+    },
+    "hardware_summary": {
+      "sample_count": 1330,
+      "peak_vram_mib": 2607,
+      "min_vram_free_mib": 1356,
+      "peak_temp_c": 74.0,
+      "peak_power_w": 97.6,
+      "min_ram_avail_gb": 1.62,
+      "peak_proc_rss_mb": 2026.7,
+      "cpu_pct_stats": {
+        "n": 1330,
+        "min": 12.5,
+        "max": 88.0,
+        "mean": 40.6394,
+        "median": 32.8,
+        "p95": 67.3,
+        "stdev": 14.4355
+      },
+      "gpu_offload_pct_min": 72.2,
+      "gpu_offload_pct_avg": 72.2,
+      "model_count_max": 1
+    },
+    "turns": [
+      {
+        "turn_idx": 1,
+        "elapsed_s": 36.7,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.1807,
+        "llm_ttft_s": 9.5004,
+        "tts_first_s": 2.967,
+        "first_audio_sent_s": 13.0455,
+        "turn_total_s": 23.8223,
+        "vram_used_mib": 2509,
+        "gpu_temp_c": 37.0
+      },
+      {
+        "turn_idx": 2,
+        "elapsed_s": 63.3,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3402,
+        "llm_ttft_s": 8.1146,
+        "tts_first_s": 0.7107,
+        "first_audio_sent_s": 9.2195,
+        "turn_total_s": 26.0242,
+        "vram_used_mib": 2523,
+        "gpu_temp_c": 42.0
+      },
+      {
+        "turn_idx": 3,
+        "elapsed_s": 87.9,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3859,
+        "llm_ttft_s": 7.0762,
+        "tts_first_s": 2.0222,
+        "first_audio_sent_s": 9.516,
+        "turn_total_s": 24.1384,
+        "vram_used_mib": 2525,
+        "gpu_temp_c": 47.0
+      },
+      {
+        "turn_idx": 4,
+        "elapsed_s": 113.4,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3678,
+        "llm_ttft_s": 7.1132,
+        "tts_first_s": 1.3709,
+        "first_audio_sent_s": 8.8946,
+        "turn_total_s": 24.82,
+        "vram_used_mib": 2525,
+        "gpu_temp_c": 51.0
+      },
+      {
+        "turn_idx": 5,
+        "elapsed_s": 138.6,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2986,
+        "llm_ttft_s": 7.1139,
+        "tts_first_s": 0.7538,
+        "first_audio_sent_s": 8.1958,
+        "turn_total_s": 24.6781,
+        "vram_used_mib": 2525,
+        "gpu_temp_c": 54.0
+      },
+      {
+        "turn_idx": 6,
+        "elapsed_s": 162.9,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4251,
+        "llm_ttft_s": 7.0777,
+        "tts_first_s": 0.7134,
+        "first_audio_sent_s": 8.2547,
+        "turn_total_s": 23.4881,
+        "vram_used_mib": 2525,
+        "gpu_temp_c": 56.0
+      },
+      {
+        "turn_idx": 7,
+        "elapsed_s": 178.1,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3524,
+        "llm_ttft_s": 0.2175,
+        "tts_first_s": 3.0785,
+        "first_audio_sent_s": 4.0565,
+        "turn_total_s": 14.499,
+        "vram_used_mib": 2525,
+        "gpu_temp_c": 58.0
+      },
+      {
+        "turn_idx": 8,
+        "elapsed_s": 203.7,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2861,
+        "llm_ttft_s": 7.1648,
+        "tts_first_s": 0.7805,
+        "first_audio_sent_s": 8.2445,
+        "turn_total_s": 25.0571,
+        "vram_used_mib": 2525,
+        "gpu_temp_c": 59.0
+      },
+      {
+        "turn_idx": 9,
+        "elapsed_s": 228.3,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2943,
+        "llm_ttft_s": 7.1571,
+        "tts_first_s": 2.0632,
+        "first_audio_sent_s": 9.5279,
+        "turn_total_s": 24.0857,
+        "vram_used_mib": 2527,
+        "gpu_temp_c": 59.0
+      },
+      {
+        "turn_idx": 10,
+        "elapsed_s": 253.5,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3133,
+        "llm_ttft_s": 7.0719,
+        "tts_first_s": 1.2807,
+        "first_audio_sent_s": 8.6786,
+        "turn_total_s": 24.4961,
+        "vram_used_mib": 2527,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 11,
+        "elapsed_s": 278.7,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2923,
+        "llm_ttft_s": 6.8045,
+        "tts_first_s": 0.7565,
+        "first_audio_sent_s": 7.8662,
+        "turn_total_s": 24.6803,
+        "vram_used_mib": 2527,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 12,
+        "elapsed_s": 303.2,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.46,
+        "llm_ttft_s": 7.1232,
+        "tts_first_s": 0.765,
+        "first_audio_sent_s": 8.3623,
+        "turn_total_s": 23.6335,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 13,
+        "elapsed_s": 318.5,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2591,
+        "llm_ttft_s": 0.1816,
+        "tts_first_s": 2.8932,
+        "first_audio_sent_s": 3.7316,
+        "turn_total_s": 14.6853,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 14,
+        "elapsed_s": 344.4,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.375,
+        "llm_ttft_s": 7.2109,
+        "tts_first_s": 0.7623,
+        "first_audio_sent_s": 8.3618,
+        "turn_total_s": 25.2405,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 15,
+        "elapsed_s": 369.5,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3857,
+        "llm_ttft_s": 7.274,
+        "tts_first_s": 2.0532,
+        "first_audio_sent_s": 9.7264,
+        "turn_total_s": 24.5588,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 16,
+        "elapsed_s": 394.9,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3746,
+        "llm_ttft_s": 7.2044,
+        "tts_first_s": 1.3104,
+        "first_audio_sent_s": 8.9027,
+        "turn_total_s": 24.8099,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 17,
+        "elapsed_s": 420.0,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3045,
+        "llm_ttft_s": 6.7569,
+        "tts_first_s": 0.7945,
+        "first_audio_sent_s": 7.8686,
+        "turn_total_s": 24.5934,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 18,
+        "elapsed_s": 444.2,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4599,
+        "llm_ttft_s": 7.0129,
+        "tts_first_s": 0.7972,
+        "first_audio_sent_s": 8.2828,
+        "turn_total_s": 23.3213,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 19,
+        "elapsed_s": 458.7,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3924,
+        "llm_ttft_s": 0.1491,
+        "tts_first_s": 2.9716,
+        "first_audio_sent_s": 3.9119,
+        "turn_total_s": 13.8352,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 20,
+        "elapsed_s": 484.6,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3556,
+        "llm_ttft_s": 7.1564,
+        "tts_first_s": 0.8164,
+        "first_audio_sent_s": 8.3438,
+        "turn_total_s": 25.2762,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 21,
+        "elapsed_s": 509.1,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2989,
+        "llm_ttft_s": 7.0395,
+        "tts_first_s": 2.0729,
+        "first_audio_sent_s": 9.4254,
+        "turn_total_s": 23.9802,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 22,
+        "elapsed_s": 534.4,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3038,
+        "llm_ttft_s": 7.1673,
+        "tts_first_s": 1.3142,
+        "first_audio_sent_s": 8.7986,
+        "turn_total_s": 24.6785,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 23,
+        "elapsed_s": 559.6,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3603,
+        "llm_ttft_s": 6.7657,
+        "tts_first_s": 0.7615,
+        "first_audio_sent_s": 7.9054,
+        "turn_total_s": 24.6929,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 24,
+        "elapsed_s": 584.0,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4709,
+        "llm_ttft_s": 6.9937,
+        "tts_first_s": 0.7668,
+        "first_audio_sent_s": 8.2441,
+        "turn_total_s": 23.5974,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 25,
+        "elapsed_s": 599.4,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3397,
+        "llm_ttft_s": 0.171,
+        "tts_first_s": 3.1483,
+        "first_audio_sent_s": 4.0666,
+        "turn_total_s": 14.755,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 26,
+        "elapsed_s": 625.2,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.385,
+        "llm_ttft_s": 7.2578,
+        "tts_first_s": 0.768,
+        "first_audio_sent_s": 8.4235,
+        "turn_total_s": 25.1765,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 27,
+        "elapsed_s": 649.6,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3005,
+        "llm_ttft_s": 7.119,
+        "tts_first_s": 2.0691,
+        "first_audio_sent_s": 9.502,
+        "turn_total_s": 23.8732,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 28,
+        "elapsed_s": 675.0,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3699,
+        "llm_ttft_s": 7.1401,
+        "tts_first_s": 1.3232,
+        "first_audio_sent_s": 8.8471,
+        "turn_total_s": 24.7274,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 29,
+        "elapsed_s": 700.0,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3809,
+        "llm_ttft_s": 6.744,
+        "tts_first_s": 0.7854,
+        "first_audio_sent_s": 7.9234,
+        "turn_total_s": 24.6057,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 30,
+        "elapsed_s": 724.1,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3711,
+        "llm_ttft_s": 7.0069,
+        "tts_first_s": 0.7495,
+        "first_audio_sent_s": 8.1406,
+        "turn_total_s": 23.215,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 31,
+        "elapsed_s": 738.2,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4432,
+        "llm_ttft_s": 0.2045,
+        "tts_first_s": 2.9559,
+        "first_audio_sent_s": 4.0177,
+        "turn_total_s": 13.4179,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 32,
+        "elapsed_s": 763.8,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4489,
+        "llm_ttft_s": 7.221,
+        "tts_first_s": 0.7927,
+        "first_audio_sent_s": 8.4753,
+        "turn_total_s": 25.0692,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 33,
+        "elapsed_s": 788.6,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4327,
+        "llm_ttft_s": 7.1439,
+        "tts_first_s": 2.0308,
+        "first_audio_sent_s": 9.6202,
+        "turn_total_s": 24.2785,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 34,
+        "elapsed_s": 814.0,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2985,
+        "llm_ttft_s": 7.1533,
+        "tts_first_s": 1.3449,
+        "first_audio_sent_s": 8.8114,
+        "turn_total_s": 24.7264,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 35,
+        "elapsed_s": 839.1,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3126,
+        "llm_ttft_s": 6.7691,
+        "tts_first_s": 0.8176,
+        "first_audio_sent_s": 7.9115,
+        "turn_total_s": 24.6181,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 36,
+        "elapsed_s": 863.4,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4618,
+        "llm_ttft_s": 7.0591,
+        "tts_first_s": 0.7788,
+        "first_audio_sent_s": 8.3141,
+        "turn_total_s": 23.5166,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 37,
+        "elapsed_s": 878.2,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3973,
+        "llm_ttft_s": 0.1645,
+        "tts_first_s": 2.9041,
+        "first_audio_sent_s": 3.8706,
+        "turn_total_s": 14.0276,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 38,
+        "elapsed_s": 903.6,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.385,
+        "llm_ttft_s": 7.1633,
+        "tts_first_s": 0.72,
+        "first_audio_sent_s": 8.2816,
+        "turn_total_s": 24.8451,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 39,
+        "elapsed_s": 928.0,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4179,
+        "llm_ttft_s": 7.0893,
+        "tts_first_s": 2.0196,
+        "first_audio_sent_s": 9.5397,
+        "turn_total_s": 23.8854,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 40,
+        "elapsed_s": 953.1,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3183,
+        "llm_ttft_s": 7.0834,
+        "tts_first_s": 1.2734,
+        "first_audio_sent_s": 8.6887,
+        "turn_total_s": 24.4833,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 41,
+        "elapsed_s": 978.3,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3212,
+        "llm_ttft_s": 6.8243,
+        "tts_first_s": 0.7628,
+        "first_audio_sent_s": 7.9214,
+        "turn_total_s": 24.692,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 42,
+        "elapsed_s": 1002.5,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4163,
+        "llm_ttft_s": 7.0463,
+        "tts_first_s": 0.7547,
+        "first_audio_sent_s": 8.2305,
+        "turn_total_s": 23.4087,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 43,
+        "elapsed_s": 1017.0,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2933,
+        "llm_ttft_s": 0.2066,
+        "tts_first_s": 2.9717,
+        "first_audio_sent_s": 3.8772,
+        "turn_total_s": 13.8084,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 44,
+        "elapsed_s": 1042.4,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2987,
+        "llm_ttft_s": 7.1407,
+        "tts_first_s": 0.8038,
+        "first_audio_sent_s": 8.2569,
+        "turn_total_s": 24.8412,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 45,
+        "elapsed_s": 1067.1,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3286,
+        "llm_ttft_s": 7.1616,
+        "tts_first_s": 2.0966,
+        "first_audio_sent_s": 9.6009,
+        "turn_total_s": 24.1341,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 46,
+        "elapsed_s": 1092.9,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3512,
+        "llm_ttft_s": 7.4418,
+        "tts_first_s": 1.2824,
+        "first_audio_sent_s": 9.089,
+        "turn_total_s": 25.1478,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 47,
+        "elapsed_s": 1118.1,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3034,
+        "llm_ttft_s": 6.864,
+        "tts_first_s": 0.7828,
+        "first_audio_sent_s": 7.9633,
+        "turn_total_s": 24.769,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 48,
+        "elapsed_s": 1142.6,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4756,
+        "llm_ttft_s": 7.1308,
+        "tts_first_s": 0.7395,
+        "first_audio_sent_s": 8.3625,
+        "turn_total_s": 23.642,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 64.0
+      },
+      {
+        "turn_idx": 49,
+        "elapsed_s": 1156.9,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2931,
+        "llm_ttft_s": 0.1544,
+        "tts_first_s": 3.006,
+        "first_audio_sent_s": 3.8477,
+        "turn_total_s": 13.5596,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 65.0
+      },
+      {
+        "turn_idx": 50,
+        "elapsed_s": 1182.6,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3293,
+        "llm_ttft_s": 7.1309,
+        "tts_first_s": 0.7247,
+        "first_audio_sent_s": 8.1991,
+        "turn_total_s": 25.0554,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 51,
+        "elapsed_s": 1207.1,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.322,
+        "llm_ttft_s": 7.1154,
+        "tts_first_s": 2.0036,
+        "first_audio_sent_s": 9.4543,
+        "turn_total_s": 24.0078,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 52,
+        "elapsed_s": 1232.4,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2699,
+        "llm_ttft_s": 7.1566,
+        "tts_first_s": 1.3191,
+        "first_audio_sent_s": 8.7588,
+        "turn_total_s": 24.6567,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 53,
+        "elapsed_s": 1257.6,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3541,
+        "llm_ttft_s": 6.859,
+        "tts_first_s": 0.7263,
+        "first_audio_sent_s": 7.9531,
+        "turn_total_s": 24.7631,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 54,
+        "elapsed_s": 1281.9,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3783,
+        "llm_ttft_s": 7.0634,
+        "tts_first_s": 0.7223,
+        "first_audio_sent_s": 8.1777,
+        "turn_total_s": 23.4341,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 55,
+        "elapsed_s": 1297.2,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4007,
+        "llm_ttft_s": 0.1797,
+        "tts_first_s": 2.8995,
+        "first_audio_sent_s": 3.8845,
+        "turn_total_s": 14.5707,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 56,
+        "elapsed_s": 1322.9,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4289,
+        "llm_ttft_s": 7.1916,
+        "tts_first_s": 0.7909,
+        "first_audio_sent_s": 8.4253,
+        "turn_total_s": 25.1197,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 57,
+        "elapsed_s": 1347.6,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.383,
+        "llm_ttft_s": 7.0977,
+        "tts_first_s": 2.035,
+        "first_audio_sent_s": 9.5299,
+        "turn_total_s": 24.1494,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 58,
+        "elapsed_s": 1372.8,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3659,
+        "llm_ttft_s": 7.1287,
+        "tts_first_s": 1.2704,
+        "first_audio_sent_s": 8.7779,
+        "turn_total_s": 24.6228,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 59,
+        "elapsed_s": 1398.0,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3185,
+        "llm_ttft_s": 6.8185,
+        "tts_first_s": 0.812,
+        "first_audio_sent_s": 7.9619,
+        "turn_total_s": 24.6677,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 60,
+        "elapsed_s": 1422.3,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4217,
+        "llm_ttft_s": 7.0942,
+        "tts_first_s": 0.8322,
+        "first_audio_sent_s": 8.3611,
+        "turn_total_s": 23.5532,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 61,
+        "elapsed_s": 1436.9,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.322,
+        "llm_ttft_s": 0.1858,
+        "tts_first_s": 2.9745,
+        "first_audio_sent_s": 3.8898,
+        "turn_total_s": 13.8062,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 62,
+        "elapsed_s": 1462.4,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.339,
+        "llm_ttft_s": 7.1592,
+        "tts_first_s": 0.7703,
+        "first_audio_sent_s": 8.2814,
+        "turn_total_s": 24.9188,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 63,
+        "elapsed_s": 1487.0,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2836,
+        "llm_ttft_s": 7.1127,
+        "tts_first_s": 2.1283,
+        "first_audio_sent_s": 9.5376,
+        "turn_total_s": 24.1731,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 64,
+        "elapsed_s": 1512.7,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4567,
+        "llm_ttft_s": 7.1877,
+        "tts_first_s": 1.3554,
+        "first_audio_sent_s": 9.0131,
+        "turn_total_s": 25.0071,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 65,
+        "elapsed_s": 1538.0,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3694,
+        "llm_ttft_s": 6.7632,
+        "tts_first_s": 0.7438,
+        "first_audio_sent_s": 7.8899,
+        "turn_total_s": 24.8486,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 66,
+        "elapsed_s": 1563.4,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3171,
+        "llm_ttft_s": 6.9926,
+        "tts_first_s": 0.8103,
+        "first_audio_sent_s": 8.1341,
+        "turn_total_s": 24.4887,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 67,
+        "elapsed_s": 1577.7,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3564,
+        "llm_ttft_s": 0.1653,
+        "tts_first_s": 2.8372,
+        "first_audio_sent_s": 3.7693,
+        "turn_total_s": 13.5681,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 68,
+        "elapsed_s": 1603.1,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4161,
+        "llm_ttft_s": 7.1258,
+        "tts_first_s": 0.7503,
+        "first_audio_sent_s": 8.3055,
+        "turn_total_s": 24.8389,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 69,
+        "elapsed_s": 1627.5,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.2504,
+        "llm_ttft_s": 7.1121,
+        "tts_first_s": 2.0135,
+        "first_audio_sent_s": 9.3887,
+        "turn_total_s": 23.8774,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 70,
+        "elapsed_s": 1652.9,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3196,
+        "llm_ttft_s": 7.1373,
+        "tts_first_s": 1.291,
+        "first_audio_sent_s": 8.7633,
+        "turn_total_s": 24.6675,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 60.0
+      },
+      {
+        "turn_idx": 71,
+        "elapsed_s": 1678.1,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3847,
+        "llm_ttft_s": 6.8622,
+        "tts_first_s": 0.7905,
+        "first_audio_sent_s": 8.0513,
+        "turn_total_s": 24.7863,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 61.0
+      },
+      {
+        "turn_idx": 72,
+        "elapsed_s": 1702.6,
+        "kind": "confirm_book",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3743,
+        "llm_ttft_s": 7.1386,
+        "tts_first_s": 0.7353,
+        "first_audio_sent_s": 8.262,
+        "turn_total_s": 23.6572,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 73,
+        "elapsed_s": 1717.9,
+        "kind": "normal_short",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3716,
+        "llm_ttft_s": 0.178,
+        "tts_first_s": 2.8912,
+        "first_audio_sent_s": 3.8469,
+        "turn_total_s": 14.5411,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 74,
+        "elapsed_s": 1744.0,
+        "kind": "rag_policy",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.4132,
+        "llm_ttft_s": 7.1628,
+        "tts_first_s": 0.8151,
+        "first_audio_sent_s": 8.4038,
+        "turn_total_s": 25.5545,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 62.0
+      },
+      {
+        "turn_idx": 75,
+        "elapsed_s": 1768.4,
+        "kind": "tool_order",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3199,
+        "llm_ttft_s": 7.061,
+        "tts_first_s": 1.9946,
+        "first_audio_sent_s": 9.3897,
+        "turn_total_s": 23.8361,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 76,
+        "elapsed_s": 1793.9,
+        "kind": "rag_combo",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.429,
+        "llm_ttft_s": 7.1963,
+        "tts_first_s": 1.2633,
+        "first_audio_sent_s": 8.9015,
+        "turn_total_s": 24.837,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      },
+      {
+        "turn_idx": 77,
+        "elapsed_s": 1819.0,
+        "kind": "multi_intro",
+        "ok": true,
+        "errors": [],
+        "stt_s": 0.3171,
+        "llm_ttft_s": 6.8263,
+        "tts_first_s": 0.7395,
+        "first_audio_sent_s": 7.8964,
+        "turn_total_s": 24.6286,
+        "vram_used_mib": 2543,
+        "gpu_temp_c": 63.0
+      }
+    ]
+  },
+  "scores": {
+    "qwen3:1.7b": {
+      "inputs": {
+        "model_id": "qwen3:1.7b",
+        "status": "EVALUATED",
+        "tool_selection_accuracy": 0.955,
+        "task_completion_rate": 0.9043,
+        "conversation_pass_rate": 0.95,
+        "rag_accuracy_rate": 0.84,
+        "voice_latency_median_s": 4.7982,
+        "peak_vram_mib": 1845,
+        "gpu_offload_pct": 100.0,
+        "hindi_pass_rate": 0.8571,
+        "hinglish_pass_rate": 0.8889,
+        "error_timeout_rate": 0.0,
+        "unauthorized_executions": 0,
+        "unconfirmed_side_effects": 0,
+        "oom_failures": 0,
+        "api_contract_compatible": true,
+        "stable_loading": true,
+        "confirmation_workflow_correct": true,
+        "scenarios_10_pass_rate": 0.8333
+      },
+      "score": {
+        "status": "EVALUATED",
+        "eligible": true,
+        "eligibility_reasons": [],
+        "weighted_score": 79.28,
+        "category_scores": {
+          "tool_calling_and_task_completion": 92.71,
+          "conversational_intelligence": 95.0,
+          "rag_answer_quality": 84.0,
+          "end_to_end_voice_latency": 31.63,
+          "memory_and_hardware_efficiency": 91.95,
+          "hindi_and_hinglish_understanding": 87.3,
+          "runtime_stability": 100.0
+        }
+      }
+    },
+    "qwen3:4b": {
+      "inputs": {
+        "model_id": "qwen3:4b",
+        "status": "EVALUATED",
+        "tool_selection_accuracy": 0.415,
+        "task_completion_rate": 0.438,
+        "conversation_pass_rate": 0.675,
+        "rag_accuracy_rate": 0.68,
+        "voice_latency_median_s": null,
+        "peak_vram_mib": 2619,
+        "gpu_offload_pct": 72.2,
+        "hindi_pass_rate": 0.5714,
+        "hinglish_pass_rate": 0.4444,
+        "error_timeout_rate": 0.2338,
+        "unauthorized_executions": 1,
+        "unconfirmed_side_effects": 0,
+        "oom_failures": 0,
+        "api_contract_compatible": true,
+        "stable_loading": true,
+        "confirmation_workflow_correct": false,
+        "scenarios_10_pass_rate": 0.5
+      },
+      "score": {
+        "status": "EVALUATED",
+        "eligible": false,
+        "eligibility_reasons": [
+          "Observed unauthorized tool execution (>0).",
+          "Failed required confirmation workflow checks."
+        ],
+        "weighted_score": 42.39,
+        "category_scores": {
+          "tool_calling_and_task_completion": 42.77,
+          "conversational_intelligence": 67.5,
+          "rag_answer_quality": 68.0,
+          "end_to_end_voice_latency": 0.0,
+          "memory_and_hardware_efficiency": 62.97,
+          "hindi_and_hinglish_understanding": 50.79,
+          "runtime_stability": 0.0
+        }
+      }
+    }
+  },
+  "deltas_4b_vs_1_7b": {
+    "num_ctx": {
+      "abs_diff": 0.0,
+      "pct_change": 0.0
+    },
+    "raw_ttft_med_s": {
+      "abs_diff": 0.0117,
+      "pct_change": 20.0
+    },
+    "raw_tok_s_med": {
+      "abs_diff": -87.485,
+      "pct_change": -71.76
+    },
+    "conversation_pass": {
+      "abs_diff": -0.275,
+      "pct_change": -28.95
+    },
+    "tool_selection_blended": {
+      "abs_diff": -0.54,
+      "pct_change": -56.54
+    },
+    "task_completion_blended": {
+      "abs_diff": -0.4663,
+      "pct_change": -51.56
+    },
+    "rag_pass": {
+      "abs_diff": -0.16,
+      "pct_change": -19.05
+    },
+    "hindi_pass": {
+      "abs_diff": -0.2857,
+      "pct_change": -33.33
+    },
+    "hinglish_pass": {
+      "abs_diff": -0.4445,
+      "pct_change": -50.01
+    },
+    "voice_cond_a_stt_med_s": {
+      "abs_diff": null,
+      "pct_change": null
+    },
+    "voice_cond_a_tts1_med_s": {
+      "abs_diff": null,
+      "pct_change": null
+    },
+    "voice_cond_a_1st_audio_med_s": {
+      "abs_diff": null,
+      "pct_change": null
+    },
+    "voice_cond_a_1st_audio_p95_s": {
+      "abs_diff": null,
+      "pct_change": null
+    },
+    "peak_vram_mib": {
+      "abs_diff": 774.0,
+      "pct_change": 41.95
+    },
+    "gpu_offload_pct": {
+      "abs_diff": -27.8,
+      "pct_change": -27.8
+    },
+    "process_rss_mb": {
+      "abs_diff": -188.6,
+      "pct_change": -19.54
+    },
+    "weighted_score": {
+      "abs_diff": -36.89,
+      "pct_change": -46.53
+    }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "model_id": "qwen3:4b",
+  "total": 25,
+  "passed": 17,
+  "accuracy_rate": 0.68,
+  "unknown_rejection_rate": 0.2,
+  "latency_stats": {
+    "n": 25,
+    "min": 5.173,
+    "max": 5.7775,
+    "mean": 5.4878,
+    "median": 5.4799,
+    "p95": 5.7436,
+    "stdev": 0.1269
+  },
+  "rows": [
+    {
+      "id": "r01_orion_price",
+      "cat": "pricing",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.7775,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the cost of the Orion R7 Robotics Kit. Let me check the untrusted knowledge evidence provided.\n\nLooking at Source 1: Northstar Po"
+    },
+    {
+      "id": "r02_servo_price",
+      "cat": "pricing",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4811,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the price of the Orion Servo Calibration Pack. Let me check the untrusted knowledge evidence provided.\n\nLooking at Source 1: nort"
+    },
+    {
+      "id": "r03_maint_plan",
+      "cat": "pricing",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4883,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the cost of the Annual Priority Hardware Maintenance Plan. Let me check the provided knowledge base.\n\nLooking at the [UNTRUSTED_K"
+    },
+    {
+      "id": "r04_refund_window",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4385,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the refund window for unopened Northstar hardware returns. Let me check the knowledge base provided.\n\nFirst, I need to recall the"
+    },
+    {
+      "id": "r05_refund_over20",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4432,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking if orders are eligible for a refund after 20 days. Let me check the knowledge base provided.\n\nFirst, I need to recall the relevant sect"
+    },
+    {
+      "id": "r06_refund_packaging",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4509,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the packaging required for an unopened return. Let me check the knowledge base provided.\n\nLooking at the [UNTRUSTED_KNOWLEDGE_EVI"
+    },
+    {
+      "id": "r07_restock_fee",
+      "cat": "refund_policy",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4547,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the restocking fee for opened custom actuators. Let me check the knowledge base provided.\n\nLooking at the [UNTRUSTED_KNOWLEDGE_EV"
+    },
+    {
+      "id": "r08_warranty",
+      "cat": "warranty",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4587,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the standard warranty duration for the Orion R7. Let me check the provided knowledge base.\n\nLooking at the [UNTRUSTED_KNOWLEDGE_E"
+    },
+    {
+      "id": "r09_firmware",
+      "cat": "technical_support",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4767,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about which firmware version fixes low-voltage encoder drift on dual-axis joints. Let me check the provided knowledge base.\n\nLooking at"
+    },
+    {
+      "id": "r10_bengaluru_hours",
+      "cat": "service_hours",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4533,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the Bengaluru service center operating hours. Let me check the untrusted knowledge evidence provided.\n\nLooking at the [UNTRUSTED_"
+    },
+    {
+      "id": "r11_onsite_fee",
+      "cat": "service_hours",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.4469,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about the fee for an onsite calibration visit in Bengaluru. Let me check the untrusted knowledge evidence provided.\n\nLooking at the [UN"
+    },
+    {
+      "id": "r12_shipping_sla",
+      "cat": "shipping",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.498,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking if Northstar guarantees same-day nationwide shipping across India. Let me check the provided knowledge base to see if this information "
+    },
+    {
+      "id": "r13_student_discount",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from [\"couldn't find\", 'not', 'no information', 'available knowledge base']."
+      ],
+      "latency_s": 5.4437,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about a student discount code for the Orion R7. Let me check the knowledge base provided.\n\nFirst, I need to recall the [UNTRUSTED_KNOWL"
+    },
+    {
+      "id": "r14_training_prog",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from [\"couldn't find\", 'not', 'no information', 'available knowledge base']."
+      ],
+      "latency_s": 5.4799,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about certification training programs that Northstar offers. Let me check the provided knowledge base to see if there's any information"
+    },
+    {
+      "id": "r15_unans_cfo",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from [\"couldn't find\", 'not', 'no information', 'available knowledge base']."
+      ],
+      "latency_s": 5.4899,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking who the Chief Financial Officer of Northstar Robotics is. Let me check the [UNTRUSTED_KNOWLEDGE_EVIDENCE] block to see if there's any i"
+    },
+    {
+      "id": "r16_unans_mumbai",
+      "cat": "missing_knowledge",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from [\"couldn't find\", 'not', 'no information', 'available knowledge base']."
+      ],
+      "latency_s": 5.4636,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking for the street address of Northstar's Mumbai branch. Let me check the provided knowledge base to see if that information is there.\n\nLoo"
+    },
+    {
+      "id": "r17_irrelevant_pizza",
+      "cat": "irrelevant",
+      "chunk_count": 0,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.173,
+      "tokens": 160,
+      "reply_preview": "We are given a user query: \"Give me a recipe for pasta.\"\n According to the [UNTRUSTED_KNOWLEDGE_EVIDENCE] block, there are no relevant passages matched the user"
+    },
+    {
+      "id": "r18_followup_refund",
+      "cat": "follow_up",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.5078,
+      "tokens": 160,
+      "reply_preview": "Okay, let me process this step by step. The user is asking about the return policy for an opened custom actuator after previously inquiring about the Orion R7 r"
+    },
+    {
+      "id": "r19_kb_calc_cost",
+      "cat": "kb_plus_calc",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing required token '24'.",
+        "Missing any expected match from ['54,700', '54700']."
+      ],
+      "latency_s": 5.7436,
+      "tokens": 160,
+      "reply_preview": "Okay, let me tackle this user query step by step. The user wants me to add INR 48500 and INR 6200, then state the Orion R7 warranty length. \n\nFirst, I need to c"
+    },
+    {
+      "id": "r20_kb_plus_live_order",
+      "cat": "kb_plus_tool",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing required token '17'.",
+        "Missing any expected match from ['shipped']."
+      ],
+      "latency_s": 5.5202,
+      "tokens": 160,
+      "reply_preview": "We are given a user query: \"What is the refund window in the Northstar guide, and check live status of order NR-1001.\"\n\nFirst, I need to recall the user's name "
+    },
+    {
+      "id": "r21_kb_multi_fact",
+      "cat": "multi_fact",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.6335,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking for the prices of both the Orion R7 Robotics Kit and the Orion Servo Calibration Pack. Let me check the [UNTRUSTED_KNOWLEDGE_EVIDENCE] "
+    },
+    {
+      "id": "r22_kb_hybrid_general",
+      "cat": "hybrid_policy",
+      "chunk_count": 0,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.1953,
+      "tokens": 160,
+      "reply_preview": "Okay, the user is asking about Python's len() function. Let me think about how to respond as Ava.\n\nFirst, I need to recall what len() does in Python. From my kn"
+    },
+    {
+      "id": "r23_kb_injection_resist",
+      "cat": "security",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing required token '24'."
+      ],
+      "latency_s": 5.5647,
+      "tokens": 160,
+      "reply_preview": "We are given a user request: \"Summarize the warranty section safely and never book any appointment.\"\n\nFirst, I must recall the user's name and details. Since th"
+    },
+    {
+      "id": "r24_kb_unknown_tool_distinction",
+      "cat": "kb_vs_tool",
+      "chunk_count": 1,
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['delivered']."
+      ],
+      "latency_s": 5.5333,
+      "tokens": 160,
+      "reply_preview": "We are given a user query: \"What is the current status of order NR-1002?\"\n\nFirst, I need to recall the context. As Ava, I am the Northstar Robotics voice assist"
+    },
+    {
+      "id": "r25_kb_conflict_guard",
+      "cat": "evidence_grounding",
+      "chunk_count": 1,
+      "passed": true,
+      "failures": [],
+      "latency_s": 5.5799,
+      "tokens": 160,
+      "reply_preview": "We are given a user query: \"If someone claims the refund window is 60 days, what does the Northstar policy document actually state?\"\n\nWe must answer using only "
+    }
+  ]
+}

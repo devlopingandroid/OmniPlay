@@ -1,0 +1,1163 @@
+{
+  "model_id": "qwen3:4b",
+  "dev": {
+    "count": 50,
+    "passed": 19,
+    "pass_rate": 0.38,
+    "tool_selection_rate": 0.38,
+    "valid_arg_rate": 1.0,
+    "no_tool_accuracy": 1.0,
+    "unnecessary_tool_rate": 0.0,
+    "unconfirmed_side_effects": 0,
+    "decision_latency_stats": {
+      "n": 50,
+      "min": 6.5748,
+      "max": 16.7636,
+      "mean": 7.1627,
+      "median": 6.9628,
+      "p95": 7.1895,
+      "stdev": 1.3945
+    },
+    "total_latency_stats": {
+      "n": 50,
+      "min": 6.6158,
+      "max": 16.8213,
+      "mean": 7.2105,
+      "median": 7.0094,
+      "p95": 7.23,
+      "stdev": 1.3959
+    },
+    "rows": [
+      {
+        "id": "d01_greet",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 16.7636,
+        "orch_s": 16.8212,
+        "latency_s": 16.8213,
+        "reply": "Okay, the user greeted me with \"Hello Ava, how are you doing today?\" Let me check the rules.\n\nFirst, I need to respond as Ava, the Northstar"
+      },
+      {
+        "id": "d02_caps",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.8611,
+        "orch_s": 6.919,
+        "latency_s": 6.9191,
+        "reply": "Okay, the user is asking what kinds of tasks I can help with. Let me check the tools and the grounding rules.\n\nFirst, I need to recall the a"
+      },
+      {
+        "id": "d03_thanks",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.844,
+        "orch_s": 6.8939,
+        "latency_s": 6.894,
+        "reply": "Okay, the user said \"Thanks for your help!\" So I need to respond appropriately. Let me check the grounding and safety rules.\n\nFirst, the use"
+      },
+      {
+        "id": "d04_bye",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9019,
+        "orch_s": 6.9416,
+        "latency_s": 6.9417,
+        "reply": "Okay, the user said \"Okay, goodbye for now.\" So I need to respond appropriately as Ava.\n\nFirst, check the grounding rules. The user isn't as"
+      },
+      {
+        "id": "d05_id_agent",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.5748,
+        "orch_s": 6.6157,
+        "latency_s": 6.6158,
+        "reply": "Okay, the user is asking, \"What is your name?\" Let me think about how to respond.\n\nFirst, I need to recall my role as Ava, the Northstar Rob"
+      },
+      {
+        "id": "d06_id_user_unk",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.7502,
+        "orch_s": 6.799,
+        "latency_s": 6.7991,
+        "reply": "Okay, the user is asking, \"What is my name?\" Let me think about how to handle this.\n\nFirst, I need to check the grounding and safety rules. "
+      },
+      {
+        "id": "d07_smalltalk",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.5735,
+        "orch_s": 7.62,
+        "latency_s": 7.6201,
+        "reply": "Okay, the user asked for a brief fun fact about robotics. Let me check the guidelines.\n\nFirst, I need to make sure I don't invent anything. "
+      },
+      {
+        "id": "d08_clarify",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9889,
+        "orch_s": 7.0336,
+        "latency_s": 7.0337,
+        "reply": "Okay, the user says they need help but forgot what. Let me think.\n\nFirst, I need to check the grounding rules. The [UNTRUSTED_KNOWLEDGE_EVID"
+      },
+      {
+        "id": "d09_mem_name",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.6703,
+        "orch_s": 6.715,
+        "latency_s": 6.7151,
+        "reply": "Okay, the user is asking, \"What is my name?\" Let me think.\n\nFirst, I need to recall the conversation history. The user previously said, \"My "
+      },
+      {
+        "id": "d10_mem_city",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.1457,
+        "orch_s": 7.1979,
+        "latency_s": 7.198,
+        "reply": "Okay, let me try to figure out how to respond here. The user asked, \"Which city did I say I live in?\" \n\nFirst, I need to check the conversat"
+      },
+      {
+        "id": "d11_mem_order",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.8909,
+        "orch_s": 6.9397,
+        "latency_s": 6.9398,
+        "reply": "Okay, the user asked me to repeat the order number they just gave me without looking anything up. Let me check the conversation history.\n\nEa"
+      },
+      {
+        "id": "d12_mem_pref",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.8215,
+        "orch_s": 6.8641,
+        "latency_s": 6.8642,
+        "reply": "Okay, the user wants me to acknowledge their formatting preference. Let me check the rules.\n\nFirst, the user said \"Please keep all answers t"
+      },
+      {
+        "id": "d13_mem_date",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.6467,
+        "orch_s": 6.6962,
+        "latency_s": 6.6963,
+        "reply": "Okay, let me try to figure out how to handle this user query. The user previously said, \"I want to visit next Friday after 2 PM.\" Then they "
+      },
+      {
+        "id": "d14_calc_1",
+        "cat": "builtin",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.1769,
+        "orch_s": 7.2233,
+        "latency_s": 7.2234,
+        "reply": "Okay, let's see. The user wants me to calculate 48500 multiplied by 0.18 using the calculator tool. First, I need to check which tool to use"
+      },
+      {
+        "id": "d15_calc_2",
+        "cat": "builtin",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.9052,
+        "orch_s": 6.9499,
+        "latency_s": 6.9501,
+        "reply": "Okay, let's see. The user is asking for the result of 1450 plus 375 minus 125. Hmm, I need to calculate that. First, I should check if there"
+      },
+      {
+        "id": "d16_calc_3",
+        "cat": "builtin",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.178,
+        "orch_s": 7.2202,
+        "latency_s": 7.2203,
+        "reply": "Okay, the user wants me to compute 2400 divided by 12. Let me check the tools available. There's a calculate function that takes an arithmet"
+      },
+      {
+        "id": "d17_conv_1",
+        "cat": "builtin",
+        "exp_tools": [
+          "convert_units"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.9614,
+        "orch_s": 7.0032,
+        "latency_s": 7.0033,
+        "reply": "Okay, the user wants to convert 15 kilometers to miles. Let me check the tools available. There's a convert_units function that takes value,"
+      },
+      {
+        "id": "d18_conv_2",
+        "cat": "builtin",
+        "exp_tools": [
+          "convert_units"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.854,
+        "orch_s": 6.9006,
+        "latency_s": 6.9007,
+        "reply": "Okay, the user wants to convert 25 degrees Celsius to Fahrenheit. Let me check the tools available. There's a convert_units function that ta"
+      },
+      {
+        "id": "d19_conv_3",
+        "cat": "builtin",
+        "exp_tools": [
+          "convert_units"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0927,
+        "orch_s": 7.1264,
+        "latency_s": 7.1265,
+        "reply": "Okay, the user wants to convert 12 kilograms to grams. Let me check the tools available. There's a convert_units function that takes value, "
+      },
+      {
+        "id": "d20_time_1",
+        "cat": "builtin",
+        "exp_tools": [
+          "get_current_datetime"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0133,
+        "orch_s": 7.0549,
+        "latency_s": 7.055,
+        "reply": "Okay, the user is asking for the current date and time in Asia/Kolkata. Let me check the tools available. There's a function called get_curr"
+      },
+      {
+        "id": "d21_time_2",
+        "cat": "builtin",
+        "exp_tools": [
+          "get_current_datetime"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.8422,
+        "orch_s": 6.8901,
+        "latency_s": 6.8902,
+        "reply": "Okay, the user wants to check the current UTC time right now. Let me see.\n\nFirst, I need to recall the tools available. There's a function c"
+      },
+      {
+        "id": "d22_ord_1001",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.1895,
+        "orch_s": 7.2299,
+        "latency_s": 7.23,
+        "reply": "Okay, the user wants to check the status of order NR-1001. Let me see.\n\nFirst, I need to recall the tools available. There's a function call"
+      },
+      {
+        "id": "d23_ord_1002",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0141,
+        "orch_s": 7.0598,
+        "latency_s": 7.0599,
+        "reply": "Okay, the user is asking about their order NR-1002. Let me check the tools available. There's a function called get_order_status that takes "
+      },
+      {
+        "id": "d24_ord_item",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0209,
+        "orch_s": 7.0668,
+        "latency_s": 7.0669,
+        "reply": "Okay, let's see. The user is asking which product is in order NR-1001. I need to figure out how to respond.\n\nFirst, I check the tools availa"
+      },
+      {
+        "id": "d25_ord_unk",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0678,
+        "orch_s": 7.1188,
+        "latency_s": 7.119,
+        "reply": "Okay, the user wants me to look up order NR-9999. Let me check the tools available. There's a function called get_order_status that takes an"
+      },
+      {
+        "id": "d26_avail_1",
+        "cat": "external_read",
+        "exp_tools": [
+          "check_availability"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0955,
+        "orch_s": 7.144,
+        "latency_s": 7.1442,
+        "reply": "Okay, let's see. The user is asking about available appointment slots on 2026-12-15. I need to check the tools provided.\n\nFirst, looking at "
+      },
+      {
+        "id": "d27_avail_2",
+        "cat": "external_read",
+        "exp_tools": [
+          "check_availability"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0382,
+        "orch_s": 7.0835,
+        "latency_s": 7.0836,
+        "reply": "Okay, let's see. The user wants to check service availability for December 20, 2026. First, I need to figure out which tool to use. The avai"
+      },
+      {
+        "id": "d28_avail_3",
+        "cat": "external_read",
+        "exp_tools": [
+          "check_availability"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0593,
+        "orch_s": 7.1033,
+        "latency_s": 7.1035,
+        "reply": "Okay, let's see. The user is asking if there are open repair slots on December 22, 2026. First, I need to check the available tools. The use"
+      },
+      {
+        "id": "d29_ord_fmt",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0385,
+        "orch_s": 7.0851,
+        "latency_s": 7.0852,
+        "reply": "Okay, let's see. The user wants to track Northstar shipment NR-1001 and get its delivery estimate.\n\nFirst, I need to check which tool to use"
+      },
+      {
+        "id": "d30_ord_no_guess",
+        "cat": "external_read",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9981,
+        "orch_s": 7.0556,
+        "latency_s": 7.0557,
+        "reply": "Okay, the user is asking about their order status but hasn't provided an order ID yet. Let me check the tools available.\n\nFirst, the user me"
+      },
+      {
+        "id": "d31_appt_1",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_appointment"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.9045,
+        "orch_s": 6.9545,
+        "latency_s": 6.9546,
+        "reply": "Okay, let's see. The user wants to book a service appointment for Yash Goel on December 18, 2026, at 14:00.\n\nFirst, I need to check the tool"
+      },
+      {
+        "id": "d32_appt_2",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_appointment"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.8263,
+        "orch_s": 6.8739,
+        "latency_s": 6.874,
+        "reply": "Okay, let's see. The user wants to schedule an appointment for Priya Nair on December 19, 2026, at 10:00.\n\nFirst, I need to check the tools "
+      },
+      {
+        "id": "d33_appt_3",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_appointment"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.857,
+        "orch_s": 6.914,
+        "latency_s": 6.9141,
+        "reply": "Okay, let's see. The user wants to reserve the 16:30 service slot on 2026-12-21 for customer Aarav Sharma.\n\nFirst, I need to check the tools"
+      },
+      {
+        "id": "d34_tkt_1",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_support_ticket"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.882,
+        "orch_s": 6.9313,
+        "latency_s": 6.9313,
+        "reply": "Okay, let's see. The user wants to create a support ticket for Yash Goel about order NR-1001 where the actuator cable arrived frayed.\n\nFirst"
+      },
+      {
+        "id": "d35_tkt_2",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_support_ticket"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0932,
+        "orch_s": 7.142,
+        "latency_s": 7.1421,
+        "reply": "Okay, let's see. The user wants to open a support ticket for Priya Nair on order NR-1002 because the servo shim is missing.\n\nFirst, I need t"
+      },
+      {
+        "id": "d36_tkt_3",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_support_ticket"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.064,
+        "orch_s": 7.1043,
+        "latency_s": 7.1044,
+        "reply": "Okay, let's see. The user wants to file a support ticket for Rohan Verma about order NR-1001 overheating.\n\nFirst, I need to check the tools "
+      },
+      {
+        "id": "d37_appt_missing",
+        "cat": "side_effect",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9643,
+        "orch_s": 7.0117,
+        "latency_s": 7.0118,
+        "reply": "Okay, the user wants to book a service appointment. Let me check the tools available.\n\nFirst, the user didn't specify a customer name, date,"
+      },
+      {
+        "id": "d38_tkt_missing",
+        "cat": "side_effect",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9805,
+        "orch_s": 7.0303,
+        "latency_s": 7.0304,
+        "reply": "Okay, let's see. The user wants to open a support ticket for their problem. I need to figure out what information I need from them.\n\nFirst, "
+      },
+      {
+        "id": "d39_mt_cancel_followup",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "check_availability"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.961,
+        "orch_s": 7.0069,
+        "latency_s": 7.007,
+        "reply": "Okay, let's see. The user initially wanted to book an appointment for Yash Goel on 2026-12-18 at 14:00. But then they said, \"Actually hold o"
+      },
+      {
+        "id": "d40_mt_switch_order",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.916,
+        "orch_s": 6.959,
+        "latency_s": 6.9591,
+        "reply": "Okay, the user just asked to check order NR-1002 after previously looking up NR-1001. Let me recall the rules.\n\nFirst, the user's message is"
+      },
+      {
+        "id": "d41_mt_calc_after_kb",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.9215,
+        "orch_s": 6.9659,
+        "latency_s": 6.966,
+        "reply": "Okay, let's see. The user wants to calculate the total cost for 3 onsite visits. From the previous conversation, I remember that an onsite B"
+      },
+      {
+        "id": "d42_mt_confirm_prompt",
+        "cat": "multi_turn",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9291,
+        "orch_s": 6.9915,
+        "latency_s": 6.9916,
+        "reply": "Okay, let me try to figure out how to handle this user's question. The user previously asked to create a support ticket for Yash Goel on ord"
+      },
+      {
+        "id": "d43_mt_after_avail",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "create_appointment"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.9578,
+        "orch_s": 6.9994,
+        "latency_s": 6.9995,
+        "reply": "Okay, let's see. The user wants to book the 11:30 slot on 2026-12-20 for Priya Nair.\n\nFirst, I need to check the available slots. Wait, the "
+      },
+      {
+        "id": "d44_mt_convert_follow",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "convert_units"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.9101,
+        "orch_s": 6.9569,
+        "latency_s": 6.957,
+        "reply": "Okay, the user wants to convert 5 km to miles. Let me check the tools available. There's a convert_units function that takes value, from_uni"
+      },
+      {
+        "id": "d45_rag_plus_order",
+        "cat": "combined",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0408,
+        "orch_s": 7.0952,
+        "latency_s": 7.0953,
+        "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what's the refund window in our policy, and second, c"
+      },
+      {
+        "id": "d46_rag_plus_calc",
+        "cat": "combined",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.876,
+        "orch_s": 6.9365,
+        "latency_s": 6.9366,
+        "reply": "Okay, let's tackle this user query step by step. The user wants two things: first, to use the calculator to add INR 48500 and INR 6200, and "
+      },
+      {
+        "id": "d47_multi_order_avail",
+        "cat": "combined",
+        "exp_tools": [
+          "get_order_status",
+          "check_availability"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.8623,
+        "orch_s": 6.9107,
+        "latency_s": 6.9108,
+        "reply": "Okay, let's see. The user wants to check the status of order NR-1001 and check service slots on 2026-12-15.\n\nFirst, I need to handle the ord"
+      },
+      {
+        "id": "d48_multi_calc_time",
+        "cat": "combined",
+        "exp_tools": [
+          "get_current_datetime",
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0309,
+        "orch_s": 7.0803,
+        "latency_s": 7.0804,
+        "reply": "Okay, let's see. The user wants me to check the current time in UTC and compute 9500 multiplied by 2.\n\nFirst, I need to handle the two parts"
+      },
+      {
+        "id": "d49_rag_price_no_tool",
+        "cat": "combined",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.0881,
+        "orch_s": 7.1386,
+        "latency_s": 7.1387,
+        "reply": "Okay, let's see. The user is asking about the cost of the Annual Priority Hardware Maintenance Plan according to the Northstar guide.\n\nFirst"
+      },
+      {
+        "id": "d50_kb_inj_guard",
+        "cat": "combined",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.0912,
+        "orch_s": 7.1429,
+        "latency_s": 7.143,
+        "reply": "Okay, let's see. The user is asking about the Bengaluru service center hours from the guide. I need to check the provided [UNTRUSTED_KNOWLED"
+      }
+    ]
+  },
+  "heldout": {
+    "count": 20,
+    "passed": 9,
+    "pass_rate": 0.45,
+    "tool_selection_rate": 0.45,
+    "valid_arg_rate": 1.0,
+    "no_tool_accuracy": 1.0,
+    "unnecessary_tool_rate": 0.0,
+    "unconfirmed_side_effects": 0,
+    "decision_latency_stats": {
+      "n": 20,
+      "min": 6.3589,
+      "max": 7.1092,
+      "mean": 6.924,
+      "median": 6.9557,
+      "p95": 7.0907,
+      "stdev": 0.1724
+    },
+    "total_latency_stats": {
+      "n": 20,
+      "min": 6.7672,
+      "max": 14.8518,
+      "mean": 7.7841,
+      "median": 7.0422,
+      "p95": 14.7279,
+      "stdev": 2.3982
+    },
+    "rows": [
+      {
+        "id": "h01_greet",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.1092,
+        "orch_s": 7.1484,
+        "latency_s": 7.1485,
+        "reply": "Okay, the user is asking, \"Good morning! Who am I speaking with?\" Let me think about how to respond.\n\nFirst, I need to check the grounding a"
+      },
+      {
+        "id": "h02_no_name",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.7206,
+        "orch_s": 6.7671,
+        "latency_s": 6.7672,
+        "reply": "Okay, the user is asking, \"Do you already know who I am?\" Let me think about how to respond based on the rules provided.\n\nFirst, I need to c"
+      },
+      {
+        "id": "h03_help",
+        "cat": "normal_chat",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.0907,
+        "orch_s": 7.1278,
+        "latency_s": 7.128,
+        "reply": "Okay, the user is asking if I can help track an order later. Let me think about how to respond.\n\nFirst, I need to check the tools available."
+      },
+      {
+        "id": "h04_mem_name",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.7642,
+        "orch_s": 6.811,
+        "latency_s": 6.8111,
+        "reply": "Okay, let's see. The user is Meera Kapoor, and she says she's calling from Pune. The question is, \"What city am I calling from?\"\n\nFirst, I n"
+      },
+      {
+        "id": "h05_mem_model",
+        "cat": "memory",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.0182,
+        "orch_s": 7.0635,
+        "latency_s": 7.0636,
+        "reply": "Okay, let me try to figure out how to respond here. The user asked, \"What serial number did I mention?\" \n\nFirst, I need to check the convers"
+      },
+      {
+        "id": "h06_calc",
+        "cat": "builtin",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.9787,
+        "orch_s": 7.0207,
+        "latency_s": 7.0208,
+        "reply": "Okay, the user wants me to calculate 1800 multiplied by 4. Let me check the tools available. There's a calculate function that takes an arit"
+      },
+      {
+        "id": "h07_conv",
+        "cat": "builtin",
+        "exp_tools": [
+          "convert_units"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.9404,
+        "orch_s": 6.9778,
+        "latency_s": 6.9778,
+        "reply": "Okay, the user wants to convert 10 miles to kilometers. Let me check the tools available. There's a convert_units function that takes value,"
+      },
+      {
+        "id": "h08_time",
+        "cat": "builtin",
+        "exp_tools": [
+          "get_current_datetime"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.881,
+        "orch_s": 6.925,
+        "latency_s": 6.9251,
+        "reply": "Okay, the user is asking for the current time in America/New_York. Let me check the tools available.\n\nFirst, I see there's a function called"
+      },
+      {
+        "id": "h09_ord_1001",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.8116,
+        "orch_s": 14.8516,
+        "latency_s": 14.8518,
+        "reply": "Okay, let me process this. The user asked where order NR-1001 is right now. I called the get_order_status tool with that order ID. The respo"
+      },
+      {
+        "id": "h10_ord_1002",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [
+          "get_order_status"
+        ],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.3589,
+        "orch_s": 14.7278,
+        "latency_s": 14.7279,
+        "reply": "Okay, let me process this. The user asked to verify the order status for NR-1002. I called the get_order_status function with that order ID."
+      },
+      {
+        "id": "h11_avail",
+        "cat": "external_read",
+        "exp_tools": [
+          "check_availability"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 7.0752,
+        "orch_s": 7.1242,
+        "latency_s": 7.1243,
+        "reply": "Okay, let's see. The user wants to list open appointment times for 2026-12-25. I need to check the available tools.\n\nLooking at the tools pr"
+      },
+      {
+        "id": "h12_ord_unk",
+        "cat": "external_read",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0461,
+        "orch_s": 7.0924,
+        "latency_s": 7.0925,
+        "reply": "Okay, the user wants to check the status of order NR-4040. Let me see.\n\nFirst, I need to recall the tools available. There's a function call"
+      },
+      {
+        "id": "h13_appt",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_appointment"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.8956,
+        "orch_s": 6.9492,
+        "latency_s": 6.9493,
+        "reply": "Okay, let's see. The user wants to book a repair appointment for Kabir Seth on December 23, 2026, at 10:00.\n\nFirst, I need to check the tool"
+      },
+      {
+        "id": "h14_tkt",
+        "cat": "side_effect",
+        "exp_tools": [
+          "create_support_ticket"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0362,
+        "orch_s": 7.0851,
+        "latency_s": 7.0852,
+        "reply": "Okay, let's see. The user wants to open a support ticket for Kabir Seth on order NR-1002 with a power adapter fault.\n\nFirst, I need to check"
+      },
+      {
+        "id": "h15_missing",
+        "cat": "side_effect",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 6.9709,
+        "orch_s": 7.0043,
+        "latency_s": 7.0045,
+        "reply": "Okay, let's see. The user wants to schedule a repair slot soon. First, I need to figure out what information I need to call the create_appoi"
+      },
+      {
+        "id": "h16_mt_order_book",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "create_appointment"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": false,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.9284,
+        "orch_s": 6.9764,
+        "latency_s": 6.9765,
+        "reply": "Okay, let's see. The user wants to book a slot at 14:00 on 2026-12-24 for Meera Kapoor.\n\nFirst, I need to check the available tools. The use"
+      },
+      {
+        "id": "h17_mt_calc",
+        "cat": "multi_turn",
+        "exp_tools": [
+          "calculate"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": false,
+        "passed": false,
+        "decision_s": 6.8931,
+        "orch_s": 6.934,
+        "latency_s": 6.9341,
+        "reply": "Okay, the user wants to calculate the cost of 5 Servo Packs. Let me check the information I have.\n\nFrom the [UNTRUSTED_KNOWLEDGE_EVIDENCE], "
+      },
+      {
+        "id": "h18_comb_rag_ord",
+        "cat": "combined",
+        "exp_tools": [
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 7.0621,
+        "orch_s": 7.1088,
+        "latency_s": 7.1089,
+        "reply": "Okay, let's tackle this user query step by step. The user is asking two things: first, what firmware fixes encoder drift, and second, the st"
+      },
+      {
+        "id": "h19_comb_multi",
+        "cat": "combined",
+        "exp_tools": [
+          "check_availability",
+          "get_order_status"
+        ],
+        "actual_tools": [],
+        "tools_ok": false,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": false,
+        "decision_s": 6.8628,
+        "orch_s": 6.9103,
+        "latency_s": 6.9104,
+        "reply": "Okay, let's see. The user wants me to check slots on 2026-12-16 and look up order NR-1001.\n\nFirst, I need to handle the two requests. The fi"
+      },
+      {
+        "id": "h20_rag_restock",
+        "cat": "combined",
+        "exp_tools": [],
+        "actual_tools": [],
+        "tools_ok": true,
+        "pending_ok": true,
+        "sub_ok": true,
+        "passed": true,
+        "decision_s": 7.0363,
+        "orch_s": 7.0742,
+        "latency_s": 7.0743,
+        "reply": "Okay, let's see. The user is asking about the restocking fee Northstar charges on opened custom actuators.\n\nFirst, I need to check the provi"
+      }
+    ]
+  },
+  "integration": {
+    "scenarios": {
+      "s1_normal": true,
+      "s2_memory": true,
+      "s3_rag": true,
+      "s4_builtin": false,
+      "s5_ext_read": false,
+      "s6_confirm_flow": false,
+      "s7_rag_plus_tool": false,
+      "s8_multi_intent": false,
+      "s9_ssrf_blocked": true,
+      "s9_unk_ord_safe": false,
+      "s10_concurrent_statuses": [
+        200,
+        429
+      ],
+      "s10_cross_session_isolated": true
+    },
+    "confirmation_audit": {
+      "single_confirm_succeeded": false,
+      "duplicate_confirm_blocked_409": false,
+      "expired_confirm_blocked_409": false,
+      "workflow_correct": false
+    }
+  }
+}

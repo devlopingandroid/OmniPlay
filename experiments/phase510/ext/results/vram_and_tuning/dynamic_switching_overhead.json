@@ -1,0 +1,7 @@
+{
+  "warm_1_7b_init_s": 4.8892,
+  "switch_1_7b_to_4b_total_s": 10.1046,
+  "load_4b_ollama_s": 8.966,
+  "switch_4b_to_1_7b_total_s": 5.4816,
+  "load_1_7b_ollama_s": 4.3367
+}

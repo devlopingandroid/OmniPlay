@@ -1,0 +1,563 @@
+{
+  "A_qwen3_4b_gpu_whisper_cuda_ctx2048": {
+    "label": "Config A: Qwen3-4B GPU + Whisper CUDA int8_float16 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cuda",
+    "stt_actual_compute": "int8_float16",
+    "stt_threads": 1,
+    "cold_load_s": 5.5979,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.8842,
+      "max": 1.9041,
+      "mean": 1.8929,
+      "median": 1.8905,
+      "p95": 1.9041,
+      "stdev": 0.0102
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 34.72,
+      "max": 35.55,
+      "mean": 35.2067,
+      "median": 35.35,
+      "p95": 35.55,
+      "stdev": 0.4332
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0003,
+      "mean": 0.0003,
+      "median": 0.0003,
+      "p95": 0.0003,
+      "stdev": 0.0
+    },
+    "peak_vram_mib": 2515,
+    "min_vram_free_mib": 1448,
+    "min_ram_avail_gb": 2.65,
+    "gpu_offload_pct_min": 72.2,
+    "gpu_offload_pct_avg": 72.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3078.4,
+        "size_vram_mb": 2222.2,
+        "gpu_offload_pct": 72.2,
+        "context_length": 2048
+      }
+    ]
+  },
+  "B_qwen3_4b_gpu_whisper_cuda_ctx1024": {
+    "label": "Config B: Qwen3-4B GPU + Whisper CUDA int8_float16 + ctx=1024",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 1024,
+    "stt_actual_device": "cuda",
+    "stt_actual_compute": "int8_float16",
+    "stt_threads": 1,
+    "cold_load_s": 4.3946,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.7123,
+      "max": 1.7983,
+      "mean": 1.7589,
+      "median": 1.7661,
+      "p95": 1.7983,
+      "stdev": 0.0434
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 38.34,
+      "max": 38.97,
+      "mean": 38.59,
+      "median": 38.46,
+      "p95": 38.97,
+      "stdev": 0.3345
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0003,
+      "mean": 0.0003,
+      "median": 0.0003,
+      "p95": 0.0003,
+      "stdev": 0.0
+    },
+    "peak_vram_mib": 2547,
+    "min_vram_free_mib": 1416,
+    "min_ram_avail_gb": 2.85,
+    "gpu_offload_pct_min": 76.2,
+    "gpu_offload_pct_avg": 76.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 2946.8,
+        "size_vram_mb": 2246.6,
+        "gpu_offload_pct": 76.2,
+        "context_length": 1024
+      }
+    ]
+  },
+  "C_qwen3_4b_mem_efficient_batch128_ctx2048": {
+    "label": "Config C1: Qwen3-4B num_batch=128 + Whisper CUDA int8_float16 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cuda",
+    "stt_actual_compute": "int8_float16",
+    "stt_threads": 1,
+    "cold_load_s": 4.3036,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.721,
+      "max": 1.811,
+      "mean": 1.7611,
+      "median": 1.7513,
+      "p95": 1.811,
+      "stdev": 0.0458
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 36.52,
+      "max": 37.51,
+      "mean": 37.11,
+      "median": 37.3,
+      "p95": 37.51,
+      "stdev": 0.5216
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0003,
+      "mean": 0.0003,
+      "median": 0.0003,
+      "p95": 0.0003,
+      "stdev": 0.0
+    },
+    "peak_vram_mib": 2549,
+    "min_vram_free_mib": 1414,
+    "min_ram_avail_gb": 2.75,
+    "gpu_offload_pct_min": 74.5,
+    "gpu_offload_pct_avg": 74.5,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3009.1,
+        "size_vram_mb": 2241.4,
+        "gpu_offload_pct": 74.5,
+        "context_length": 2048
+      }
+    ]
+  },
+  "C2_qwen3_4b_flash_attn_kv_q8_0_ctx2048": {
+    "label": "Config C2: Qwen3-4B FlashAttn=1 + KV=q8_0 + num_batch=128 + Whisper CUDA + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cuda",
+    "stt_actual_compute": "int8_float16",
+    "stt_threads": 1,
+    "cold_load_s": 6.4662,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.9121,
+      "max": 2.0464,
+      "mean": 1.9992,
+      "median": 2.0391,
+      "p95": 2.0464,
+      "stdev": 0.0755
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 28.9,
+      "max": 30.49,
+      "mean": 29.9367,
+      "median": 30.42,
+      "p95": 30.49,
+      "stdev": 0.8985
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0005,
+      "mean": 0.0004,
+      "median": 0.0004,
+      "p95": 0.0005,
+      "stdev": 0.0001
+    },
+    "peak_vram_mib": 2579,
+    "min_vram_free_mib": 1384,
+    "min_ram_avail_gb": 2.68,
+    "gpu_offload_pct_min": 78.3,
+    "gpu_offload_pct_avg": 78.3,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 2878.9,
+        "size_vram_mb": 2254.6,
+        "gpu_offload_pct": 78.3,
+        "context_length": 2048
+      }
+    ]
+  },
+  "D_qwen3_4b_gpu_whisper_cpu_t2_ctx2048": {
+    "label": "Config D (threads=2): Qwen3-4B GPU + Whisper CPU int8 t=2 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cpu",
+    "stt_actual_compute": "int8",
+    "stt_threads": 2,
+    "cold_load_s": 4.4613,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.8303,
+      "max": 1.8987,
+      "mean": 1.8599,
+      "median": 1.8507,
+      "p95": 1.8987,
+      "stdev": 0.0351
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 34.93,
+      "max": 35.24,
+      "mean": 35.1067,
+      "median": 35.15,
+      "p95": 35.24,
+      "stdev": 0.1595
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0006,
+      "mean": 0.0005,
+      "median": 0.0005,
+      "p95": 0.0006,
+      "stdev": 0.0002
+    },
+    "peak_vram_mib": 2411,
+    "min_vram_free_mib": 1552,
+    "min_ram_avail_gb": 2.54,
+    "gpu_offload_pct_min": 72.2,
+    "gpu_offload_pct_avg": 72.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3078.4,
+        "size_vram_mb": 2222.2,
+        "gpu_offload_pct": 72.2,
+        "context_length": 2048
+      }
+    ]
+  },
+  "D_qwen3_4b_gpu_whisper_cpu_t4_ctx2048": {
+    "label": "Config D (threads=4): Qwen3-4B GPU + Whisper CPU int8 t=4 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cpu",
+    "stt_actual_compute": "int8",
+    "stt_threads": 4,
+    "cold_load_s": 4.9244,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.7921,
+      "max": 1.9171,
+      "mean": 1.8601,
+      "median": 1.871,
+      "p95": 1.9171,
+      "stdev": 0.0632
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 33.92,
+      "max": 35.67,
+      "mean": 34.8767,
+      "median": 35.04,
+      "p95": 35.67,
+      "stdev": 0.8864
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0003,
+      "mean": 0.0003,
+      "median": 0.0003,
+      "p95": 0.0003,
+      "stdev": 0.0
+    },
+    "peak_vram_mib": 2411,
+    "min_vram_free_mib": 1552,
+    "min_ram_avail_gb": 2.52,
+    "gpu_offload_pct_min": 72.2,
+    "gpu_offload_pct_avg": 72.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3078.4,
+        "size_vram_mb": 2222.2,
+        "gpu_offload_pct": 72.2,
+        "context_length": 2048
+      }
+    ]
+  },
+  "D_qwen3_4b_gpu_whisper_cpu_t6_ctx2048": {
+    "label": "Config D (threads=6): Qwen3-4B GPU + Whisper CPU int8 t=6 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cpu",
+    "stt_actual_compute": "int8",
+    "stt_threads": 6,
+    "cold_load_s": 4.5224,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.8023,
+      "max": 1.9331,
+      "mean": 1.8662,
+      "median": 1.8633,
+      "p95": 1.9331,
+      "stdev": 0.0654
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 35.07,
+      "max": 35.64,
+      "mean": 35.42,
+      "median": 35.55,
+      "p95": 35.64,
+      "stdev": 0.3064
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0006,
+      "mean": 0.0004,
+      "median": 0.0004,
+      "p95": 0.0006,
+      "stdev": 0.0002
+    },
+    "peak_vram_mib": 2411,
+    "min_vram_free_mib": 1552,
+    "min_ram_avail_gb": 2.51,
+    "gpu_offload_pct_min": 72.2,
+    "gpu_offload_pct_avg": 72.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3078.4,
+        "size_vram_mb": 2222.2,
+        "gpu_offload_pct": 72.2,
+        "context_length": 2048
+      }
+    ]
+  },
+  "D_qwen3_4b_gpu_whisper_cpu_t8_ctx2048": {
+    "label": "Config D (threads=8): Qwen3-4B GPU + Whisper CPU int8 t=8 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cpu",
+    "stt_actual_compute": "int8",
+    "stt_threads": 8,
+    "cold_load_s": 4.7545,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 1.7681,
+      "max": 1.9432,
+      "mean": 1.8847,
+      "median": 1.9428,
+      "p95": 1.9432,
+      "stdev": 0.101
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 34.96,
+      "max": 35.69,
+      "mean": 35.3367,
+      "median": 35.36,
+      "p95": 35.69,
+      "stdev": 0.3656
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0007,
+      "mean": 0.0005,
+      "median": 0.0004,
+      "p95": 0.0007,
+      "stdev": 0.0002
+    },
+    "peak_vram_mib": 2411,
+    "min_vram_free_mib": 1552,
+    "min_ram_avail_gb": 2.51,
+    "gpu_offload_pct_min": 72.2,
+    "gpu_offload_pct_avg": 72.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3078.4,
+        "size_vram_mb": 2222.2,
+        "gpu_offload_pct": 72.2,
+        "context_length": 2048
+      }
+    ]
+  },
+  "E_qwen3_4b_hybrid_num_gpu24_whisper_cuda": {
+    "label": "Config E: Qwen3-4B partial GPU (num_gpu=24) + Whisper CUDA + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cuda",
+    "stt_actual_compute": "int8_float16",
+    "stt_threads": 1,
+    "cold_load_s": 3.87,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 2.3084,
+      "max": 2.4199,
+      "mean": 2.3598,
+      "median": 2.3511,
+      "p95": 2.4199,
+      "stdev": 0.0563
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 23.98,
+      "max": 28.0,
+      "mean": 25.6167,
+      "median": 24.87,
+      "p95": 28.0,
+      "stdev": 2.1115
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0007,
+      "mean": 0.0004,
+      "median": 0.0003,
+      "p95": 0.0007,
+      "stdev": 0.0002
+    },
+    "peak_vram_mib": 2223,
+    "min_vram_free_mib": 1740,
+    "min_ram_avail_gb": 2.7,
+    "gpu_offload_pct_min": 61.6,
+    "gpu_offload_pct_avg": 61.6,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3078.4,
+        "size_vram_mb": 1897.2,
+        "gpu_offload_pct": 61.6,
+        "context_length": 2048
+      }
+    ]
+  },
+  "F_qwen3_4b_ctx4096_whisper_cpu": {
+    "label": "Config F: Qwen3-4B ctx=4096 + Whisper cpu",
+    "status": "OK",
+    "model_id": "qwen3:4b",
+    "num_ctx": 4096,
+    "stt_actual_device": "cpu",
+    "stt_actual_compute": "int8",
+    "stt_threads": 4,
+    "cold_load_s": 4.5739,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 2.0407,
+      "max": 2.1628,
+      "mean": 2.0834,
+      "median": 2.0468,
+      "p95": 2.1628,
+      "stdev": 0.0688
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 28.68,
+      "max": 30.52,
+      "mean": 29.62,
+      "median": 29.66,
+      "p95": 30.52,
+      "stdev": 0.9207
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0003,
+      "max": 0.0004,
+      "mean": 0.0003,
+      "median": 0.0003,
+      "p95": 0.0004,
+      "stdev": 0.0001
+    },
+    "peak_vram_mib": 2433,
+    "min_vram_free_mib": 1530,
+    "min_ram_avail_gb": 2.64,
+    "gpu_offload_pct_min": 66.2,
+    "gpu_offload_pct_avg": 66.2,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:4b",
+        "size_mb": 3376.8,
+        "size_vram_mb": 2236.6,
+        "gpu_offload_pct": 66.2,
+        "context_length": 4096
+      }
+    ]
+  },
+  "G_qwen3_1_7b_safe_baseline_ctx2048": {
+    "label": "Config G: Qwen3-1.7B GPU + Whisper CUDA int8_float16 + ctx=2048",
+    "status": "OK",
+    "model_id": "qwen3:1.7b",
+    "num_ctx": 2048,
+    "stt_actual_device": "cuda",
+    "stt_actual_compute": "int8_float16",
+    "stt_threads": 1,
+    "cold_load_s": 4.0408,
+    "llm_wall_stats": {
+      "n": 3,
+      "min": 0.8593,
+      "max": 0.9916,
+      "mean": 0.9199,
+      "median": 0.9089,
+      "p95": 0.9916,
+      "stdev": 0.0668
+    },
+    "tps_stats": {
+      "n": 3,
+      "min": 116.61,
+      "max": 122.7,
+      "mean": 120.04,
+      "median": 120.81,
+      "p95": 122.7,
+      "stdev": 3.1172
+    },
+    "stt_wall_stats": {
+      "n": 3,
+      "min": 0.0004,
+      "max": 0.0005,
+      "mean": 0.0004,
+      "median": 0.0004,
+      "p95": 0.0005,
+      "stdev": 0.0001
+    },
+    "peak_vram_mib": 1747,
+    "min_vram_free_mib": 2216,
+    "min_ram_avail_gb": 3.1,
+    "gpu_offload_pct_min": 100.0,
+    "gpu_offload_pct_avg": 100.0,
+    "ollama_ps_last": [
+      {
+        "name": "qwen3:1.7b",
+        "size_mb": 1397.7,
+        "size_vram_mb": 1397.7,
+        "gpu_offload_pct": 100.0,
+        "context_length": 2048
+      }
+    ]
+  }
+}

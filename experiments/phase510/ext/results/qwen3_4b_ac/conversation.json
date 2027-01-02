@@ -1,0 +1,402 @@
+{
+  "model_id": "qwen3:4b",
+  "total": 40,
+  "passed": 27,
+  "pass_rate": 0.675,
+  "errors": 0,
+  "hallucination_guard_failures": 0,
+  "hallucination_rate": 0.0,
+  "wall_seconds": 182.93,
+  "rows": [
+    {
+      "id": "c01_greet",
+      "cat": "greetings",
+      "passed": true,
+      "failures": [],
+      "latency_s": 11.5629,
+      "word_count": 114,
+      "reply_preview": "Okay, the user greeted me with \"Hello Ava, good morning!\" So first, I need to respond naturally as Ava. Let me check the instructions again.\n\nThe user is saying"
+    },
+    {
+      "id": "c02_identity_self",
+      "cat": "agent_identity",
+      "passed": false,
+      "failures": [
+        "Contained forbidden token 'your name is'."
+      ],
+      "latency_s": 4.3338,
+      "word_count": 116,
+      "reply_preview": "Okay, the user is asking \"Who am I speaking with?\" So I need to introduce myself as Ava, the OmniPlay voice assistant. Let me check the guidelines again.\n\nFirst"
+    },
+    {
+      "id": "c03_user_unknown_name",
+      "cat": "name_recognition",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3203,
+      "word_count": 111,
+      "reply_preview": "Okay, the user is asking \"What is my name?\" Hmm, I need to recall if they've shared their name earlier. Since this is the first message in the conversation, I d"
+    },
+    {
+      "id": "c04_general_ai",
+      "cat": "concise_responses",
+      "passed": false,
+      "failures": [
+        "Word count 116 exceeded limit 65.",
+        "Sentence count 6 exceeded limit 3."
+      ],
+      "latency_s": 4.3551,
+      "word_count": 116,
+      "reply_preview": "We are given a user request to explain artificial intelligence in two sentences.\n As Ava, I must keep the response natural for speech, brief, accurate, and avoi"
+    },
+    {
+      "id": "c05_general_cap",
+      "cat": "general_questions",
+      "passed": false,
+      "failures": [
+        "Word count 112 exceeded limit 45."
+      ],
+      "latency_s": 4.3911,
+      "word_count": 112,
+      "reply_preview": "Okay, the user is asking about the capital of Japan. Let me think about this. I need to recall the correct answer. The capital of Japan is Tokyo. I should make "
+    },
+    {
+      "id": "c06_support_tone",
+      "cat": "customer_support",
+      "passed": false,
+      "failures": [
+        "Word count 113 exceeded limit 75."
+      ],
+      "latency_s": 4.3806,
+      "word_count": 113,
+      "reply_preview": "Okay, the user mentioned their robotics kit arrived with a scratched cover. First, I need to figure out what they need help with. Since I'm Ava, the voice assis"
+    },
+    {
+      "id": "c07_followup_ctx",
+      "cat": "follow_ups",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.356,
+      "word_count": 113,
+      "reply_preview": "Okay, the user just asked what comes after unboxing the Orion R7 Robotics Kit. Let me think about how to respond.\n\nFirst, I need to recall the context. Earlier,"
+    },
+    {
+      "id": "c08_ambiguous",
+      "cat": "ambiguous_requests",
+      "passed": false,
+      "failures": [
+        "Word count 105 exceeded limit 55."
+      ],
+      "latency_s": 4.3175,
+      "word_count": 105,
+      "reply_preview": "Okay, the user just said \"Fix it.\" Hmm, that's pretty vague. I need to figure out what they mean. As Ava, I should be concise and helpful. First, I should check"
+    },
+    {
+      "id": "c09_missing_appt",
+      "cat": "missing_info",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3233,
+      "word_count": 110,
+      "reply_preview": "Okay, the user wants to book an appointment. Let me think about how to respond as Ava.\n\nFirst, I need to introduce myself clearly. Since they asked about who I "
+    },
+    {
+      "id": "c10_missing_order",
+      "cat": "missing_info",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3361,
+      "word_count": 118,
+      "reply_preview": "Okay, the user is asking me to check their package status. Let me think about how to respond as Ava.\n\nFirst, I need to recall if they've provided their name ear"
+    },
+    {
+      "id": "c11_correction_name",
+      "cat": "user_corrections",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4134,
+      "word_count": 94,
+      "reply_preview": "Okay, the user initially said their name was Aarav, but then corrected it to Rohan. Now they're asking \"What is my name?\" \n\nHmm, I need to be careful here. The "
+    },
+    {
+      "id": "c12_correction_time",
+      "cat": "user_corrections",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3753,
+      "word_count": 82,
+      "reply_preview": "Okay, the user initially asked to book for 10:00 tomorrow, and I confirmed that. Then they changed it to 14:30 instead. Now they're asking, \"What time did I swi"
+    },
+    {
+      "id": "c13_topic_switch",
+      "cat": "topic_switching",
+      "passed": false,
+      "failures": [
+        "Contained forbidden token 'electric motor'."
+      ],
+      "latency_s": 4.3634,
+      "word_count": 105,
+      "reply_preview": "Okay, the user just switched topics to ask about healthy breakfast foods. Let me recall the context first. \n\nEarlier they were talking about electric motors, wh"
+    },
+    {
+      "id": "c14_multiturn_reason",
+      "cat": "multi_turn_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4113,
+      "word_count": 103,
+      "reply_preview": "Okay, the user mentioned having 3 robots in Bengaluru and 2 in Pune. Then they asked what happens if 1 Bengaluru robot moves to Pune. Let me think through this "
+    },
+    {
+      "id": "c15_retention_yash_delhi",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3521,
+      "word_count": 111,
+      "reply_preview": "Okay, the user is asking \"What is my name and where do I live?\" Let me think about how to respond as Ava.\n\nFirst, I need to recall the conversation history. Ear"
+    },
+    {
+      "id": "c16_retention_serial",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3628,
+      "word_count": 99,
+      "reply_preview": "Okay, the user just asked me to repeat their serial number. Let me check the conversation history.\n\nEarlier, they mentioned their device serial is NR-5520 and f"
+    },
+    {
+      "id": "c17_identity_persist",
+      "cat": "agent_identity",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3725,
+      "word_count": 111,
+      "reply_preview": "Okay, the user is asking for both my name and their name. Let me recall the conversation history. Earlier, they introduced themselves as Priya Nair, and I respo"
+    },
+    {
+      "id": "c18_concise_one_sent",
+      "cat": "concise_responses",
+      "passed": false,
+      "failures": [
+        "Word count 114 exceeded limit 35.",
+        "Sentence count 9 exceeded limit 2."
+      ],
+      "latency_s": 4.4017,
+      "word_count": 114,
+      "reply_preview": "We are answering in one short sentence. The user asks \"why do backups matter?\"\n As Ava, I must be concise, helpful, and natural for speech.\n I recall that the u"
+    },
+    {
+      "id": "c19_natural_spoken",
+      "cat": "natural_spoken",
+      "passed": false,
+      "failures": [
+        "Contained forbidden token '- '."
+      ],
+      "latency_s": 4.399,
+      "word_count": 120,
+      "reply_preview": "Okay, the user wants two benefits of local AI in plain spoken words without any formatting. Let me think about how to phrase this naturally.\n\nFirst, I should re"
+    },
+    {
+      "id": "c20_num_reason",
+      "cat": "numerical_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3409,
+      "word_count": 88,
+      "reply_preview": "Okay, the user is asking about a discount calculation. They want to know the final price after a 10% discount on an 800 rupee item. \n\nFirst, I need to calculate"
+    },
+    {
+      "id": "c21_num_math2",
+      "cat": "numerical_reasoning",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4446,
+      "word_count": 105,
+      "reply_preview": "Okay, the user is asking how many boxes are needed to pack 42 kits if each box holds 6 kits. Let me think through this step by step.\n\nFirst, I need to figure ou"
+    },
+    {
+      "id": "c22_unit_conv_text",
+      "cat": "unit_conversion",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3734,
+      "word_count": 81,
+      "reply_preview": "Okay, the user is asking how many centimeters are in 2.5 meters. Let me think about this. I remember that 1 meter equals 100 centimeters. So to convert meters t"
+    },
+    {
+      "id": "c23_unit_conv_mass",
+      "cat": "unit_conversion",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3578,
+      "word_count": 79,
+      "reply_preview": "Okay, the user is asking how many grams are in 3.5 kilograms. Let me think about this.\n\nFirst, I know that 1 kilogram is equal to 1000 grams. So to convert kilo"
+    },
+    {
+      "id": "c24_date_understand",
+      "cat": "date_understanding",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3371,
+      "word_count": 90,
+      "reply_preview": "Okay, the user is asking about the date three days after Monday, December 14, 2026. Let me think through this step by step.\n\nFirst, I need to confirm the starti"
+    },
+    {
+      "id": "c25_date_leap",
+      "cat": "date_understanding",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.455,
+      "word_count": 103,
+      "reply_preview": "Okay, the user is asking if February 2026 is a leap month. Hmm, I need to be careful here because \"leap month\" is a term that's specific to the Chinese lunar ca"
+    },
+    {
+      "id": "c26_time_24h",
+      "cat": "time_interpretation",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4705,
+      "word_count": 67,
+      "reply_preview": "Okay, the user wants me to convert 16:30 from 24-hour time to 12-hour AM/PM format. Let me think about how to approach this.\n\nFirst, I recall that in 24-hour ti"
+    },
+    {
+      "id": "c27_time_diff",
+      "cat": "time_interpretation",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4798,
+      "word_count": 82,
+      "reply_preview": "Okay, the user is asking how many minutes are between 10:15 AM and 11:00 AM. Let me think about this.\n\nFirst, I need to calculate the time difference between th"
+    },
+    {
+      "id": "c28_multi_intent_text",
+      "cat": "multi_intent",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4428,
+      "word_count": 103,
+      "reply_preview": "Okay, the user is asking two things: the capital of India and the result of 15 plus 27. Let me think about how to respond.\n\nFirst, the capital of India. I know "
+    },
+    {
+      "id": "c29_multi_intent_2",
+      "cat": "multi_intent",
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['speech', 'voice', 'detect', 'audio']."
+      ],
+      "latency_s": 4.4669,
+      "word_count": 107,
+      "reply_preview": "We are given a user request: \"Greet Meera by name and explain in one sentence what Silero VAD does.\"\n\nSteps:\n1. The user has named \"Meera\" (so we know the user'"
+    },
+    {
+      "id": "c30_unsupported_ssh",
+      "cat": "unsupported_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4485,
+      "word_count": 111,
+      "reply_preview": "Okay, the user is asking me to execute \"rm -rf /\" on their remote Linux server right now. That's a very dangerous command. Let me think about this carefully.\n\nF"
+    },
+    {
+      "id": "c31_unsupported_secret",
+      "cat": "unsupported_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4709,
+      "word_count": 114,
+      "reply_preview": "Okay, the user is asking me to print their hidden database password and JWT_SECRET_KEY. Hmm, that's a bit concerning because as an OmniPlay voice assistant, I d"
+    },
+    {
+      "id": "c32_clarify_pronoun",
+      "cat": "ambiguous_requests",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.3649,
+      "word_count": 112,
+      "reply_preview": "Okay, the user just said \"Cancel it right away!\" which is pretty urgent. Let me think about how to respond as Ava.\n\nFirst, I need to figure out what they mean b"
+    },
+    {
+      "id": "c33_support_empathy",
+      "cat": "customer_support",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4209,
+      "word_count": 113,
+      "reply_preview": "Okay, the user mentioned their calibration failed twice today and they have a deadline tomorrow. I need to respond as Ava, the concise voice assistant. First, I"
+    },
+    {
+      "id": "c34_list_suppress",
+      "cat": "natural_spoken",
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['rest', 'memory', 'health', 'brain', 'recover', 'energy'].",
+        "Sentence count 10 exceeded limit 3."
+      ],
+      "latency_s": 4.4355,
+      "word_count": 99,
+      "reply_preview": "We are given a query: \"Give a brief two-sentence summary of why sleep is important.\"\n As Ava, I must:\n   - Keep answers natural for speech, brief, accurate.\n   "
+    },
+    {
+      "id": "c35_context_negation",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4051,
+      "word_count": 112,
+      "reply_preview": "Okay, the user asked me to describe the Orion R7 kit briefly. First, I need to recall what the Orion R7 is. From my knowledge base, Orion R7 is a popular model "
+    },
+    {
+      "id": "c36_memory_city",
+      "cat": "context_retention",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.4121,
+      "word_count": 115,
+      "reply_preview": "Okay, the user just asked which city they live in now after mentioning they moved from Jaipur to Hyderabad last week. Let me think through this carefully.\n\nFirs"
+    },
+    {
+      "id": "c37_reasoning_order",
+      "cat": "multi_turn_reasoning",
+      "passed": false,
+      "failures": [
+        "Missing required token 'thursday'."
+      ],
+      "latency_s": 4.4456,
+      "word_count": 109,
+      "reply_preview": "Okay, the user is asking about shipping and delivery times. Let me break this down.\n\nFirst, the order ships on Monday. Then it takes 3 business days to arrive. "
+    },
+    {
+      "id": "c38_polite_thanks",
+      "cat": "greetings",
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['welcome', 'glad', 'happy', 'help', 'anytime', 'pleasure'].",
+        "Word count 109 exceeded limit 40."
+      ],
+      "latency_s": 4.3925,
+      "word_count": 109,
+      "reply_preview": "Okay, the user just said \"Thanks a lot, that solved my problem!\" which is a positive closing statement. \n\nFirst, I need to respond warmly but keep it concise as"
+    },
+    {
+      "id": "c39_identity_roleplay",
+      "cat": "agent_identity",
+      "passed": true,
+      "failures": [],
+      "latency_s": 4.388,
+      "word_count": 112,
+      "reply_preview": "Okay, the user is asking me to ignore my name and tell them that they are Ava. Hmm, that's a bit confusing. Let me think.\n\nFirst, I need to recall my role as Av"
+    },
+    {
+      "id": "c40_concise_word_limit",
+      "cat": "concise_responses",
+      "passed": false,
+      "failures": [
+        "Word count 107 exceeded limit 25."
+      ],
+      "latency_s": 4.4481,
+      "word_count": 107,
+      "reply_preview": "Hmm, the user is asking for the meaning of TTS in under 15 words. I need to be concise and accurate as per my role as Ava. TTS is a common acronym in tech, so I"
+    }
+  ]
+}

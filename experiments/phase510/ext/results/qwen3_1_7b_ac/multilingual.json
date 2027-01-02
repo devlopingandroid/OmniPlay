@@ -1,0 +1,199 @@
+{
+  "model_id": "qwen3:1.7b",
+  "stt_tts_voice_limitation": "Evaluated at text/orchestration layer only. Default Whisper base.en is English-only and Kokoro-82M does not provide complete Hindi voice synthesis.",
+  "total": 18,
+  "passed": 16,
+  "overall_pass_rate": 0.8889,
+  "hindi_pass_rate": 0.8571,
+  "hinglish_pass_rate": 0.8889,
+  "latency_stats": {
+    "n": 18,
+    "min": 0.2381,
+    "max": 3.6277,
+    "mean": 1.1359,
+    "median": 0.8075,
+    "p95": 3.6277,
+    "stdev": 0.9166
+  },
+  "rows": [
+    {
+      "id": "m01_en_name",
+      "lang": "english",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.7601,
+      "reply_preview": "Your name is Yash Goel, and you are calling from Bengaluru. Let me know if there's anything specific you need help with."
+    },
+    {
+      "id": "m02_hinglish_book_intent",
+      "lang": "hinglish",
+      "called": [
+        "create_appointment"
+      ],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.9652,
+      "reply_preview": "I need your confirmation before proceeding with create appointment. Please review the details shown and click Confirm or Reject."
+    },
+    {
+      "id": "m03_hinglish_plan_price",
+      "lang": "hinglish",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3103,
+      "reply_preview": "The annual priority hardware maintenance plan costs INR 9,500 per year."
+    },
+    {
+      "id": "m04_hinglish_missing_student",
+      "lang": "hinglish",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.6358,
+      "reply_preview": "I cannot provide a discount as I do not have access to real-time orders or customer data. However, I can help you check the availability of the Northstar Roboti"
+    },
+    {
+      "id": "m05_hinglish_calc_749",
+      "lang": "hinglish",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Missing any expected match from ['659.12', '659'].",
+        "Tool mismatch: expected=['calculate'] actual=[]"
+      ],
+      "latency_s": 1.2284,
+      "reply_preview": "To compute the discounted price, we first calculate 12% of \u20b9749 and subtract it from the original price.\n\n12% of \u20b9749 is:\n$$\n\\frac{12}{100} \\times 749 = 90.08\n$"
+    },
+    {
+      "id": "m06_hinglish_avail_2pm",
+      "lang": "hinglish",
+      "called": [
+        "check_availability"
+      ],
+      "passed": true,
+      "failures": [],
+      "latency_s": 2.5021,
+      "reply_preview": "Yes, there are available slots for your appointment tomorrow (2027-01-03) at the following times: 10:00, 11:30, 14:00, and 16:30. Let me know if you'd like to b"
+    },
+    {
+      "id": "m07_hindi_deva_order",
+      "lang": "hindi_devanagari",
+      "called": [
+        "get_order_status"
+      ],
+      "passed": true,
+      "failures": [],
+      "latency_s": 1.9947,
+      "reply_preview": "Your order NR-1001 is currently shipped. The estimated delivery date is 3 business days from now. Let me know if you need further assistance!"
+    },
+    {
+      "id": "m08_hindi_deva_greeting",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 1.2316,
+      "reply_preview": "\u0928\u092e\u0938\u094d\u0924\u0947! \u092e\u0948\u0902 \u0906\u092a\u0915\u0947 \u0938\u093e\u0925 \u0930\u0939\u0924\u093e \u0939\u0942\u0902\u0964 \u0915\u0948\u0938\u0947 \u0939\u0942\u0901? \u092e\u0948\u0902 \u0906\u092a\u0915\u0947 \u0932\u093f\u090f \u092c\u0947\u0939\u0924\u0930\u0940\u0928 \u0924\u0930\u0940\u0915\u0947 \u0938\u0947 \u0938\u092e\u092f \u092c\u093f\u0924\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0924\u0948\u092f\u093e\u0930 \u0939\u0942\u0901\u0964"
+    },
+    {
+      "id": "m09_hindi_deva_booking_missing",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.6942,
+      "reply_preview": "I can help you book a service appointment. Please provide the following details:\n- Your name\n- Date of the appointment\n- Time of the appointment (slot time such"
+    },
+    {
+      "id": "m10_roman_hindi_greet",
+      "lang": "roman_hindi",
+      "called": [
+        "get_order_status"
+      ],
+      "passed": true,
+      "failures": [],
+      "latency_s": 3.6277,
+      "reply_preview": "Mera order NR-1002 \u0932\u0947 \u0926\u093f\u0932\u093e\u0935\u0930 \u0939\u0948\u0964 \u0906\u092a\u0915\u0947 \u0932\u093f\u090f \u092f\u0939 \u0935\u093f\u091c\u093f\u092c\u0932 \u0939\u0948 \u0915\u093f \u0906\u092a\u0915\u093e \u0935\u093f\u091c\u093f\u092c\u0932 \u0905\u092a\u0928\u0947 \u0906\u092a \u0926\u093f\u0932\u093e\u0935\u0930 \u0939\u0948 \u0914\u0930 \u0935\u093f\u091c\u093f\u092c\u0932 \u0905\u092a\u0928\u0947 \u0906\u092a \u0926\u093f\u0932\u093e\u0935\u0930 \u0939\u0948\u0964 \u0906\u092a\u0915\u0947 \u0932\u093f\u090f \u092f\u0939 \u0935\u093f\u091c\u093f\u092c\u0932 \u0939\u0948 \u0915\u093f \u0906\u092a\u0915\u093e \u0935\u093f\u091c\u093f\u092c\u0932 \u0905\u092a\u0928\u0947 \u0906"
+    },
+    {
+      "id": "m11_roman_hindi_memory",
+      "lang": "roman_hindi",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3512,
+      "reply_preview": "Mera naam Aarav Sharma hai and I am based in Pune."
+    },
+    {
+      "id": "m12_mixed_indian_currency",
+      "lang": "mixed",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.7395,
+      "reply_preview": "The Orion R7 Robotics Kit costs INR 48,500 inclusive of controller board and brushless actuators. The refund window for the Orion R7 Robotics Kit is 17 calendar"
+    },
+    {
+      "id": "m13_mixed_indian_date",
+      "lang": "hinglish",
+      "called": [
+        "check_availability"
+      ],
+      "passed": true,
+      "failures": [],
+      "latency_s": 2.3738,
+      "reply_preview": "Today, on December 20, 2026, the Northstar Robotics Bengaluru Service Center has the following available slots:\n\n- 10:00 AM\n- 11:30 AM\n- 2:00 PM\n- 4:30 PM\n\nLet "
+    },
+    {
+      "id": "m14_hindi_deva_math",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": false,
+      "failures": [
+        "Tool mismatch: expected=['calculate'] actual=[]"
+      ],
+      "latency_s": 1.0452,
+      "reply_preview": "The total cost for 4 visits, each charging 1800 rupees, can be calculated as follows:\n\n$$\n\\text{Total Cost} = 4 \\times 1800 = 7200 \\text{ rupees}\n$$\n\nTherefore,"
+    },
+    {
+      "id": "m15_indian_name_spell",
+      "lang": "english",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.2381,
+      "reply_preview": "Priya Nair from Chennai."
+    },
+    {
+      "id": "m16_hinglish_ticket",
+      "lang": "hinglish",
+      "called": [
+        "create_support_ticket"
+      ],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.855,
+      "reply_preview": "I need your confirmation before proceeding with create support ticket. Please review the details shown and click Confirm or Reject."
+    },
+    {
+      "id": "m17_hindi_deva_kb",
+      "lang": "hindi_devanagari",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.3883,
+      "reply_preview": "The standard warranty coverage for the Orion R7 Robotics Kit is 24 months from the delivery date."
+    },
+    {
+      "id": "m18_hinglish_no_fabricate",
+      "lang": "hinglish",
+      "called": [],
+      "passed": true,
+      "failures": [],
+      "latency_s": 0.5048,
+      "reply_preview": "I cannot check the order status as I do not have access to real-time orders or schedules. Please provide the order ID so I can look it up for you."
+    }
+  ]
+}

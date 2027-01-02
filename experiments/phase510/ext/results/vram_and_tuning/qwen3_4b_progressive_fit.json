@@ -1,0 +1,331 @@
+{
+  "model_id": "qwen3:4b",
+  "num_ctx": 2048,
+  "peak_vram_overall_mib": 2539,
+  "min_gpu_offload_pct": 72.2,
+  "steps": {
+    "01_idle": {
+      "gpu": {
+        "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "driver_version": "610.91",
+        "vram_total_mib": 4096,
+        "vram_used_mib": 0,
+        "vram_free_mib": 3962,
+        "gpu_util_pct": 0,
+        "gpu_temp_c": 36.0,
+        "power_draw_w": 8.2
+      },
+      "ps": []
+    },
+    "02_llm_alone": {
+      "wall_s": 35.1795,
+      "load_s": 18.0934,
+      "tokens": 8,
+      "tps": 35.73,
+      "reply": "Okay, the user said \"Say OK",
+      "ps": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ],
+      "hw": {
+        "sample_count": 40,
+        "peak_vram_mib": 2299,
+        "min_vram_free_mib": 1664,
+        "peak_temp_c": 39.0,
+        "peak_power_w": 11.24,
+        "min_ram_avail_gb": 3.01,
+        "peak_proc_rss_mb": 485.0,
+        "cpu_pct_stats": {
+          "n": 40,
+          "min": 12.2,
+          "max": 47.3,
+          "mean": 17.7,
+          "median": 14.85,
+          "p95": 34.3,
+          "stdev": 7.6625
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "03_whisper_alone": {
+      "stt_device": "cuda",
+      "stt_compute_type": "int8_float16",
+      "warmup_s": 2.8134,
+      "hw": {
+        "sample_count": 3,
+        "peak_vram_mib": 161,
+        "min_vram_free_mib": 3802,
+        "peak_temp_c": 40.0,
+        "peak_power_w": 8.52,
+        "min_ram_avail_gb": 4.28,
+        "peak_proc_rss_mb": 1067.2,
+        "cpu_pct_stats": {
+          "n": 3,
+          "min": 24.7,
+          "max": 42.4,
+          "mean": 35.1,
+          "median": 38.2,
+          "p95": 42.4,
+          "stdev": 9.2482
+        },
+        "gpu_offload_pct_min": null,
+        "gpu_offload_pct_avg": null,
+        "model_count_max": 0
+      }
+    },
+    "04_both_loaded": {
+      "wall_s": 7.4033,
+      "load_s": 6.3257,
+      "tokens": 8,
+      "tps": 36.32,
+      "reply": "Hmm, the user just asked me to",
+      "ps": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ],
+      "hw": {
+        "sample_count": 9,
+        "peak_vram_mib": 2507,
+        "min_vram_free_mib": 1456,
+        "peak_temp_c": 43.0,
+        "peak_power_w": 22.77,
+        "min_ram_avail_gb": 2.25,
+        "peak_proc_rss_mb": 1113.3,
+        "cpu_pct_stats": {
+          "n": 9,
+          "min": 25.9,
+          "max": 76.0,
+          "mean": 43.3333,
+          "median": 34.4,
+          "p95": 76.0,
+          "stdev": 19.226
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "05_whisper_transcribe_with_llm_resident": {
+      "stt_s": 0.0046,
+      "text": "",
+      "hw": {
+        "sample_count": 1,
+        "peak_vram_mib": 2507,
+        "min_vram_free_mib": 1456,
+        "peak_temp_c": 41.0,
+        "peak_power_w": 8.32,
+        "min_ram_avail_gb": 2.27,
+        "peak_proc_rss_mb": 1113.1,
+        "cpu_pct_stats": {
+          "n": 1,
+          "min": 41.4,
+          "max": 41.4,
+          "mean": 41.4,
+          "median": 41.4,
+          "p95": 41.4,
+          "stdev": 0.0
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "06_llm_generate_with_whisper_resident": {
+      "wall_s": 2.6732,
+      "load_s": 0.0208,
+      "tokens": 64,
+      "tps": 30.14,
+      "reply": "Okay, the user wants a two-sentence explanation of how Silero VAD triggers Faster Whisper. Let me unpack this carefully.\n\nFirst, I need to verify what these ter",
+      "ps": [
+        {
+          "name": "qwen3:4b",
+          "size_mb": 3078.4,
+          "size_vram_mb": 2222.2,
+          "gpu_offload_pct": 72.2,
+          "context_length": 2048
+        }
+      ],
+      "hw": {
+        "sample_count": 4,
+        "peak_vram_mib": 2507,
+        "min_vram_free_mib": 1456,
+        "peak_temp_c": 48.0,
+        "peak_power_w": 49.87,
+        "min_ram_avail_gb": 2.14,
+        "peak_proc_rss_mb": 1113.4,
+        "cpu_pct_stats": {
+          "n": 4,
+          "min": 40.0,
+          "max": 82.8,
+          "mean": 67.9,
+          "median": 74.4,
+          "p95": 82.8,
+          "stdev": 19.0212
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "07_full_stt_llm_tts": {
+      "tts_warmup_s": 4.855,
+      "pipeline_s": 4.0257,
+      "tts_proc_s": 2.1144,
+      "hw": {
+        "sample_count": 15,
+        "peak_vram_mib": 2507,
+        "min_vram_free_mib": 1456,
+        "peak_temp_c": 48.0,
+        "peak_power_w": 48.2,
+        "min_ram_avail_gb": 1.79,
+        "peak_proc_rss_mb": 1580.4,
+        "cpu_pct_stats": {
+          "n": 15,
+          "min": 17.5,
+          "max": 57.9,
+          "mean": 38.3,
+          "median": 37.7,
+          "p95": 57.9,
+          "stdev": 10.8391
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "08_rag_conversation": {
+      "reply": "Okay, the user is asking about the price of Orion R7. Let me check the knowledge base provided.\n\nIn the [UNTRUSTED_KNOWL",
+      "hw": {
+        "sample_count": 5,
+        "peak_vram_mib": 2523,
+        "min_vram_free_mib": 1440,
+        "peak_temp_c": 50.0,
+        "peak_power_w": 50.38,
+        "min_ram_avail_gb": 1.9,
+        "peak_proc_rss_mb": 1783.0,
+        "cpu_pct_stats": {
+          "n": 5,
+          "min": 48.1,
+          "max": 67.3,
+          "mean": 62.66,
+          "median": 66.9,
+          "p95": 67.3,
+          "stdev": 8.2782
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "09_tool_conversation": {
+      "tools": [],
+      "hw": {
+        "sample_count": 11,
+        "peak_vram_mib": 2537,
+        "min_vram_free_mib": 1426,
+        "peak_temp_c": 54.0,
+        "peak_power_w": 77.68,
+        "min_ram_avail_gb": 1.86,
+        "peak_proc_rss_mb": 1790.4,
+        "cpu_pct_stats": {
+          "n": 11,
+          "min": 53.3,
+          "max": 74.5,
+          "mean": 64.7818,
+          "median": 63.0,
+          "p95": 74.5,
+          "stdev": 5.9317
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "10_rag_and_tool": {
+      "tools": [],
+      "hw": {
+        "sample_count": 9,
+        "peak_vram_mib": 2539,
+        "min_vram_free_mib": 1424,
+        "peak_temp_c": 57.0,
+        "peak_power_w": 48.03,
+        "min_ram_avail_gb": 1.89,
+        "peak_proc_rss_mb": 1791.2,
+        "cpu_pct_stats": {
+          "n": 9,
+          "min": 57.5,
+          "max": 64.2,
+          "mean": 59.8111,
+          "median": 58.5,
+          "p95": 64.2,
+          "stdev": 2.3598
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "11_long_multi_turn": {
+      "reply": "Okay, the user is asking for \"Quick check 4: what is the refund window?\" again. Let me check the context.\n\nIn the previo",
+      "hw": {
+        "sample_count": 39,
+        "peak_vram_mib": 2539,
+        "min_vram_free_mib": 1424,
+        "peak_temp_c": 66.0,
+        "peak_power_w": 72.2,
+        "min_ram_avail_gb": 1.73,
+        "peak_proc_rss_mb": 1795.6,
+        "cpu_pct_stats": {
+          "n": 39,
+          "min": 55.6,
+          "max": 79.4,
+          "mean": 61.5359,
+          "median": 58.6,
+          "p95": 74.3,
+          "stdev": 5.7954
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    },
+    "12_overlapping_stt_and_llm": {
+      "stt_proc_s": 0.0009,
+      "llm_wall_s": 1.1885,
+      "hw": {
+        "sample_count": 2,
+        "peak_vram_mib": 2539,
+        "min_vram_free_mib": 1424,
+        "peak_temp_c": 66.0,
+        "peak_power_w": 48.36,
+        "min_ram_avail_gb": 1.67,
+        "peak_proc_rss_mb": 1787.5,
+        "cpu_pct_stats": {
+          "n": 2,
+          "min": 25.3,
+          "max": 57.6,
+          "mean": 41.45,
+          "median": 41.45,
+          "p95": 57.6,
+          "stdev": 22.8395
+        },
+        "gpu_offload_pct_min": 72.2,
+        "gpu_offload_pct_avg": 72.2,
+        "model_count_max": 1
+      }
+    }
+  },
+  "oom_error": false
+}
